@@ -7,3 +7,8 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- `/email/logo.png`: the logo of the app's emails (notification-dispatch). Emails
+  already sent point at it, so the path must not change.
