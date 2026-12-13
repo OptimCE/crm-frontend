@@ -12,12 +12,14 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import {
+  SharingOperationMunicipalityDTO,
   SharingOperationPartialDTO,
   SharingOperationPartialQuery,
 } from '../../../../shared/dtos/sharing_operation.dtos';
 import { Pagination } from '../../../../core/dtos/api.response';
 import { SharingOperationService } from '../../../../shared/services/sharing_operation.service';
 import { SharingOperationType } from '../../../../shared/types/sharing_operation.types';
+import { withDistricts } from '../../../../shared/utils/sharing-operation-territory';
 import { SnackbarNotification } from '../../../../shared/services-ui/snackbar.notifcation.service';
 import { SharingOperationCreationUpdate } from '../sharing-operation-creation-update/sharing-operation-creation-update';
 import { VALIDATION_TYPE } from '../../../../core/dtos/notification';
@@ -209,4 +211,8 @@ export class SharingOperationsList {
   }
 
   protected readonly SharingOperationType = SharingOperationType;
+
+  municipalityWithDistricts(m: SharingOperationMunicipalityDTO): string {
+    return withDistricts(m.fr_name, m.districts);
+  }
 }

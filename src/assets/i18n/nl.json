@@ -1578,6 +1578,35 @@
       "CER": "CER",
       "CEC": "CEC"
     },
+    "TERRITORY": {
+      "HINT_LOCAL": "Een deling binnen een gebouw blijft beperkt tot dat gebouw, en dus tot één gemeente.",
+      "HINT_CER": "Een CER is actief in één gemeente. Ze mag er meerdere dekken als de regelgeving dat toelaat: de grond wordt dan gevraagd.",
+      "HINT_CEC": "Een CEC heeft geen geografische grens: geef de gemeenten, en desgewenst de wijken, op waar ze actief is.",
+      "MUNICIPALITY_LABEL_LOCAL": "Gemeente van het gebouw",
+      "ERROR_BUILDING_SINGLE": "Een deling binnen een gebouw dekt slechts één gemeente: verwijder de andere.",
+      "BASIS_LABEL": "Grond om meerdere gemeenten te dekken",
+      "BASIS_PLACEHOLDER": "Kies de grond",
+      "BASIS_SOURCE": "Besluit van de Waalse Regering van 17 maart 2023, art. 24. De gemeenschap verklaart de grond; de toepassing controleert hem niet.",
+      "ERROR_BASIS_REQUIRED": "Een CER dekt slechts één gemeente, tenzij de regelgeving een grond biedt: kies die, of behoud maar één gemeente.",
+      "BASIS": {
+        "HV_SUBSTATION": "Deelnemers en installaties stroomafwaarts van hetzelfde hoogspanningsstation",
+        "INSTALLATION_ACROSS_MUNICIPALITIES": "Productie-installatie over meerdere gemeenten",
+        "WIND_TURBINE_NEARBY": "Windturbine op minder dan 9 km van een aangrenzende gemeente"
+      },
+      "DISTRICTS_HINT": "Optioneel: geef per gemeente de wijken op waar de operatie actief is.",
+      "DISTRICTS_LABEL": "Wijken in {{municipality}}",
+      "DISTRICTS_PLACEHOLDER": "Typ een wijk en druk op Enter",
+      "BUILDING_SECTION": "Adres van het gebouw",
+      "BUILDING_HINT": "Optioneel. Het wordt nooit gepubliceerd: de openbare gids toont alleen de gemeente. Zo kan de toepassing een meter signaleren die elders ligt.",
+      "BUILDING_PARTIAL": "Vul straat, nummer, postcode en plaats in, of maak het adres leeg.",
+      "ADDRESS": {
+        "STREET": "Straat",
+        "NUMBER": "Nummer",
+        "SUPPLEMENT": "Toevoeging",
+        "POSTCODE": "Postcode",
+        "CITY": "Plaats"
+      }
+    },
     "ADD": {
       "NAME_LABEL": "Naam",
       "TYPE_LABEL": "Type",
@@ -1630,6 +1659,12 @@
           "WAITING_FOR_GRD_ACCEPTANCE_LABEL": "In afwachting van GRD-goedkeuring",
           "WAITING_FOR_MANAGER_ACCEPTANCE_LABEL": "In afwachting van goedkeuring van de manager"
         }
+      },
+      "OUTSIDE_TERRITORY": {
+        "TITLE": "{{count}} geselecteerde meter(s) lijkt/lijken buiten het grondgebied van de operatie te liggen",
+        "OUTSIDE_BUILDING": "ander adres dan dat van het gebouw",
+        "OUTSIDE_MUNICIPALITIES": "postcode van geen enkele gedekte gemeente",
+        "HINT": "U kunt ze toch toevoegen als het geregistreerde adres bij benadering is."
       }
     },
     "VIEW": {
@@ -1757,7 +1792,9 @@
       "REGULATORY": {
         "UNNOTIFIED": "{{count}} wijziging(en) nog niet gemeld aan de netbeheerder of de regulator.",
         "OPEN_DRAFT": "De procedure bekijken"
-      }
+      },
+      "PROXIMITY_BASIS_LABEL": "Grond",
+      "BUILDING_LABEL": "Gebouw"
     },
     "LIST": {
       "SHARING_OPERATION_TITLE": "Deeloperatie",

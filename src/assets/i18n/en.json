@@ -1578,6 +1578,35 @@
       "CER": "REC",
       "CEC": "CEC"
     },
+    "TERRITORY": {
+      "HINT_LOCAL": "A sharing within a building is limited to that building, so to a single municipality.",
+      "HINT_CER": "A renewable energy community (REC) acts in a single municipality. It may cover several when the regulation allows it: the ground is then required.",
+      "HINT_CEC": "A citizen energy community (CEC) has no geographic limit: give the municipalities, and if you wish the neighbourhoods, where it acts.",
+      "MUNICIPALITY_LABEL_LOCAL": "Municipality of the building",
+      "ERROR_BUILDING_SINGLE": "A sharing within a building covers a single municipality: remove the others.",
+      "BASIS_LABEL": "Ground for covering several municipalities",
+      "BASIS_PLACEHOLDER": "Choose the ground",
+      "BASIS_SOURCE": "Walloon Government Order of 17 March 2023, art. 24. The community declares the ground; the application does not check it.",
+      "ERROR_BASIS_REQUIRED": "A REC covers a single municipality unless a regulatory ground applies: choose it, or keep only one municipality.",
+      "BASIS": {
+        "HV_SUBSTATION": "Participants and installations downstream of the same high-voltage substation",
+        "INSTALLATION_ACROSS_MUNICIPALITIES": "Production installation spanning several municipalities",
+        "WIND_TURBINE_NEARBY": "Wind turbine within 9 km of a neighbouring municipality"
+      },
+      "DISTRICTS_HINT": "Optional: name the neighbourhoods where the operation acts in each municipality.",
+      "DISTRICTS_LABEL": "Neighbourhoods in {{municipality}}",
+      "DISTRICTS_PLACEHOLDER": "Type a neighbourhood, then Enter",
+      "BUILDING_SECTION": "Building address",
+      "BUILDING_HINT": "Optional. It is never published: the public directory only shows the municipality. It lets the application flag a meter added from somewhere else.",
+      "BUILDING_PARTIAL": "Fill in the street, number, postcode and city, or clear the address.",
+      "ADDRESS": {
+        "STREET": "Street",
+        "NUMBER": "Number",
+        "SUPPLEMENT": "Supplement",
+        "POSTCODE": "Postcode",
+        "CITY": "City"
+      }
+    },
     "ADD": {
       "NAME_LABEL": "Name",
       "TYPE_LABEL": "Type",
@@ -1630,6 +1659,12 @@
           "WAITING_FOR_GRD_ACCEPTANCE_LABEL": "Pending DSO approval",
           "WAITING_FOR_MANAGER_ACCEPTANCE_LABEL": "Pending manager approval"
         }
+      },
+      "OUTSIDE_TERRITORY": {
+        "TITLE": "{{count}} selected meter(s) seem to lie outside the operation's territory",
+        "OUTSIDE_BUILDING": "address differs from the building's",
+        "OUTSIDE_MUNICIPALITIES": "postcode of no covered municipality",
+        "HINT": "You can still add them if the recorded address is approximate."
       }
     },
     "VIEW": {
@@ -1757,7 +1792,9 @@
       "REGULATORY": {
         "UNNOTIFIED": "{{count}} change(s) not yet notified to the DSO or the regulator.",
         "OPEN_DRAFT": "See the procedure"
-      }
+      },
+      "PROXIMITY_BASIS_LABEL": "Ground",
+      "BUILDING_LABEL": "Building"
     },
     "LIST": {
       "SHARING_OPERATION_TITLE": "Sharing operation",

@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/sharing_operations/:operationId"
   },
@@ -36,6 +36,15 @@
       "target": "op-creation__input--name",
       "text": "Modifiez le nom de l'opération. Vous pouvez aussi y ajuster son type et ses communes.",
       "title": "Renommer l'opération"
+    },
+    {
+      "advance": {
+        "on": "click"
+      },
+      "id": "op-creation__card--type--2",
+      "target": "op-creation__card--type--2",
+      "text": "Le type fixe le territoire : un bâtiment couvre une commune, une CER une commune sauf motif réglementaire, une CEC autant que nécessaire. Choisissez CEC pour couvrir une seconde commune.",
+      "title": "Passer en CEC"
     },
     {
       "advance": {

@@ -1,8 +1,13 @@
 import { PaginationQuery, Sort } from './query.dtos';
-import { SharingKeyStatus, SharingOperationType } from '../types/sharing_operation.types';
+import {
+  ProximityBasis,
+  SharingKeyStatus,
+  SharingOperationType,
+} from '../types/sharing_operation.types';
 import { KeyPartialDTO } from './key.dtos';
 import { MeterDataStatus } from '../types/meter.types';
 import { MunicipalityPartialDTO } from './municipality.dtos';
+import { AddressDTO, CreateAddressDTO } from './address.dtos';
 /**
  * Query parameters for filtering and paginating a list of sharing operations.
  */
@@ -59,13 +64,30 @@ export interface SharingOperationConsumptionQuery {
 }
 
 /**
+ * A commune covered by a sharing operation, with the neighbourhoods named in it
+ * (CER and CEC; always empty for a sharing within a building).
+ */
+export interface SharingOperationMunicipalityDTO extends MunicipalityPartialDTO {
+  /** Absent from a backend that predates the territory rule: read it as `[]`. */
+  districts?: string[];
+}
+
+/** The neighbourhoods named in one covered commune, as sent to the API. */
+export interface MunicipalityDistrictsDTO {
+  nis_code: number;
+  districts: string[];
+}
+
+/**
  * Simplified DTO for a sharing operation (partial view), typically used in lists.
  */
 export interface SharingOperationPartialDTO {
   id: number;
   name: string;
   type: SharingOperationType;
-  municipalities: MunicipalityPartialDTO[];
+  municipalities: SharingOperationMunicipalityDTO[];
+  /** Why a CER covers several communes; null otherwise (absent from an older backend). */
+  proximity_basis?: ProximityBasis | null;
 }
 /**
  * DTO representing a key associated with a sharing operation.
@@ -84,6 +106,8 @@ export interface SharingOperationDTO extends SharingOperationPartialDTO {
   is_public: boolean;
   /** Regulator inherited (read-only) from the parent community. */
   community_regulator?: string;
+  /** The building of a sharing within a building, when recorded. Managers only. */
+  building_address?: AddressDTO | null;
   key: SharingOperationKeyDTO;
   key_waiting_approval?: SharingOperationKeyDTO;
 }
@@ -121,6 +145,12 @@ export interface CreateSharingOperationDTO {
   name: string;
   type: SharingOperationType;
   municipality_nis_codes?: number[];
+  /** Required by the API for a CER over several communes. */
+  proximity_basis?: ProximityBasis | null;
+  /** The whole set: a commune it does not name has no neighbourhood. */
+  municipality_districts?: MunicipalityDistrictsDTO[];
+  /** Sharing within a building only; `null` clears it, omitted keeps it. */
+  building_address?: CreateAddressDTO | null;
 }
 
 /**
@@ -131,6 +161,8 @@ export interface CreateSharingOperationDTO {
 export interface UpdateSharingOperationMunicipalitiesDTO {
   id_sharing: number;
   municipality_nis_codes: number[];
+  proximity_basis?: ProximityBasis | null;
+  municipality_districts?: MunicipalityDistrictsDTO[];
 }
 
 /**
@@ -142,6 +174,9 @@ export interface UpdateSharingOperationDTO {
   name?: string;
   type?: SharingOperationType;
   municipality_nis_codes?: number[];
+  proximity_basis?: ProximityBasis | null;
+  municipality_districts?: MunicipalityDistrictsDTO[];
+  building_address?: CreateAddressDTO | null;
 }
 
 /**

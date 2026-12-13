@@ -13,8 +13,11 @@ import type { MunicipalityGeometryDTO } from '../../../../../shared/dtos/municip
  * The map half of the public community directory.
  *
  * A community's zone is the union of the communes its PUBLIC sharing operations
- * cover — the perimeter is regulated per commune, so that union is the real
- * answer, and it exposes no member address.
+ * cover, and it exposes no member address. The commune is the finest level drawn:
+ * a building's address is never published, and the neighbourhoods an operation
+ * names are free text with no geometry. How many communes an operation may cover
+ * depends on its type (one for a building, one for a CER unless a legal ground
+ * allows more, any number for a CEC), so a community can span several.
  *
  * Geometry is fetched separately from the community list because several
  * communities routinely share a commune: fetched per commune it is downloaded

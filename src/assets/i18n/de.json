@@ -1578,6 +1578,35 @@
       "CER": "CER",
       "CEC": "CEC"
     },
+    "TERRITORY": {
+      "HINT_LOCAL": "Eine Teilung innerhalb eines Gebäudes bleibt auf dieses Gebäude beschränkt, also auf eine einzige Gemeinde.",
+      "HINT_CER": "Eine CER ist in einer einzigen Gemeinde tätig. Sie darf mehrere umfassen, wenn die Regelung es erlaubt: Der Grund wird dann verlangt.",
+      "HINT_CEC": "Eine CEC hat keine geografische Grenze: Geben Sie die Gemeinden und, wenn Sie möchten, die Viertel an, in denen sie tätig ist.",
+      "MUNICIPALITY_LABEL_LOCAL": "Gemeinde des Gebäudes",
+      "ERROR_BUILDING_SINGLE": "Eine Teilung innerhalb eines Gebäudes umfasst nur eine Gemeinde: Entfernen Sie die anderen.",
+      "BASIS_LABEL": "Grund für mehrere Gemeinden",
+      "BASIS_PLACEHOLDER": "Grund wählen",
+      "BASIS_SOURCE": "Erlass der Wallonischen Regierung vom 17. März 2023, Art. 24. Die Gemeinschaft erklärt den Grund; die Anwendung prüft ihn nicht.",
+      "ERROR_BASIS_REQUIRED": "Eine CER umfasst nur eine Gemeinde, es sei denn, die Regelung sieht einen Grund vor: Wählen Sie ihn, oder behalten Sie nur eine Gemeinde.",
+      "BASIS": {
+        "HV_SUBSTATION": "Teilnehmer und Anlagen hinter demselben Hochspannungsumspannwerk",
+        "INSTALLATION_ACROSS_MUNICIPALITIES": "Erzeugungsanlage über mehrere Gemeinden",
+        "WIND_TURBINE_NEARBY": "Windkraftanlage weniger als 9 km von einer Nachbargemeinde entfernt"
+      },
+      "DISTRICTS_HINT": "Optional: Geben Sie je Gemeinde die Viertel an, in denen die Operation tätig ist.",
+      "DISTRICTS_LABEL": "Viertel in {{municipality}}",
+      "DISTRICTS_PLACEHOLDER": "Viertel eingeben, dann Enter",
+      "BUILDING_SECTION": "Adresse des Gebäudes",
+      "BUILDING_HINT": "Optional. Sie wird nie veröffentlicht: Das öffentliche Verzeichnis zeigt nur die Gemeinde. So kann die Anwendung einen Zähler melden, der woanders liegt.",
+      "BUILDING_PARTIAL": "Füllen Sie Straße, Hausnummer, Postleitzahl und Ort aus, oder leeren Sie die Adresse.",
+      "ADDRESS": {
+        "STREET": "Straße",
+        "NUMBER": "Hausnummer",
+        "SUPPLEMENT": "Zusatz",
+        "POSTCODE": "Postleitzahl",
+        "CITY": "Ort"
+      }
+    },
     "ADD": {
       "NAME_LABEL": "Name",
       "TYPE_LABEL": "Typ",
@@ -1630,6 +1659,12 @@
           "WAITING_FOR_GRD_ACCEPTANCE_LABEL": "Ausstehende GRD-Genehmigung",
           "WAITING_FOR_MANAGER_ACCEPTANCE_LABEL": "Ausstehende Managergenehmigung"
         }
+      },
+      "OUTSIDE_TERRITORY": {
+        "TITLE": "{{count}} ausgewählte(r) Zähler scheint/scheinen außerhalb des Gebiets der Operation zu liegen",
+        "OUTSIDE_BUILDING": "andere Adresse als die des Gebäudes",
+        "OUTSIDE_MUNICIPALITIES": "Postleitzahl keiner abgedeckten Gemeinde",
+        "HINT": "Sie können sie trotzdem hinzufügen, wenn die gespeicherte Adresse ungenau ist."
       }
     },
     "VIEW": {
@@ -1757,7 +1792,9 @@
       "REGULATORY": {
         "UNNOTIFIED": "{{count}} Änderung(en) noch nicht an den Netzbetreiber oder die Regulierungsbehörde gemeldet.",
         "OPEN_DRAFT": "Das Verfahren ansehen"
-      }
+      },
+      "PROXIMITY_BASIS_LABEL": "Grund",
+      "BUILDING_LABEL": "Gebäude"
     },
     "LIST": {
       "SHARING_OPERATION_TITLE": "Teilungsoperation",

@@ -13,6 +13,8 @@ import { ApiResponse, ApiResponsePaginated, Pagination } from '../../../../core/
 import { PartialMeterDTO } from '../../../../shared/dtos/meter.dtos';
 import { MeterDataStatus } from '../../../../shared/types/meter.types';
 import { AddressDTO } from '../../../../shared/dtos/address.dtos';
+import { SharingOperationDTO } from '../../../../shared/dtos/sharing_operation.dtos';
+import { SharingOperationType } from '../../../../shared/types/sharing_operation.types';
 
 // ── Helpers ────────────────────────────────────────────────────
 
@@ -50,7 +52,7 @@ describe('SharingOperationAddMeter', () => {
   let component: SharingOperationAddMeter;
   let fixture: ComponentFixture<SharingOperationAddMeter>;
 
-  let dialogConfigMock: { data: { id: number } };
+  let dialogConfigMock: { data: { id: number; operation?: SharingOperationDTO } };
   let dialogRefSpy: { close: ReturnType<typeof vi.fn> };
   let sharingOperationServiceSpy: { addMeterToSharing: ReturnType<typeof vi.fn> };
   let meterServiceSpy: { getMetersList: ReturnType<typeof vi.fn> };
@@ -439,6 +441,68 @@ describe('SharingOperationAddMeter', () => {
     it('showPaginator should be false when total_pages is 1', () => {
       component.paginationMetersInfo.set(new Pagination(1, 10, 5, 1));
       expect(component.showPaginator()).toBe(false);
+    });
+  });
+
+  describe('meters outside the territory', () => {
+    async function withOperation(operation: Partial<SharingOperationDTO>): Promise<void> {
+      // The provider holds this very object: the component reads `data` when it is built.
+      dialogConfigMock.data = { id: 42, operation: operation as SharingOperationDTO };
+      await createComponent();
+    }
+
+    it('lists the selected meters whose postcode no covered commune has, without blocking', async () => {
+      await withOperation({
+        type: SharingOperationType.CEC,
+        municipalities: [
+          {
+            nis_code: 21004,
+            fr_name: 'Bruxelles',
+            nl_name: null,
+            de_name: null,
+            region_fr: null,
+            postal_codes: ['1000'],
+          },
+        ],
+      });
+      const inside = buildPartialMeter({ EAN: '541449000000000001' });
+      const outside = buildPartialMeter({
+        EAN: '541449000000000002',
+        address: buildAddress({ postcode: '4000', city: 'Liège' }),
+      });
+
+      component.selectedMeters.set([inside, outside]);
+
+      expect(component.metersOutsideTerritory()).toEqual([
+        { meter: outside, issue: 'outside_municipalities' },
+      ]);
+
+      component.dateSelected.set(new Date(2030, 0, 1));
+      component.onValidate();
+      expect(sharingOperationServiceSpy.addMeterToSharing).toHaveBeenCalledWith(
+        expect.objectContaining({ ean_list: ['541449000000000001', '541449000000000002'] }),
+      );
+    });
+
+    it('compares with the building of a sharing within a building', async () => {
+      await withOperation({
+        type: SharingOperationType.LOCAL,
+        municipalities: [],
+        building_address: buildAddress({ number: '18' }),
+      });
+      component.selectedMeters.set([buildPartialMeter()]);
+
+      expect(component.metersOutsideTerritory().map((row) => row.issue)).toEqual([
+        'outside_building',
+      ]);
+    });
+
+    it('reports nothing without the operation', async () => {
+      await createComponent();
+      component.selectedMeters.set([
+        buildPartialMeter({ address: buildAddress({ postcode: '9999' }) }),
+      ]);
+      expect(component.metersOutsideTerritory()).toEqual([]);
     });
   });
 });

@@ -144,6 +144,7 @@ export class SharingOperationService extends ServiceBase {
       tap(() => {
         this.cache.invalidate('sharing-operation-list');
         this.cache.invalidate('community-public-sharing-ops');
+        this.cache.invalidate('communities-public-map');
       }),
     );
   }
@@ -210,15 +211,16 @@ export class SharingOperationService extends ServiceBase {
   updateMunicipalities(
     dto: UpdateSharingOperationMunicipalitiesDTO,
   ): Observable<ApiResponse<string>> {
+    // The whole territory (communes, legal ground, neighbourhoods); the id is the URL's.
+    const { id_sharing, ...territory } = dto;
     return this.http
-      .put<ApiResponse<string>>(this.apiAddress + `/${dto.id_sharing}/municipalities`, {
-        municipality_nis_codes: dto.municipality_nis_codes,
-      })
+      .put<ApiResponse<string>>(this.apiAddress + `/${id_sharing}/municipalities`, territory)
       .pipe(
         tap(() => {
           this.cache.invalidate(`sharing-operation-list`);
           this.cache.invalidate(`sharing-operation:${dto.id_sharing}`);
           this.cache.invalidate('community-public-sharing-ops');
+          this.cache.invalidate('communities-public-map');
         }),
       );
   }
@@ -232,6 +234,7 @@ export class SharingOperationService extends ServiceBase {
         this.cache.invalidate('sharing-operation-list');
         this.cache.invalidate(`sharing-operation:${id}`);
         this.cache.invalidate('community-public-sharing-ops');
+        this.cache.invalidate('communities-public-map');
       }),
     );
   }
@@ -246,6 +249,7 @@ export class SharingOperationService extends ServiceBase {
           this.cache.invalidate(`sharing-operation:${patched_sharing.id_sharing}`);
           this.cache.invalidate('sharing-operation-list');
           this.cache.invalidate('community-public-sharing-ops');
+          this.cache.invalidate('communities-public-map');
         }),
       );
   }
@@ -258,6 +262,7 @@ export class SharingOperationService extends ServiceBase {
         this.cache.invalidate(`sharing-operation-consumption:${id}`);
         this.cache.invalidate(`sharing-operation-list`);
         this.cache.invalidate('community-public-sharing-ops');
+        this.cache.invalidate('communities-public-map');
       }),
     );
   }

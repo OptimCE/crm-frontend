@@ -25,6 +25,7 @@ import {
   SharingOperationDTO,
   SharingOperationKeyDTO,
   SharingOperationMetersQueryType,
+  SharingOperationMunicipalityDTO,
 } from '../../../../shared/dtos/sharing_operation.dtos';
 import { MeterPartialQuery, PartialMeterDTO } from '../../../../shared/dtos/meter.dtos';
 import { Pagination } from '../../../../core/dtos/api.response';
@@ -49,7 +50,13 @@ import {
   SharingOperationAddKey,
   SharingOperationAddKeyResult,
 } from '../sharing-operation-add-key/sharing-operation-add-key';
-import { SharingKeyStatus } from '../../../../shared/types/sharing_operation.types';
+import {
+  ProximityBasis,
+  SharingKeyStatus,
+  SharingOperationType,
+} from '../../../../shared/types/sharing_operation.types';
+import { AddressPipe } from '../../../../shared/pipes/address/address-pipe';
+import { withDistricts } from '../../../../shared/utils/sharing-operation-territory';
 import { ERROR_TYPE, VALIDATION_TYPE } from '../../../../core/dtos/notification';
 import { SharingOperationTypePipe } from '../../../../shared/pipes/sharing-operation-type/sharing-operation-type-pipe';
 import { KeyPartialQuery } from '../../../../shared/dtos/key.dtos';
@@ -94,6 +101,7 @@ import { LocaleDatePipe } from '../../../../shared/pipes/locale-format/locale-fo
     CheckboxModule,
     Drawer,
     SharingOperationTypePipe,
+    AddressPipe,
     Button,
     Tabs,
     MetersMap,
@@ -165,7 +173,17 @@ export class SharingOperationView implements OnInit {
   readonly selectedMeterCharts = signal<boolean[]>([]);
   readonly coverageReload = signal<number>(0);
 
+  protected readonly SharingOperationType = SharingOperationType;
+
   readonly hasKey = computed(() => !!this.sharingOperation()?.key?.key);
+
+  municipalityWithDistricts(m: SharingOperationMunicipalityDTO): string {
+    return withDistricts(m.fr_name, m.districts);
+  }
+
+  proximityBasisKey(basis: ProximityBasis): string {
+    return `SHARING_OPERATION.TERRITORY.BASIS.${ProximityBasis[basis]}`;
+  }
   readonly hasWaitingKey = computed(() => !!this.sharingOperation()?.key_waiting_approval);
 
   keyRegulatory(id_key: number): RegulatoryStatusDTO | undefined {
@@ -390,7 +408,12 @@ export class SharingOperationView implements OnInit {
       breakpoints: { '768px': '90vw', '480px': '100vw' },
       styleClass: 'responsive-dialog',
       header: this.translate.instant('SHARING_OPERATION.VIEW.EDIT_MUNICIPALITIES_HEADER') as string,
-      data: { id: op.id, municipalities: op.municipalities },
+      data: {
+        id: op.id,
+        type: op.type,
+        municipalities: op.municipalities,
+        proximity_basis: op.proximity_basis,
+      },
     });
     this.ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((response) => {
       if (response) {
@@ -416,6 +439,8 @@ export class SharingOperationView implements OnInit {
       header: this.translate.instant('SHARING_OPERATION.VIEW.METER.ADD_METERS_HEADER') as string,
       data: {
         id: this.id(),
+        // For the warning about meters outside the operation's territory.
+        operation: this.sharingOperation(),
       },
     });
     if (this.ref) {

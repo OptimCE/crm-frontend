@@ -10,7 +10,10 @@ import { SharingOperationCreationUpdate } from './sharing-operation-creation-upd
 import { SharingOperationService } from '../../../../shared/services/sharing_operation.service';
 import { MunicipalityService } from '../../../../shared/services/municipality.service';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
-import { SharingOperationType } from '../../../../shared/types/sharing_operation.types';
+import {
+  ProximityBasis,
+  SharingOperationType,
+} from '../../../../shared/types/sharing_operation.types';
 import { MunicipalityPartialDTO } from '../../../../shared/dtos/municipality.dtos';
 import { SharingOperationDTO } from '../../../../shared/dtos/sharing_operation.dtos';
 import { ApiResponsePaginated, Pagination } from '../../../../core/dtos/api.response';
@@ -136,32 +139,164 @@ describe('SharingOperationCreationUpdate', () => {
       expect(component.isUpdateMode()).toBe(false);
     });
 
-    it('should call the service with the trimmed query', () => {
-      component.searchMunicipalities({ query: '  Brux  ' } as never);
+    it('follows the type chosen in the form', () => {
+      component.formAddSharingOp.patchValue({ type: SharingOperationType.LOCAL });
+      expect(component.selectedType()).toBe(SharingOperationType.LOCAL);
+      expect(component.showBuildingAddress()).toBe(true);
+
+      component.formAddSharingOp.patchValue({ type: SharingOperationType.CEC });
+      expect(component.showBuildingAddress()).toBe(false);
+    });
+
+    it('refuses a building over two communes, without calling the API', () => {
+      component.formAddSharingOp.patchValue({
+        name: 'Building',
+        type: SharingOperationType.LOCAL,
+        municipalities: [buildMunicipality(11001), buildMunicipality(21001)],
+      });
+
+      expect(component.formAddSharingOp.errors).toEqual({
+        territory: 'building_single_municipality',
+      });
+      component.onSubmitForm();
+      expect(sharingOpServiceSpy.createSharingOperation).not.toHaveBeenCalled();
+    });
+
+    it('asks a CER over two communes for its legal ground, then sends it', () => {
+      component.formAddSharingOp.patchValue({
+        name: 'CER',
+        type: SharingOperationType.CER,
+        municipalities: [buildMunicipality(11001), buildMunicipality(21001)],
+      });
+      expect(component.formAddSharingOp.errors).toEqual({ territory: 'proximity_basis_required' });
+
+      component.formAddSharingOp.patchValue({ proximity_basis: ProximityBasis.HV_SUBSTATION });
+      sharingOpServiceSpy.createSharingOperation.mockReturnValue(of({ data: 'ok' }));
+      component.onSubmitForm();
+
+      expect(sharingOpServiceSpy.createSharingOperation).toHaveBeenCalledWith({
+        name: 'CER',
+        type: SharingOperationType.CER,
+        municipality_nis_codes: [11001, 21001],
+        proximity_basis: ProximityBasis.HV_SUBSTATION,
+        municipality_districts: [],
+      });
+    });
+
+    it('drops the legal ground once a CER is back to one commune', () => {
+      component.formAddSharingOp.patchValue({
+        name: 'CER',
+        type: SharingOperationType.CER,
+        municipalities: [buildMunicipality(11001)],
+        proximity_basis: ProximityBasis.WIND_TURBINE_NEARBY,
+      });
+      sharingOpServiceSpy.createSharingOperation.mockReturnValue(of({ data: 'ok' }));
+      component.onSubmitForm();
+
+      expect(sharingOpServiceSpy.createSharingOperation).toHaveBeenCalledWith(
+        expect.objectContaining({ proximity_basis: null }),
+      );
+    });
+
+    it('sends the neighbourhoods of a CEC, cleaned, for the communes still selected', () => {
+      component.formAddSharingOp.patchValue({
+        name: 'CEC',
+        type: SharingOperationType.CEC,
+        municipalities: [buildMunicipality(11001), buildMunicipality(21001)],
+        districts: { 11001: [' Centre ', 'centre', 'Nord'], 21001: [], 99999: ['Gone'] },
+      });
+      sharingOpServiceSpy.createSharingOperation.mockReturnValue(of({ data: 'ok' }));
+      component.onSubmitForm();
+
+      expect(sharingOpServiceSpy.createSharingOperation).toHaveBeenCalledWith(
+        expect.objectContaining({
+          municipality_districts: [{ nis_code: 11001, districts: ['Centre', 'Nord'] }],
+        }),
+      );
+    });
+
+    it("sends a building's complete address, and none for another type", () => {
+      const address = {
+        street: 'Rue Neuve',
+        number: '12A',
+        supplement: '',
+        postcode: '1000',
+        city: 'Bruxelles',
+      };
+      component.formAddSharingOp.patchValue({
+        name: 'Building',
+        type: SharingOperationType.LOCAL,
+        municipalities: [buildMunicipality(21004)],
+        building_address: address,
+      });
+      sharingOpServiceSpy.createSharingOperation.mockReturnValue(of({ data: 'ok' }));
+      component.onSubmitForm();
+
+      expect(sharingOpServiceSpy.createSharingOperation).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          building_address: {
+            street: 'Rue Neuve',
+            number: '12A',
+            postcode: '1000',
+            city: 'Bruxelles',
+          },
+        }),
+      );
+
+      component.formAddSharingOp.patchValue({ type: SharingOperationType.CEC });
+      component.onSubmitForm();
+      expect(sharingOpServiceSpy.createSharingOperation.mock.lastCall?.[0]).not.toHaveProperty(
+        'building_address',
+      );
+    });
+
+    it('refuses a partly filled building address', () => {
+      component.formAddSharingOp.patchValue({
+        name: 'Building',
+        type: SharingOperationType.LOCAL,
+        building_address: {
+          street: 'Rue Neuve',
+          number: '',
+          supplement: '',
+          postcode: '',
+          city: '',
+        },
+      });
+      expect(component.formAddSharingOp.get('building_address')?.errors).toEqual({
+        partialAddress: true,
+      });
+      component.onSubmitForm();
+      expect(sharingOpServiceSpy.createSharingOperation).not.toHaveBeenCalled();
+    });
+
+    it('sets the commune of a building picked in the register', () => {
+      const anderlecht = buildMunicipality(21001, { postal_codes: ['1070'] });
+      municipalityServiceSpy.searchMunicipalities.mockReturnValue(
+        of(buildPaginatedResponse([anderlecht, buildMunicipality(21002)])),
+      );
+      component.formAddSharingOp.patchValue({ type: SharingOperationType.LOCAL });
+
+      component.onAddressPicked({
+        suggestion: { nis_code: 21001 },
+        fields: {
+          street: 'Rue Wayez',
+          number: '1',
+          supplement: '',
+          postcode: '1070',
+          city: 'Anderlecht',
+        },
+        fingerprint: 'x',
+      } as never);
 
       expect(municipalityServiceSpy.searchMunicipalities).toHaveBeenCalledWith({
         page: 1,
         limit: 20,
-        name: 'Brux',
+        postal_code: '1070',
       });
-    });
-
-    it('should hide already-selected items from the suggestions', () => {
-      const m1 = buildMunicipality(1);
-      const m2 = buildMunicipality(2);
-      component.formAddSharingOp.get('municipalities')?.setValue([m1]);
-      municipalityServiceSpy.searchMunicipalities.mockReturnValue(
-        of(buildPaginatedResponse([m1, m2])),
+      expect(component.formAddSharingOp.get('municipalities')?.value).toEqual([anderlecht]);
+      expect(component.formAddSharingOp.get('building_address')?.value).toEqual(
+        expect.objectContaining({ street: 'Rue Wayez', postcode: '1070' }),
       );
-
-      component.searchMunicipalities({ query: 'foo' } as never);
-
-      expect(component.municipalitySuggestions().map((m) => m.nis_code)).toEqual([2]);
-    });
-
-    it('returns name with postal codes joined when present', () => {
-      const m = buildMunicipality(1, { fr_name: 'Bruxelles', postal_codes: ['1000', '1020'] });
-      expect(component.municipalityLabel(m)).toBe('Bruxelles (1000, 1020)');
     });
 
     it('should not call any service when form is invalid (empty)', () => {
@@ -173,7 +308,7 @@ describe('SharingOperationCreationUpdate', () => {
     it('should call createSharingOperation with the DTO and close dialog on success', () => {
       component.formAddSharingOp.patchValue({
         name: 'My Operation',
-        type: SharingOperationType.LOCAL,
+        type: SharingOperationType.CEC,
         municipalities: [buildMunicipality(11001), buildMunicipality(21001)],
       });
       sharingOpServiceSpy.createSharingOperation.mockReturnValue(of({ data: 'ok' }));
@@ -182,8 +317,10 @@ describe('SharingOperationCreationUpdate', () => {
 
       expect(sharingOpServiceSpy.createSharingOperation).toHaveBeenCalledWith({
         name: 'My Operation',
-        type: SharingOperationType.LOCAL,
+        type: SharingOperationType.CEC,
         municipality_nis_codes: [11001, 21001],
+        proximity_basis: null,
+        municipality_districts: [],
       });
       expect(dialogRefSpy.close).toHaveBeenCalledWith(true);
     });
@@ -202,6 +339,8 @@ describe('SharingOperationCreationUpdate', () => {
         name: 'My Operation',
         type: SharingOperationType.LOCAL,
         municipality_nis_codes: [],
+        proximity_basis: null,
+        municipality_districts: [],
       });
     });
 
@@ -270,8 +409,15 @@ describe('SharingOperationCreationUpdate', () => {
         name: 'Renamed',
         type: SharingOperationType.CEC,
         municipality_nis_codes: [11001, 21001],
+        proximity_basis: null,
+        municipality_districts: [],
       });
       expect(dialogRefSpy.close).toHaveBeenCalledWith(true);
+    });
+
+    it('prefills the neighbourhoods and the legal ground', () => {
+      expect(component.formAddSharingOp.get('districts')?.value).toEqual({ 11001: [] });
+      expect(component.formAddSharingOp.get('proximity_basis')?.value).toBeNull();
     });
 
     it('should not call createSharingOperation in update mode', () => {
@@ -305,5 +451,65 @@ describe('SharingOperationCreationUpdate', () => {
       expect(errorHandlerSpy.handleError).toHaveBeenCalledWith(message);
       expect(dialogRefSpy.close).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('SharingOperationCreationUpdate, a building with a stored address', () => {
+  it('clears the stored address when the manager empties it', async () => {
+    const sharingOpServiceSpy = {
+      createSharingOperation: vi.fn(),
+      updateSharingOperation: vi.fn().mockReturnValue(of({ data: 'ok' })),
+    };
+    const cfg = new DynamicDialogConfig();
+    cfg.data = {
+      operation: {
+        id: 7,
+        name: 'Building',
+        type: SharingOperationType.LOCAL,
+        is_public: false,
+        municipalities: [],
+        building_address: {
+          id: 3,
+          street: 'Rue Neuve',
+          number: '1',
+          postcode: '1000',
+          city: 'Bruxelles',
+        },
+      } as unknown as SharingOperationDTO,
+    };
+    await TestBed.configureTestingModule({
+      imports: [SharingOperationCreationUpdate, TranslateModule.forRoot()],
+      providers: [
+        { provide: SharingOperationService, useValue: sharingOpServiceSpy },
+        { provide: MunicipalityService, useValue: { searchMunicipalities: vi.fn() } },
+        { provide: DynamicDialogRef, useValue: { close: vi.fn() } },
+        { provide: DynamicDialogConfig, useValue: cfg },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    })
+      .overrideComponent(SharingOperationCreationUpdate, {
+        set: {
+          imports: [TranslateModule],
+          template: '',
+          providers: [{ provide: ErrorMessageHandler, useValue: { handleError: vi.fn() } }],
+        },
+      })
+      .compileComponents();
+    const fixture = TestBed.createComponent(SharingOperationCreationUpdate);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.formAddSharingOp.get('building_address')?.value).toEqual(
+      expect.objectContaining({ street: 'Rue Neuve', postcode: '1000' }),
+    );
+    component.formAddSharingOp.patchValue({
+      building_address: { street: '', number: '', supplement: '', postcode: '', city: '' },
+    });
+    component.onSubmitForm();
+
+    expect(sharingOpServiceSpy.updateSharingOperation).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({ building_address: null }),
+    );
   });
 });

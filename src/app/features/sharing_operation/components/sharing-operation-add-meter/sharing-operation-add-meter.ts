@@ -19,11 +19,20 @@ import { SharingOperationService } from '../../../../shared/services/sharing_ope
 import { MeterService } from '../../../../shared/services/meter.service';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { MeterDataStatus } from '../../../../shared/types/meter.types';
-import { AddMeterToSharingOperationDTO } from '../../../../shared/dtos/sharing_operation.dtos';
+import {
+  AddMeterToSharingOperationDTO,
+  SharingOperationDTO,
+} from '../../../../shared/dtos/sharing_operation.dtos';
+import {
+  MeterTerritoryIssue,
+  meterTerritoryIssue,
+} from '../../../../shared/utils/sharing-operation-territory';
 import { toLocalDateString } from '../../../../shared/utils/date.utils';
 
 interface SharingOperationAddMeterDialogData {
   id: number;
+  /** Optional: without it, no meter is reported outside the territory. */
+  operation?: SharingOperationDTO;
 }
 
 @Component({
@@ -60,6 +69,7 @@ export class SharingOperationAddMeter implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   readonly id = (this.config.data as SharingOperationAddMeterDialogData).id;
+  private readonly operation = (this.config.data as SharingOperationAddMeterDialogData).operation;
   readonly metersPartialList = signal<PartialMeterDTO[]>([]);
   readonly addressFilter = signal({
     streetName: '',
@@ -77,6 +87,23 @@ export class SharingOperationAddMeter implements OnInit {
     () => (this.paginationMetersInfo().page - 1) * this.paginationMetersInfo().limit,
   );
   readonly showPaginator = computed(() => this.paginationMetersInfo().total_pages > 1);
+
+  /**
+   * The selected meters whose address looks outside the operation's territory.
+   * A warning only: the manager may add them anyway (a postcode can span several
+   * communes, a building can have annexes at another number).
+   */
+  readonly metersOutsideTerritory = computed<
+    { meter: PartialMeterDTO; issue: MeterTerritoryIssue }[]
+  >(() => {
+    const operation = this.operation;
+    if (!operation) return [];
+    return this.selectedMeters()
+      .map((meter) => ({ meter, issue: meterTerritoryIssue(operation, meter.address) }))
+      .filter(
+        (row): row is { meter: PartialMeterDTO; issue: MeterTerritoryIssue } => row.issue !== null,
+      );
+  });
 
   ngOnInit(): void {
     this.setupStatusCategory();

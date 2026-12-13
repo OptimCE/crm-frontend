@@ -12,6 +12,10 @@ import { MunicipalityService } from '../../../../shared/services/municipality.se
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { MunicipalityPartialDTO } from '../../../../shared/dtos/municipality.dtos';
 import { ApiResponsePaginated, Pagination } from '../../../../core/dtos/api.response';
+import {
+  ProximityBasis,
+  SharingOperationType,
+} from '../../../../shared/types/sharing_operation.types';
 
 function buildMunicipality(
   nis_code: number,
@@ -32,6 +36,12 @@ function buildPaginatedResponse<T>(data: T[] = []): ApiResponsePaginated<T[] | s
   return new ApiResponsePaginated<T[] | string>(data, new Pagination(1, 20, data.length, 1));
 }
 
+interface DialogData {
+  type: SharingOperationType;
+  proximity_basis?: ProximityBasis | null;
+  municipalities?: (MunicipalityPartialDTO & { districts?: string[] })[];
+}
+
 describe('SharingOperationMunicipalitiesUpdate', () => {
   let component: SharingOperationMunicipalitiesUpdate;
   let fixture: ComponentFixture<SharingOperationMunicipalitiesUpdate>;
@@ -41,7 +51,7 @@ describe('SharingOperationMunicipalitiesUpdate', () => {
   let dialogRefSpy: { close: ReturnType<typeof vi.fn> };
   let errorHandlerSpy: { handleError: ReturnType<typeof vi.fn> };
 
-  beforeEach(async () => {
+  async function setup(data: DialogData): Promise<void> {
     sharingOpServiceSpy = { updateMunicipalities: vi.fn() };
     municipalityServiceSpy = {
       searchMunicipalities: vi
@@ -52,7 +62,12 @@ describe('SharingOperationMunicipalitiesUpdate', () => {
     errorHandlerSpy = { handleError: vi.fn() };
 
     const cfg = new DynamicDialogConfig();
-    cfg.data = { id: 7, municipalities: [buildMunicipality(11001)] };
+    cfg.data = {
+      id: 7,
+      proximity_basis: null,
+      municipalities: [{ ...buildMunicipality(11001), districts: [] }],
+      ...data,
+    };
 
     await TestBed.configureTestingModule({
       imports: [SharingOperationMunicipalitiesUpdate, TranslateModule.forRoot()],
@@ -78,11 +93,18 @@ describe('SharingOperationMunicipalitiesUpdate', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+  }
+
+  // A CEC by default: any number of communes, so these cases are about the editor itself.
+  beforeEach(async () => {
+    await setup({ type: SharingOperationType.CEC });
   });
 
   it('creates and prefills with the provided municipalities', () => {
     expect(component).toBeTruthy();
-    expect(component.form.get('municipalities')?.value).toEqual([buildMunicipality(11001)]);
+    expect(component.form.get('municipalities')?.value).toEqual([
+      { ...buildMunicipality(11001), districts: [] },
+    ]);
     expect(component.selectedCount()).toBe(1);
     expect(component.isDirty()).toBe(false);
   });
@@ -101,22 +123,9 @@ describe('SharingOperationMunicipalitiesUpdate', () => {
     expect(component.isDirty()).toBe(true);
   });
 
-  it('hides already-selected items from suggestions', () => {
-    const m1 = buildMunicipality(1);
-    const m2 = buildMunicipality(2);
-    component.form.get('municipalities')?.setValue([m1]);
-    municipalityServiceSpy.searchMunicipalities.mockReturnValue(
-      of(buildPaginatedResponse([m1, m2])),
-    );
-
-    component.searchMunicipalities({ query: 'foo' } as never);
-
-    expect(component.municipalitySuggestions().map((m) => m.nis_code)).toEqual([2]);
-  });
-
-  it('returns name with postal codes joined when present', () => {
-    const m = buildMunicipality(1, { fr_name: 'Bruxelles', postal_codes: ['1000', '1020'] });
-    expect(component.municipalityLabel(m)).toBe('Bruxelles (1000, 1020)');
+  it('marks the form as dirty when only the neighbourhoods change', () => {
+    component.form.get('districts')?.setValue({ 11001: ['Centre'] });
+    expect(component.isDirty()).toBe(true);
   });
 
   it('submits the selected municipalities and closes the dialog on success', () => {
@@ -130,6 +139,8 @@ describe('SharingOperationMunicipalitiesUpdate', () => {
     expect(sharingOpServiceSpy.updateMunicipalities).toHaveBeenCalledWith({
       id_sharing: 7,
       municipality_nis_codes: [11001, 21001],
+      proximity_basis: null,
+      municipality_districts: [],
     });
     expect(dialogRefSpy.close).toHaveBeenCalledWith(true);
   });
@@ -143,6 +154,8 @@ describe('SharingOperationMunicipalitiesUpdate', () => {
     expect(sharingOpServiceSpy.updateMunicipalities).toHaveBeenCalledWith({
       id_sharing: 7,
       municipality_nis_codes: [],
+      proximity_basis: null,
+      municipality_districts: [],
     });
   });
 
@@ -165,5 +178,65 @@ describe('SharingOperationMunicipalitiesUpdate', () => {
   it('closes the dialog with false when cancel is clicked', () => {
     component.onCancel();
     expect(dialogRefSpy.close).toHaveBeenCalledWith(false);
+  });
+
+  it('sends the neighbourhoods of the communes kept', () => {
+    sharingOpServiceSpy.updateMunicipalities.mockReturnValue(of({ data: 'ok' }));
+    component.form
+      .get('municipalities')
+      ?.setValue([buildMunicipality(11001), buildMunicipality(21001)]);
+    component.form.get('districts')?.setValue({ 21001: ['Gare', ' gare '] });
+
+    component.onSubmitForm();
+
+    expect(sharingOpServiceSpy.updateMunicipalities).toHaveBeenCalledWith(
+      expect.objectContaining({
+        municipality_districts: [{ nis_code: 21001, districts: ['Gare'] }],
+      }),
+    );
+  });
+
+  describe('for a building', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await setup({ type: SharingOperationType.LOCAL });
+    });
+
+    it('refuses a second commune, without calling the API', () => {
+      component.form
+        .get('municipalities')
+        ?.setValue([buildMunicipality(11001), buildMunicipality(21001)]);
+      expect(component.form.errors).toEqual({ territory: 'building_single_municipality' });
+
+      component.onSubmitForm();
+      expect(sharingOpServiceSpy.updateMunicipalities).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('for a CER', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await setup({ type: SharingOperationType.CER });
+    });
+
+    it('asks for the legal ground once a second commune is added, then sends it', () => {
+      sharingOpServiceSpy.updateMunicipalities.mockReturnValue(of({ data: 'ok' }));
+      component.form
+        .get('municipalities')
+        ?.setValue([buildMunicipality(11001), buildMunicipality(21001)]);
+      expect(component.form.errors).toEqual({ territory: 'proximity_basis_required' });
+
+      component.form
+        .get('proximity_basis')
+        ?.setValue(ProximityBasis.INSTALLATION_ACROSS_MUNICIPALITIES);
+      component.onSubmitForm();
+
+      expect(sharingOpServiceSpy.updateMunicipalities).toHaveBeenCalledWith(
+        expect.objectContaining({
+          municipality_nis_codes: [11001, 21001],
+          proximity_basis: ProximityBasis.INSTALLATION_ACROSS_MUNICIPALITIES,
+        }),
+      );
+    });
   });
 });

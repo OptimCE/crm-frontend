@@ -1574,9 +1574,38 @@
   "SHARING_OPERATION": {
     "BACK_TO_LIST": "Retour aux opérations de partage",
     "TYPE": {
-      "INSIDE_BUILDING": "Au sein d'un batiment",
+      "INSIDE_BUILDING": "Au sein d'un bâtiment",
       "CER": "CER",
       "CEC": "CEC"
+    },
+    "TERRITORY": {
+      "HINT_LOCAL": "Un partage au sein d'un bâtiment se limite à ce bâtiment, donc à une seule commune.",
+      "HINT_CER": "Une CER agit dans une seule commune. Elle peut en couvrir plusieurs si la réglementation le permet : le motif est alors demandé.",
+      "HINT_CEC": "Une CEC n'a pas de limite géographique : indiquez les communes, et si vous le souhaitez les quartiers, où elle agit.",
+      "MUNICIPALITY_LABEL_LOCAL": "Commune du bâtiment",
+      "ERROR_BUILDING_SINGLE": "Un partage au sein d'un bâtiment ne couvre qu'une seule commune : retirez les autres.",
+      "BASIS_LABEL": "Motif de couverture de plusieurs communes",
+      "BASIS_PLACEHOLDER": "Choisissez le motif",
+      "BASIS_SOURCE": "AGW du 17 mars 2023, art. 24. Le motif est déclaré par la communauté, l'application ne le vérifie pas.",
+      "ERROR_BASIS_REQUIRED": "Une CER ne couvre qu'une commune, sauf motif prévu par la réglementation : choisissez-le, ou ne gardez qu'une commune.",
+      "BASIS": {
+        "HV_SUBSTATION": "Participants et installations en aval du même poste haute tension",
+        "INSTALLATION_ACROSS_MUNICIPALITIES": "Installation de production à cheval sur plusieurs communes",
+        "WIND_TURBINE_NEARBY": "Éolienne à moins de 9 km d'une commune voisine"
+      },
+      "DISTRICTS_HINT": "Facultatif : précisez les quartiers où l'opération agit dans chaque commune.",
+      "DISTRICTS_LABEL": "Quartiers à {{municipality}}",
+      "DISTRICTS_PLACEHOLDER": "Saisissez un quartier puis Entrée",
+      "BUILDING_SECTION": "Adresse du bâtiment",
+      "BUILDING_HINT": "Facultative. Elle n'est jamais publiée : l'annuaire public n'affiche que la commune. Elle permet de signaler un compteur ajouté qui serait situé ailleurs.",
+      "BUILDING_PARTIAL": "Complétez la rue, le numéro, le code postal et la ville, ou videz l'adresse.",
+      "ADDRESS": {
+        "STREET": "Rue",
+        "NUMBER": "Numéro",
+        "SUPPLEMENT": "Complément",
+        "POSTCODE": "Code postal",
+        "CITY": "Ville"
+      }
     },
     "ADD": {
       "NAME_LABEL": "Nom",
@@ -1630,6 +1659,12 @@
           "WAITING_FOR_GRD_ACCEPTANCE_LABEL": "En attente d'acceptation du GRD",
           "WAITING_FOR_MANAGER_ACCEPTANCE_LABEL": "En attente d'acceptation du gestionnaire"
         }
+      },
+      "OUTSIDE_TERRITORY": {
+        "TITLE": "{{count}} compteur(s) sélectionné(s) semble(nt) hors du territoire de l'opération",
+        "OUTSIDE_BUILDING": "adresse différente de celle du bâtiment",
+        "OUTSIDE_MUNICIPALITIES": "code postal d'aucune commune couverte",
+        "HINT": "Vous pouvez les ajouter quand même si l'adresse enregistrée est approximative."
       }
     },
     "VIEW": {
@@ -1757,7 +1792,9 @@
       "REGULATORY": {
         "UNNOTIFIED": "{{count}} changement(s) pas encore notifié(s) au GRD ou au régulateur.",
         "OPEN_DRAFT": "Voir la démarche"
-      }
+      },
+      "PROXIMITY_BASIS_LABEL": "Motif",
+      "BUILDING_LABEL": "Bâtiment"
     },
     "LIST": {
       "SHARING_OPERATION_TITLE": "Opération de partage",

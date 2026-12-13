@@ -263,7 +263,7 @@
                               </span>
                               @for (m of op.municipalities; track m.nis_code) {
                                 <p-tag
-                                  [value]="municipalityName(m)"
+                                  [value]="municipalityWithDistricts(m)"
                                   severity="secondary"
                                   styleClass="text-xs"
                                 />
