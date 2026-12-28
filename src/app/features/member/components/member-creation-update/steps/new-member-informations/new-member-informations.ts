@@ -5,13 +5,15 @@ import { Checkbox, CheckboxChangeEvent } from 'primeng/checkbox';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FormErrorSummaryComponent } from '../../../../../../shared/components/summary-error.handler/summary-error.handler.component';
 import { Button } from 'primeng/button';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ErrorAdded, ErrorSummaryAdded } from '../../../../../../shared/types/error.types';
 import { MemberType } from '../../../../../../shared/types/member.types';
+import { isRequired, isToComplete } from '../../member-form';
 
 @Component({
   selector: 'app-new-member-informations',
   imports: [
+    FormsModule,
     ReactiveFormsModule,
     ErrorHandlerComponent,
     InputText,
@@ -28,6 +30,10 @@ export class NewMemberInformations implements OnInit {
   readonly form = input.required<FormGroup>();
   readonly typeClient = input.required<number>();
   readonly gestionnaire = input<boolean>(false);
+  /** The controls to point at while they are empty, when the record was opened to complete it. */
+  readonly toComplete = input<readonly string[]>([]);
+  /** i18n key of the line above the fields. It says who completes the rest, which depends on the host. */
+  readonly optionalHint = input<string>('MEMBER.ADD.OPTIONAL_HINT');
 
   readonly backClicked = output<void>();
   readonly formSubmitted = output<void>();
@@ -37,6 +43,16 @@ export class NewMemberInformations implements OnInit {
 
   ngOnInit(): void {
     this.setupErrorTranslation();
+  }
+
+  /** ` *` beside the label of a field that must be filled in as the form stands. */
+  protected requiredMark(name: string): string {
+    return isRequired(this.form(), name) ? ' *' : '';
+  }
+
+  /** Whether the record was opened to complete this field, which is still empty. */
+  protected isToComplete(name: string): boolean {
+    return isToComplete(this.form(), this.toComplete(), name);
   }
 
   goBack(): void {

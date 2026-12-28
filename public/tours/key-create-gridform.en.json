@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/keys"
   },
@@ -52,7 +52,7 @@
       },
       "id": "key-update__btn--add-iteration",
       "target": "key-update__btn--add-iteration",
-      "text": "Click \"Add iteration\" — the grid spawns a fresh iteration block with an initial consumer row ready to edit.",
+      "text": "Click \"Add an iteration with fixed shares\" — the grid spawns a fresh iteration block with an initial consumer row ready to edit.",
       "title": "Add an iteration"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "key-update__grid--data",
       "target": "key-update__grid--data",
-      "text": "Set 70% of the energy for this iteration, name the three consumers (Cons1, Cons2, Cons3) and manually split the share 40/40/20.",
+      "text": "Name the three consumers (Cons1, Cons2, Cons3) and set the 40/40/20 split. This is a fixed specific key: it is standard, as long as the total is 100%.",
       "title": "Configure the iteration"
     },
     {
@@ -88,32 +88,33 @@
       },
       "id": "key-update__btn--add-prorata-iteration",
       "target": "key-update__btn--add-prorata-iteration",
-      "text": "Click \"Add prorata iteration\" — consumer names are carried over automatically and the percentages will be computed from actual consumption.",
+      "text": "Click \"Add a pro rata iteration\" — consumer names are carried over automatically and the energy left after the first iteration is shared according to actual consumption.",
       "title": "Add a prorata iteration"
     },
     {
       "advance": {
-        "on": "input"
+        "on": "manual"
+      },
+      "id": "key-conformity",
+      "target": "key-conformity",
+      "targetClick": "next",
+      "text": "Below the grid, OptimCE says whether the key is standard, non-standard or invalid, with every reason. A non-standard key can be saved, but it must be described in an annex to the sharing form, and the network operator may refuse it. An invalid key cannot be saved.",
+      "title": "Read the key's status"
+    },
+    {
+      "advance": {
+        "on": "click"
+      },
+      "id": "key-update__btn--advanced",
+      "target": "key-update__btn--advanced",
+      "text": "The advanced options show the share of the energy still available that each iteration hands out. Leave it at 100%: any other value makes the key non-standard.",
+      "title": "Injection percentage"
+    },
+    {
+      "advance": {
+        "on": "manual"
       },
       "id": "key-update__grid--data-2",
-      "target": "key-update__grid--data",
-      "text": "Type 30% as the weight of the second iteration so the two iterations together reach 100% of the energy.",
-      "title": "Set the weight"
-    },
-    {
-      "advance": {
-        "on": "manual"
-      },
-      "id": "iteration-2-is-recalculated",
-      "target": null,
-      "text": "As soon as the weight is committed (Enter or clicking outside the cell), the whole second iteration is recomputed automatically in prorata mode.",
-      "title": "Iteration recomputed"
-    },
-    {
-      "advance": {
-        "on": "manual"
-      },
-      "id": "key-update__grid--data-3",
       "target": "key-update__grid--data",
       "targetClick": "next",
       "text": "Scan the full grid to confirm the iterations, names and percentages before saving the key.",

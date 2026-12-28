@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/members"
   },
@@ -43,7 +43,7 @@
       },
       "id": "new-member-informations__input--nrn",
       "target": "new-member-informations__input--nrn",
-      "text": "Enter the national number, last name, first name, email address and phone number of the new member. All these fields are required to move past this step.",
+      "text": "Enter the national number, last name, first name, email address and phone number of the new member. Only the last name and first name are required: the rest can be completed later from the member's page.",
       "title": "Fill in the personal information"
     },
     {
@@ -52,7 +52,7 @@
       },
       "id": "new-member-informations__input--surname",
       "target": "new-member-informations__input--surname",
-      "text": "Enter the national number, last name, first name, email address and phone number of the new member. All these fields are required to move past this step.",
+      "text": "Enter the national number, last name, first name, email address and phone number of the new member. Only the last name and first name are required: the rest can be completed later from the member's page.",
       "title": "Fill in the personal information"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "new-member-informations__input--name",
       "target": "new-member-informations__input--name",
-      "text": "Enter the national number, last name, first name, email address and phone number of the new member. All these fields are required to move past this step.",
+      "text": "Enter the national number, last name, first name, email address and phone number of the new member. Only the last name and first name are required: the rest can be completed later from the member's page.",
       "title": "Fill in the personal information"
     },
     {
@@ -70,7 +70,7 @@
       },
       "id": "new-member-informations__input--email",
       "target": "new-member-informations__input--email",
-      "text": "Enter the national number, last name, first name, email address and phone number of the new member. All these fields are required to move past this step.",
+      "text": "Enter the national number, last name, first name, email address and phone number of the new member. Only the last name and first name are required: the rest can be completed later from the member's page.",
       "title": "Fill in the personal information"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "new-member-informations__input--phone",
       "target": "new-member-informations__input--phone",
-      "text": "Enter the national number, last name, first name, email address and phone number of the new member. All these fields are required to move past this step.",
+      "text": "Enter the national number, last name, first name, email address and phone number of the new member. Only the last name and first name are required: the rest can be completed later from the member's page.",
       "title": "Fill in the personal information"
     },
     {

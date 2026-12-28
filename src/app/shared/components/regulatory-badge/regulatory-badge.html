@@ -7,14 +7,14 @@
       [attr.title]="'REGULATORY.BADGE.OPEN_PROCEDURE' | translate"
     >
       <p-tag
-        [value]="b.labelKey | translate: { date: b.date }"
+        [value]="b.labelKey | translate: { date: b.date, until: b.until }"
         [severity]="b.severity"
         icon="pi pi-file-check"
       />
     </a>
   } @else {
     <p-tag
-      [value]="b.labelKey | translate: { date: b.date }"
+      [value]="b.labelKey | translate: { date: b.date, until: b.until }"
       [severity]="b.severity"
       icon="pi pi-file-check"
       [attr.data-testid]="testId()"

@@ -1,22 +1,27 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Subject, of } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { CommunityServicesStore } from '../../../core/services/community-services.store';
 import { RealtimeService } from '../../../core/services/realtime/realtime.service';
 import { REALTIME_TOPICS, RealtimeEvent } from '../../../core/services/realtime/realtime.types';
+import { MetersDataDTO, MetersDTO } from '../../dtos/meter.dtos';
 import {
   RegulatoryStatus,
   RegulatoryStatusDTO,
+  RegulatoryStatusQuery,
   RegulatorySubjectType,
 } from '../../dtos/regulatory-status.dtos';
 import { AdministrativeProcedureService } from '../../services/administrative-procedure.service';
 import { RegulatoryStatusService } from '../../services/regulatory-status.service';
 import {
+  meterRegulatoryStatusOn,
   operationRegulatoryStatus,
   operationUnnotified,
+  recordRegulatoryStatus,
   regulatoryKey,
+  StatusIn,
 } from './operation-regulatory-status';
 
 const ROW: RegulatoryStatusDTO = {
@@ -121,5 +126,104 @@ describe('operationRegulatoryStatus', () => {
     await vi.advanceTimersByTimeAsync(500);
 
     expect(status).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the status a dialog about one record reads', () => {
+  const EAN = '541448000000000001';
+  let status: ReturnType<typeof vi.fn<(query: RegulatoryStatusQuery) => Observable<unknown>>>;
+
+  /** The core answers one row per operation, named after the day and the operation asked for. */
+  function setUp(reachable = true): void {
+    status = vi.fn(({ date }: RegulatoryStatusQuery) =>
+      of({ data: [1, 2].map((id) => ({ id: `${date} in ${id}`, id_sharing_operation: id })) }),
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CommunityServicesStore, useValue: { canReach: () => reachable } },
+        { provide: RegulatoryStatusService, useValue: { status } },
+      ],
+    });
+  }
+  function read(source: Observable<StatusIn>): (string | undefined)[] {
+    let ids: (string | undefined)[] | null = null;
+    source.subscribe((statusIn) => (ids = [1, 2].map((id) => statusIn(id)?.id)));
+    if (ids === null) throw new Error('no answer');
+    return ids;
+  }
+  const days = (): (string | undefined)[] => status.mock.calls.map(([{ date }]) => date);
+
+  describe('meterRegulatoryStatusOn', () => {
+    const on = (): Observable<StatusIn> =>
+      TestBed.runInInjectionContext(meterRegulatoryStatusOn)(EAN, '2099-03-01');
+
+    it('asks for the meter on that day, and sorts the answer per operation', () => {
+      setUp();
+      expect(read(on())).toEqual(['2099-03-01 in 1', '2099-03-01 in 2']);
+      expect(status).toHaveBeenCalledWith({
+        subject_type: RegulatorySubjectType.METER,
+        subject_ref: EAN,
+        date: '2099-03-01',
+      });
+    });
+
+    it('answers nothing, without an error, when the module or the core does not', () => {
+      setUp(false);
+      expect(read(on())).toEqual([undefined, undefined]);
+      expect(status).not.toHaveBeenCalled();
+      TestBed.resetTestingModule();
+      setUp();
+      status.mockReturnValue(throwError(() => new Error('down')));
+      expect(read(on())).toEqual([undefined, undefined]);
+    });
+  });
+
+  describe('recordRegulatoryStatus', () => {
+    const record = (id: number, start_date: string, operation?: number): MetersDataDTO =>
+      ({
+        id,
+        start_date,
+        ...(operation === undefined ? {} : { sharing_operation: { id: operation } }),
+      }) as MetersDataDTO;
+    const statusesOf = (before: MetersDataDTO, moved: MetersDataDTO): (string | undefined)[] =>
+      read(
+        TestBed.runInInjectionContext(recordRegulatoryStatus)(
+          { EAN, meter_data: before, futur_meter_data: [moved] } as MetersDTO,
+          moved,
+        ),
+      );
+    beforeEach(() => setUp());
+
+    it('reads the operation entered on the first day, the one left on the day before', () => {
+      expect(statusesOf(record(1, '2024-01-01', 1), record(2, '2099-03-01', 2))).toEqual([
+        '2099-02-28 in 1',
+        '2099-03-01 in 2',
+      ]);
+    });
+
+    it('asks only for the day it needs', () => {
+      expect(statusesOf(record(1, '2024-01-01'), record(2, '2099-03-01', 2))[1]).toBe(
+        '2099-03-01 in 2',
+      );
+      expect(days()).toEqual(['2099-03-01']);
+      status.mockClear();
+      // An exit: in no operation, there is no first day to ask for.
+      expect(statusesOf(record(1, '2024-01-01', 1), record(2, '2099-03-01'))[0]).toBe(
+        '2099-02-28 in 1',
+      );
+      expect(days()).toEqual(['2099-02-28']);
+      status.mockClear();
+      // Another change inside the same operation: its status that day.
+      expect(statusesOf(record(1, '2024-01-01', 1), record(2, '2099-03-01', 1))[0]).toBe(
+        '2099-03-01 in 1',
+      );
+      expect(days()).toEqual(['2099-03-01']);
+      status.mockClear();
+      expect(statusesOf(record(1, '2024-01-01'), record(2, '2099-03-01'))).toEqual([
+        undefined,
+        undefined,
+      ]);
+      expect(days()).toEqual([]);
+    });
   });
 });

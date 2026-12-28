@@ -144,6 +144,7 @@ export class SharingOperationService extends ServiceBase {
       tap(() => {
         this.cache.invalidate('sharing-operation-list');
         this.cache.invalidate('community-public-sharing-ops');
+        this.cache.invalidate('communities-public-map');
       }),
     );
   }
@@ -168,6 +169,10 @@ export class SharingOperationService extends ServiceBase {
         tap(() => {
           this.cache.invalidate('sharing-operation-meters-list');
           this.cache.invalidate(`sharing-operation:${new_meters_to_operation.id_sharing}`);
+          // Their own page and the meters list show the operation each meter is in.
+          new_meters_to_operation.ean_list.forEach((ean) => this.cache.invalidate(`meters:${ean}`));
+          this.cache.invalidate('meters-list');
+          this.cache.invalidate('meters-map');
         }),
       );
   }
@@ -203,6 +208,9 @@ export class SharingOperationService extends ServiceBase {
         tap(() => {
           this.cache.invalidate(`sharing-operation:${patched_meter_status.id_sharing}`);
           this.cache.invalidate(`sharing-operation-meters-list:${patched_meter_status.id_sharing}`);
+          this.cache.invalidate(`meters:${patched_meter_status.id_meter}`);
+          this.cache.invalidate('meters-list');
+          this.cache.invalidate('meters-map');
         }),
       );
   }
@@ -210,15 +218,16 @@ export class SharingOperationService extends ServiceBase {
   updateMunicipalities(
     dto: UpdateSharingOperationMunicipalitiesDTO,
   ): Observable<ApiResponse<string>> {
+    // The whole territory (communes, legal ground, neighbourhoods); the id is the URL's.
+    const { id_sharing, ...territory } = dto;
     return this.http
-      .put<ApiResponse<string>>(this.apiAddress + `/${dto.id_sharing}/municipalities`, {
-        municipality_nis_codes: dto.municipality_nis_codes,
-      })
+      .put<ApiResponse<string>>(this.apiAddress + `/${id_sharing}/municipalities`, territory)
       .pipe(
         tap(() => {
           this.cache.invalidate(`sharing-operation-list`);
           this.cache.invalidate(`sharing-operation:${dto.id_sharing}`);
           this.cache.invalidate('community-public-sharing-ops');
+          this.cache.invalidate('communities-public-map');
         }),
       );
   }
@@ -232,6 +241,7 @@ export class SharingOperationService extends ServiceBase {
         this.cache.invalidate('sharing-operation-list');
         this.cache.invalidate(`sharing-operation:${id}`);
         this.cache.invalidate('community-public-sharing-ops');
+        this.cache.invalidate('communities-public-map');
       }),
     );
   }
@@ -246,6 +256,7 @@ export class SharingOperationService extends ServiceBase {
           this.cache.invalidate(`sharing-operation:${patched_sharing.id_sharing}`);
           this.cache.invalidate('sharing-operation-list');
           this.cache.invalidate('community-public-sharing-ops');
+          this.cache.invalidate('communities-public-map');
         }),
       );
   }
@@ -258,6 +269,11 @@ export class SharingOperationService extends ServiceBase {
         this.cache.invalidate(`sharing-operation-consumption:${id}`);
         this.cache.invalidate(`sharing-operation-list`);
         this.cache.invalidate('community-public-sharing-ops');
+        this.cache.invalidate('communities-public-map');
+        // Its meters leave it: every meter page may show it.
+        this.cache.invalidate('meters:');
+        this.cache.invalidate('meters-list');
+        this.cache.invalidate('meters-map');
       }),
     );
   }
@@ -273,6 +289,9 @@ export class SharingOperationService extends ServiceBase {
       .pipe(
         tap(() => {
           this.cache.invalidate(`sharing-operation-meters-list:${id}`);
+          this.cache.invalidate(`meters:${removed_meter_status.id_meter}`);
+          this.cache.invalidate('meters-list');
+          this.cache.invalidate('meters-map');
         }),
       );
   }

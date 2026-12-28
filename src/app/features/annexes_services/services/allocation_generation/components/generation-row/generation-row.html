@@ -59,10 +59,20 @@
           class="text-center py-8"
           [attr.data-testid]="'generation-row__empty--' + generation().id"
         >
-          <i class="pi pi-bolt text-2xl text-primary-300 mb-2 block"></i>
-          <p class="text-sm text-surface-500 m-0">
-            {{ 'ALGORITHM_HUB.NO_KEYS_YET' | translate }}
-          </p>
+          @if (failed()) {
+            <i class="pi pi-times-circle text-2xl text-red-600 mb-2 block"></i>
+            <p class="text-sm font-semibold text-surface-800 m-0">
+              {{ 'ALGORITHM_HUB.FAILED_TITLE' | translate }}
+            </p>
+            <p class="text-sm text-surface-600 m-0 mt-1" data-testid="generation-row__error">
+              <app-run-error [outcome]="detail()" />
+            </p>
+          } @else {
+            <i class="pi pi-bolt text-2xl text-primary-300 mb-2 block"></i>
+            <p class="text-sm text-surface-500 m-0">
+              {{ 'ALGORITHM_HUB.NO_KEYS_YET' | translate }}
+            </p>
+          }
         </div>
       } @else {
         <div class="space-y-2 pt-3">
@@ -72,12 +82,16 @@
               [expanded]="isKeyExpanded(key.id)"
               [detail]="detailFor(key.id)"
               [detailLoading]="isKeyLoading(key.id)"
+              [conformity]="conformityFor(key.id)"
               (toggled)="onToggleKey(key.id)"
               (save)="onSaveKey(key.id)"
               (delete)="onDeleteKey(key.id)"
             />
           }
         </div>
+      }
+      @if (detail()?.column_mapping; as mapping) {
+        <app-run-file-mapping [mapping]="mapping" />
       }
     </div>
   }

@@ -69,7 +69,7 @@ export class SimulationService extends ServiceBase {
     fd.append('file', payload.file);
     fd.append('name', payload.name);
     fd.append('id_key', String(payload.idKey));
-    fd.append('injection_name', payload.injectionName);
+    fd.append('column_mapping', JSON.stringify(payload.columnMapping));
 
     return this.http
       .post<ApiResponse<CreateSimulationResponse>>(`${this.apiAddress}/`, fd)

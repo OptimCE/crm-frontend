@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+.conformity {
+  border: 1px solid var(--p-surface-200);
+  border-left: 3px solid var(--p-surface-300);
+  border-radius: 0.75rem;
+  background: var(--p-surface-0);
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--p-surface-700);
+}
+
+.conformity[data-status='STANDARD'] {
+  border-left-color: var(--p-green-500);
+}
+
+.conformity[data-status='NON_STANDARD'] {
+  border-left-color: var(--p-orange-500);
+}
+
+.conformity[data-status='INVALID'] {
+  border-left-color: var(--p-red-500);
+}
+
+.conformity__head,
+.conformity__line,
+.conformity__pending {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conformity__line,
+.conformity__summary {
+  margin: 0;
+}
+
+.conformity__summary {
+  margin-top: 0.5rem;
+}
+
+.conformity__pending {
+  color: var(--p-surface-500);
+  font-size: 0.8125rem;
+}
+
+/* The answer on screen is the one before the latest change. */
+.conformity--pending .conformity__summary,
+.conformity--pending .conformity__reasons {
+  opacity: 0.6;
+}
+
+/* A key of hundreds of participants can have as many reasons: all of them, without pushing the
+   page away. */
+.conformity__reasons {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+
+.conformity__reasons li + li {
+  margin-top: 0.25rem;
+}
+
+.conformity__reason--blocking::marker {
+  color: var(--p-red-500);
+}

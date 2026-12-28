@@ -1,28 +1,4 @@
-import { formatShare, sumsToOne } from './key-shares';
-
-describe('sumsToOne', () => {
-  it('accepts 70 % + 20 % + 10 %, which floating point adds up to just under 1', () => {
-    const sum = 0.7 + 0.2 + 0.1;
-    // The case the strict `sum !== 1` check rejected.
-    expect(sum).not.toBe(1);
-    expect(sumsToOne(sum)).toBe(true);
-  });
-
-  it('accepts exactly 1', () => {
-    expect(sumsToOne(1)).toBe(true);
-  });
-
-  it('accepts the same 0.999 – 1.001 band as the backend', () => {
-    expect(sumsToOne(0.999)).toBe(true);
-    expect(sumsToOne(1.001)).toBe(true);
-  });
-
-  it('rejects sums outside that band', () => {
-    expect(sumsToOne(0.998)).toBe(false);
-    expect(sumsToOne(1.002)).toBe(false);
-    expect(sumsToOne(0.6)).toBe(false);
-  });
-});
+import { formatShare, parseShare } from './key-shares';
 
 describe('formatShare', () => {
   it('shows whole percentages without floating-point noise', () => {
@@ -42,5 +18,22 @@ describe('formatShare', () => {
 
   it('rounds an equal split to four decimals', () => {
     expect(formatShare(1 / 7)).toBe('14.2857%');
+  });
+});
+
+describe('parseShare', () => {
+  it.each([
+    ['33.5', 0.335],
+    ['33,5', 0.335],
+    ['33.5 %', 0.335],
+    ['0', 0],
+    ['-20', -0.2],
+    ['110%', 1.1],
+  ])('reads %s', (typed, share) => {
+    expect(parseShare(typed)).toBeCloseTo(share, 10);
+  });
+
+  it.each(['', 'abc', '1.2.3', '12a', null, undefined])('refuses %s', (typed) => {
+    expect(parseShare(typed)).toBeNull();
   });
 });

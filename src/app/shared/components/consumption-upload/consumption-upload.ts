@@ -21,7 +21,9 @@ import { SnackbarNotification } from '../../services-ui/snackbar.notifcation.ser
 import { ErrorHandlerComponent } from '../error.handler/error.handler.component';
 
 /**
- * Reusable Excel consumption-data uploader. Owns the drag/drop drop-zone, the
+ * Reusable consumption-data uploader: RESA's workbook, or either of the two CSV
+ * files ORES sends every month (the backend recognises which by the content).
+ * Owns the drag/drop drop-zone, the
  * one-control reactive form and the POST to
  * `SharingOperationService.addConsumptionDataToSharing`, so both the
  * sharing-operation view and the billing Generate tab share the exact same flow.
@@ -48,8 +50,8 @@ export class ConsumptionUpload {
 
   /** Sharing operation the uploaded consumption data is attached to. */
   readonly operationId = input.required<number>();
-  /** Accepted file extensions for the native picker. */
-  readonly accept = input<string>('.xlsx,.xls');
+  /** Accepted file extensions for the native picker: RESA's workbook, ORES's CSV files. */
+  readonly accept = input<string>('.xlsx,.xls,.csv');
 
   /** Emitted after a successful upload so hosts can refresh dependent views. */
   readonly uploaded = output<void>();

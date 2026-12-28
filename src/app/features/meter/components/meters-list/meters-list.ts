@@ -97,8 +97,16 @@ export class MetersList {
    * meter_data row in force, so this is "meters this member currently holds".
    */
   readonly holderFilter = signal<number | null>(null);
+  /** Incomplete meters only (true), complete ones only (false), or all of them. */
+  readonly incompleteFilter = signal<boolean | null>(null);
+  /** The `incomplete` parameter the list last followed, so that other emissions leave the filter alone. */
+  private linkedIncomplete: boolean | null = null;
   readonly hasActiveFilters = computed(
-    () => !!this.searchText() || this.statusFilter() !== null || this.holderFilter() !== null,
+    () =>
+      !!this.searchText() ||
+      this.statusFilter() !== null ||
+      this.holderFilter() !== null ||
+      this.incompleteFilter() !== null,
   );
   readonly firstRow = computed(
     () => (this.paginationInfo().page - 1) * this.paginationInfo().limit,
@@ -128,6 +136,11 @@ export class MetersList {
     { label: 'METER.INFORMATIONS.EAN_LABEL', value: 'EAN' },
     { label: 'METER.INFORMATIONS.METER_NUMBER_LABEL', value: 'meter_number' },
     { label: 'COMMON.ADDRESS', value: 'street' },
+  ]);
+
+  readonly recordOptions = translatedOptions([
+    { label: 'METER.LIST.RECORD.INCOMPLETE_LABEL', value: true },
+    { label: 'METER.LIST.RECORD.COMPLETE_LABEL', value: false },
   ]);
 
   readonly statusOptions = translatedOptions([
@@ -172,10 +185,20 @@ export class MetersList {
       const known = this.statusOptions().find((option) => (option.value as number) === status);
       this.statusFilter.set(known ? known.value : null);
 
+      // `/meters?incomplete=true` from the dashboard's readiness row: the same rule as its count.
+      // Followed only when the link itself changes: switching to the map re-fires this without the
+      // parameter, and must not blank a filter the user chose in the select.
+      const incomplete = params.get('incomplete') === 'true' ? true : null;
+      const linkChanged = incomplete !== this.linkedIncomplete;
+      if (linkChanged) {
+        this.linkedIncomplete = incomplete;
+        this.incompleteFilter.set(incomplete);
+      }
+
       this.view.set(params.get('view') === 'map' ? 'map' : 'list');
 
       const signature = `${String(this.holderFilter())}|${String(this.statusFilter())}`;
-      if (signature !== this.lastAppliedParams) {
+      if (signature !== this.lastAppliedParams || linkChanged) {
         this.lastAppliedParams = signature;
         this.applyFilters();
       }
@@ -242,6 +265,10 @@ export class MetersList {
     if (holder !== null) {
       current.holder_id = holder;
     }
+    const incomplete = this.incompleteFilter();
+    if (incomplete !== null) {
+      current.incomplete = incomplete;
+    }
     this.filter.set(current);
     this.loadMeters();
   }
@@ -260,6 +287,16 @@ export class MetersList {
   onStatusFilterChange(status: MeterDataStatus | null): void {
     this.statusFilter.set(status);
     this.applyFilters();
+  }
+
+  onIncompleteFilterChange(incomplete: boolean | null): void {
+    this.incompleteFilter.set(incomplete);
+    this.applyFilters();
+  }
+
+  /** The API names what each meter lacks; an absent list means it was not evaluated. */
+  protected isIncomplete(meter: PartialMeterDTO): boolean {
+    return (meter.missing_fields?.length ?? 0) > 0;
   }
 
   onRowClick(meter: PartialMeterDTO): void {
@@ -332,6 +369,7 @@ export class MetersList {
     this.searchField.set('EAN');
     this.statusFilter.set(null);
     this.holderFilter.set(null);
+    this.incompleteFilter.set(null);
     this.filter.set({ page: 1, limit: 10 });
     this.loadMeters();
   }

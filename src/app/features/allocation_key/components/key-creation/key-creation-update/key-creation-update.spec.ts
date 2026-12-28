@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 
@@ -16,7 +16,18 @@ import { SnackbarNotification } from '../../../../../shared/services-ui/snackbar
 import { ErrorMessageHandler } from '../../../../../shared/services-ui/error.message.handler';
 import { VALIDATION_TYPE } from '../../../../../core/dtos/notification';
 import { ApiResponse } from '../../../../../core/dtos/api.response';
-import { KeyDTO } from '../../../../../shared/dtos/key.dtos';
+import {
+  ConformityStatus,
+  EvaluatedKeyDTO,
+  KeyConformityDTO,
+  KeyDTO,
+  KeyRulesDTO,
+} from '../../../../../shared/dtos/key.dtos';
+import {
+  KeyConformityService,
+  LiveConformity,
+  NO_CONFORMITY,
+} from '../../../../../shared/services/key-conformity.service';
 import { ColDef, GridApi, GridReadyEvent, NewValueParams } from 'ag-grid-community';
 import { KeyTableRow } from '../../../../../shared/types/key.types';
 
@@ -47,8 +58,7 @@ const TRANSLATIONS: Record<string, string> = {
   VAP_HEADER: 'VAP header',
   'KEY.CREATE.ERROR.NO_ITERATION': 'No iteration',
   'KEY.CREATE.ERROR.NO_CONSUMERS': 'No consumers',
-  'KEY.CREATE.ERROR.SUM_ITERATIONS_ERROR': 'Sum iterations error',
-  'KEY.CREATE.ERROR.SUM_CONSUMERS': 'Sum consumers error',
+  'KEY.CREATE.ERROR.INVALID': 'Invalid key',
   'KEY.CREATE.ERROR.CONSUMER_NAME_REQUIRED': 'Consumer name required',
   'KEY.CREATE.ERROR.NO_CHANGE': 'No change',
   CREATE_ALLOCATION_KEY_NO_CHANGE: 'No change',
@@ -80,6 +90,21 @@ function buildEmptyKey(): KeyDTO {
   return { id: -1, name: '', description: '', iterations: [] };
 }
 
+const CWAPE_RULES: KeyRulesDTO = {
+  regulator: 'BE-WAL-CWAPE',
+  evaluated: true,
+  max_iterations: 3,
+  key_types: ['EGALITARIAN', 'SPECIFIC', 'PRORATA'],
+  reference: null,
+};
+
+function conformity(
+  status: ConformityStatus,
+  overrides: Partial<KeyConformityDTO> = {},
+): KeyConformityDTO {
+  return { status, regulator: 'BE-WAL-CWAPE', reasons: [], iterations: [], ...overrides };
+}
+
 // ── Test Suite ─────────────────────────────────────────────────────
 
 describe('KeyCreationUpdate', () => {
@@ -99,6 +124,11 @@ describe('KeyCreationUpdate', () => {
   let gridApiMock: { refreshCells: ReturnType<typeof vi.fn> };
   let dialogServiceSpy: { open: ReturnType<typeof vi.fn> };
   let dialogCloseSubject: Subject<string[] | null>;
+  /** What the backend says of the key on screen. */
+  let live: BehaviorSubject<LiveConformity>;
+  /** Every key handed over for evaluation. */
+  let drafts: (EvaluatedKeyDTO | null)[];
+  let rules: KeyRulesDTO | null;
 
   /** Sets history.state portably (works in both browser and node envs). */
   function setHistoryState(state: Record<string, unknown>): void {
@@ -132,6 +162,9 @@ describe('KeyCreationUpdate', () => {
     KeyCreationUpdate.lastNumberCellStyleNumber = 0;
 
     queryParamSubject = new BehaviorSubject(convertToParamMap({}));
+    live = new BehaviorSubject(NO_CONFORMITY);
+    drafts = [];
+    rules = CWAPE_RULES;
     keyServiceSpy = {
       // `queryParamSubject` is shared by every component this file creates, and components are
       // never destroyed, so any push of `?id=` reaches earlier instances too. Without a default
@@ -165,6 +198,16 @@ describe('KeyCreationUpdate', () => {
       imports: [KeyCreationUpdate, TranslateModule.forRoot()],
       providers: [
         { provide: KeyService, useValue: keyServiceSpy },
+        {
+          provide: KeyConformityService,
+          useValue: {
+            live: (typed: Observable<EvaluatedKeyDTO | null>): Observable<LiveConformity> => {
+              typed.subscribe((draft) => drafts.push(draft));
+              return live;
+            },
+            rules: (): Observable<KeyRulesDTO | null> => of(rules),
+          },
+        },
         { provide: Router, useValue: routerSpy },
         { provide: SnackbarNotification, useValue: snackbarSpy },
         { provide: ErrorMessageHandler, useValue: errorHandlerSpy },
@@ -630,6 +673,20 @@ describe('KeyCreationUpdate', () => {
       expect(component.key.iterations[0].consumers[1].energy_allocated_percentage).toBe(-1);
     });
 
+    it('gives each iteration a participant of its own, so that a share typed in one stays there', () => {
+      component.key = buildKey({
+        iterations: [1, 2].map((number) => ({
+          id: number,
+          number,
+          energy_allocated_percentage: number === 1 ? 1 : 0,
+          consumers: [{ id: number, name: 'A', energy_allocated_percentage: 1 }],
+        })),
+      });
+      component.newConsumer();
+      component.key.iterations[0].consumers[1].energy_allocated_percentage = 0.4;
+      expect(component.key.iterations[1].consumers[1].energy_allocated_percentage).toBe(0);
+    });
+
     it('should call refreshGrid', () => {
       component.key = buildKey();
       component.newConsumer();
@@ -687,6 +744,20 @@ describe('KeyCreationUpdate', () => {
       expect(number).toBe(-1);
       expect(consumers).toBeUndefined();
     });
+
+    it('has no limit of its own when the regulator sets none', async () => {
+      rules = { ...CWAPE_RULES, evaluated: false, max_iterations: null };
+      await createComponent();
+      component.key = buildKey({
+        iterations: [1, 2, 3].map((number) => ({
+          id: number,
+          number,
+          energy_allocated_percentage: number === 1 ? 1 : 0,
+          consumers: [{ id: number, name: 'A', energy_allocated_percentage: 1 }],
+        })),
+      });
+      expect(component.newIterationCheck()[0]).toBe(4);
+    });
   });
 
   // ── 6. newIteration ──────────────────────────────────────────────
@@ -729,21 +800,42 @@ describe('KeyCreationUpdate', () => {
       expect(component.key.iterations[1].consumers[1].name).toBe('Consumer B');
     });
 
-    it('should set new consumer percentages to 0 (not copied)', () => {
+    it('starts from the shares of the last fixed iteration, a fixed specific key keeping them', () => {
       component.key = buildKey({
         iterations: [
           {
             id: 1,
             number: 1,
             energy_allocated_percentage: 1,
-            consumers: [{ id: 1, name: 'A', energy_allocated_percentage: 0.7 }],
+            consumers: [
+              { id: 1, name: 'A', energy_allocated_percentage: 0.7 },
+              { id: 2, name: 'B', energy_allocated_percentage: 0.3 },
+            ],
           },
         ],
       });
 
+      component.newIterationProrata();
       component.newIteration();
 
-      expect(component.key.iterations[1].consumers[0].energy_allocated_percentage).toBe(0);
+      expect(
+        component.key.iterations[2].consumers.map((c) => c.energy_allocated_percentage),
+      ).toEqual([0.7, 0.3]);
+    });
+
+    it('hands out 100 % of what is still in reserve, whatever the previous iterations do', () => {
+      component.key = buildKey();
+      component.newIteration();
+      expect(component.key.iterations.map((it) => it.energy_allocated_percentage)).toEqual([1, 0]);
+      expect(component.rowData().map((row) => row.va_percentage)).toEqual(['100%', '100%']);
+
+      component.key = buildKey();
+      component.key.iterations[0].energy_allocated_percentage = 0.6;
+      component.newIteration();
+      expect(component.key.iterations.map((it) => it.energy_allocated_percentage)).toEqual([
+        0.6, 0.4,
+      ]);
+      expect(component.rowData().map((row) => row.va_percentage)).toEqual(['60%', '100%']);
     });
 
     it('should do nothing when already at 3 iterations', () => {
@@ -921,6 +1013,32 @@ describe('KeyCreationUpdate', () => {
       expect(component.key.iterations[1].number).toBe(2);
     });
 
+    it('keeps the injection percentage shown for the iterations that stay', () => {
+      component.key = buildKey({
+        iterations: [0.5, 0.25, 0.25].map((share, index) => ({
+          id: index + 1,
+          number: index + 1,
+          energy_allocated_percentage: share,
+          consumers: [{ id: index + 1, name: 'A', energy_allocated_percentage: 1 }],
+        })),
+      });
+      expect(component.formatData().map((row) => row.va_percentage)).toEqual([
+        '50%',
+        '50%',
+        '100%',
+      ]);
+
+      component.deleteIteration({
+        event: new MouseEvent('click'),
+        rowData: { number: 1, name: 'A', vp_percentage: '100%' },
+      });
+
+      expect(component.rowData().map((row) => row.va_percentage)).toEqual(['50%', '100%']);
+      expect(component.key.iterations.map((it) => it.energy_allocated_percentage)).toEqual([
+        0.5, 0.5,
+      ]);
+    });
+
     it('should handle deleting the only iteration', () => {
       component.key = buildKey();
 
@@ -1034,100 +1152,30 @@ describe('KeyCreationUpdate', () => {
       expect(errors?.['NoConsumers']).toBe(true);
     });
 
-    it('should return SumIterations when iteration energy sum is not 1', () => {
-      component.key = buildKey({
-        iterations: [
-          {
-            id: 1,
-            number: 1,
-            energy_allocated_percentage: 0.3,
-            consumers: [{ id: 1, name: 'A', energy_allocated_percentage: 1 }],
-          },
-          {
-            id: 2,
-            number: 2,
-            energy_allocated_percentage: 0.3,
-            consumers: [{ id: 2, name: 'A', energy_allocated_percentage: 1 }],
-          },
-        ],
-      });
-      const errors = revalidate();
-      expect(errors?.['SumIterations']).toBe(true);
-    });
-
-    it('should pass when iteration energy sum equals 1', () => {
+    it('should return InvalidKey when the backend says the key is invalid', () => {
       component.key = buildKey();
-      const errors = revalidate();
-      expect(errors?.['SumIterations']).toBeFalsy();
+      live.next({ conformity: conformity('INVALID'), pending: false, unavailable: false });
+      expect(revalidate()?.['InvalidKey']).toBe(true);
     });
 
-    it('should pass when iteration shares reach 1 only up to floating-point noise', () => {
-      // 0.7 + 0.2 + 0.1 is 0.9999999999999999, which a strict `!== 1` rejected.
-      component.key = buildKey({
-        iterations: [0.7, 0.2, 0.1].map((share, index) => ({
-          id: index + 1,
-          number: index + 1,
-          energy_allocated_percentage: share,
-          consumers: [{ id: index + 1, name: 'A', energy_allocated_percentage: 1 }],
-        })),
-      });
-      const errors = revalidate();
-      expect(errors?.['SumIterations']).toBeFalsy();
-    });
-
-    it('should return SumConsumers when consumer percentages do not sum to 1', () => {
-      component.key = buildKey({
-        iterations: [
-          {
-            id: 1,
-            number: 1,
-            energy_allocated_percentage: 1,
-            consumers: [
-              { id: 1, name: 'A', energy_allocated_percentage: 0.3 },
-              { id: 2, name: 'B', energy_allocated_percentage: 0.3 },
-            ],
-          },
-        ],
-      });
-      const errors = revalidate();
-      expect(errors?.['SumConsumers']).toBe(true);
-    });
-
-    it('should accept consumer sums between 0.999 and 1.001 (tolerance)', () => {
-      component.key = buildKey({
-        iterations: [
-          {
-            id: 1,
-            number: 1,
-            energy_allocated_percentage: 1,
-            consumers: [
-              { id: 1, name: 'A', energy_allocated_percentage: 0.3333 },
-              { id: 2, name: 'B', energy_allocated_percentage: 0.3333 },
-              { id: 3, name: 'C', energy_allocated_percentage: 0.3334 },
-            ],
-          },
-        ],
-      });
-      const errors = revalidate();
-      expect(errors?.['SumConsumers']).toBeFalsy();
-    });
-
-    it('should pass prorata iterations (all consumers at -1)', () => {
-      component.key = buildKey({
-        iterations: [
-          {
-            id: 1,
-            number: 1,
-            energy_allocated_percentage: 1,
-            consumers: [
-              { id: 1, name: 'A', energy_allocated_percentage: -1 },
-              { id: 2, name: 'B', energy_allocated_percentage: -1 },
-            ],
-          },
-        ],
-      });
-      const errors = revalidate();
-      expect(errors?.['SumConsumers']).toBeFalsy();
+    it.each<[string, LiveConformity]>([
+      [
+        'is not standard',
+        { conformity: conformity('NON_STANDARD'), pending: false, unavailable: false },
+      ],
+      [
+        'is not evaluated',
+        { conformity: conformity('NOT_EVALUATED'), pending: false, unavailable: false },
+      ],
+      [
+        'has changed since it was invalid',
+        { conformity: conformity('INVALID'), pending: true, unavailable: false },
+      ],
+      ['could not be evaluated', { conformity: null, pending: false, unavailable: true }],
+    ])('lets a key be saved when it %s', (_case, answer) => {
+      component.key = buildKey();
+      live.next(answer);
+      expect(revalidate()).toBeNull();
     });
 
     it('should return ConsumerName when any consumer has empty name', () => {
@@ -1196,19 +1244,19 @@ describe('KeyCreationUpdate', () => {
       expect(component.key.description).toBe('New Desc');
     });
 
-    it('should create a key whose three iterations were typed as 70 %, 20 % and 10 %', () => {
+    it('stores what the typed injection percentages mean, and shows them back as typed', () => {
       component.key = buildKey({
         id: -1,
         iterations: [1, 2, 3].map((number) => ({
           id: -1,
           number,
-          energy_allocated_percentage: 1,
+          energy_allocated_percentage: number === 1 ? 1 : 0,
           consumers: [{ id: -1, name: 'A', energy_allocated_percentage: 1 }],
         })),
       });
       component.keyInput = null;
       component.rowData.set(component.formatData());
-      ['70', '20', '10'].forEach((typed, index) => {
+      ['60', '50'].forEach((typed, index) => {
         const data: KeyTableRow = { ...component.rowData()[index], va_percentage: typed };
         component.onCellValueChanged({
           colDef: { field: 'va_percentage' },
@@ -1223,8 +1271,51 @@ describe('KeyCreationUpdate', () => {
       component.onSubmit();
 
       expect(component.formGroup.get('key_data')?.errors).toBeNull();
-      expect(keyServiceSpy.addKey).toHaveBeenCalled();
-      expect(component.rowData().map((row) => row.va_percentage)).toEqual(['70%', '20%', '10%']);
+      const saved = keyServiceSpy.addKey.mock.calls[0][0] as KeyDTO;
+      // Of the whole injection: 60 %, half of the 40 % left, then the rest.
+      saved.iterations.forEach((iteration, index) =>
+        expect(iteration.energy_allocated_percentage).toBeCloseTo([0.6, 0.2, 0.2][index]),
+      );
+      expect(component.rowData().map((row) => row.va_percentage)).toEqual(['60%', '50%', '100%']);
+    });
+
+    it('never sends the status back: the backend computes it', () => {
+      const key = buildKey({ conformity: conformity('STANDARD') });
+      component.key = key;
+      component.keyInput = structuredClone(key);
+      component.formGroup.get('name')?.setValue('Updated Name');
+      component.formGroup.get('description')?.setValue('Test Description');
+      keyServiceSpy.updateKey.mockReturnValue(of(new ApiResponse('ok')));
+
+      component.onSubmit();
+
+      expect(keyServiceSpy.updateKey.mock.calls[0][0]).not.toHaveProperty('conformity');
+    });
+
+    it('shows every reason the backend refuses the key for, until the next change', () => {
+      const refused = conformity('INVALID', {
+        reasons: [{ code: 'MIXED_ITERATION', severity: 'INVALID', iteration: 1 }],
+      });
+      component.key = buildKey();
+      component.keyInput = null;
+      component.formGroup.get('name')?.setValue('New Key');
+      component.formGroup.get('description')?.setValue('New Desc');
+      keyServiceSpy.addKey.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 422,
+              error: { data: 'Clé invalide', error_code: 45009, details: refused },
+            }),
+        ),
+      );
+
+      component.onSubmit();
+
+      expect(component.conformity()).toEqual(refused);
+      expect(routerSpy.navigate).not.toHaveBeenCalled();
+      component.newConsumer();
+      expect(component.conformity()).toBeNull();
     });
 
     it('should call updateKey when keyInput is truthy (update mode)', () => {
@@ -1451,40 +1542,80 @@ describe('KeyCreationUpdate', () => {
       expect(component.key.iterations[0].energy_allocated_percentage).toBeCloseTo(0.6);
     });
 
-    it('should strip % and re-append it for va_percentage', () => {
+    it.each(['60%', '60 %', '60,0'])('should read %s as 60 %%', (typed) => {
       const data: KeyTableRow = {
         number: 1,
         name: 'A',
         vp_percentage: '50%',
-        va_percentage: '60%',
+        va_percentage: typed,
       };
-      const event = {
+      component.onCellValueChanged({
         colDef: { field: 'va_percentage' },
         data,
         node: { rowIndex: 0 },
-      } as unknown as NewValueParams<KeyTableRow, string>;
+      } as unknown as NewValueParams<KeyTableRow, string>);
 
-      component.onCellValueChanged(event);
-
-      expect(data.va_percentage).toBe('60');
+      expect(component.key.iterations[0].energy_allocated_percentage).toBeCloseTo(0.6);
+      expect(component.rowData()[0].va_percentage).toBe('60%');
     });
 
-    it('should set va_percentage to empty string if non-numeric', () => {
+    it('should show the percentage of the key again when what was typed is not one', () => {
       const data: KeyTableRow = {
         number: 1,
         name: 'A',
-        vp_percentage: '50%',
+        vp_percentage: 'abc',
         va_percentage: 'abc',
       };
-      const event = {
-        colDef: { field: 'va_percentage' },
+      for (const field of ['va_percentage', 'vp_percentage']) {
+        component.onCellValueChanged({
+          colDef: { field },
+          data,
+          node: { rowIndex: 0 },
+        } as unknown as NewValueParams<KeyTableRow, string>);
+      }
+
+      expect(component.rowData()[0].va_percentage).toBe('50%');
+      expect(data.vp_percentage).toBe('50%');
+      expect(component.key.iterations[0].consumers[0].energy_allocated_percentage).toBe(0.5);
+    });
+
+    it('should keep a negative share, for the status to say what is wrong with it', () => {
+      const data: KeyTableRow = {
+        number: 1,
+        name: 'A',
+        vp_percentage: '-20',
+        va_percentage: '50%',
+      };
+      component.onCellValueChanged({
+        colDef: { field: 'vp_percentage' },
         data,
         node: { rowIndex: 0 },
-      } as unknown as NewValueParams<KeyTableRow, string>;
+      } as unknown as NewValueParams<KeyTableRow, string>);
 
-      component.onCellValueChanged(event);
+      expect(component.key.iterations[0].consumers[0].energy_allocated_percentage).toBeCloseTo(
+        -0.2,
+      );
+      expect(drafts.at(-1)?.iterations[0].consumers[0].energy_allocated_percentage).toBeCloseTo(
+        -0.2,
+      );
+    });
 
-      expect(data.va_percentage).toBe('');
+    it('should never read -100 % as a prorata share, which is stored -1', () => {
+      const data: KeyTableRow = { number: 1, name: 'A', vp_percentage: '-100', va_percentage: '' };
+      component.onCellValueChanged({
+        colDef: { field: 'vp_percentage' },
+        data,
+        node: { rowIndex: 0 },
+      } as unknown as NewValueParams<KeyTableRow, string>);
+      expect(component.key.iterations[0].consumers[0].energy_allocated_percentage).toBe(0.5);
+
+      data.vp_percentage = 'prorata';
+      component.onCellValueChanged({
+        colDef: { field: 'vp_percentage' },
+        data,
+        node: { rowIndex: 0 },
+      } as unknown as NewValueParams<KeyTableRow, string>);
+      expect(component.key.iterations[0].consumers[0].energy_allocated_percentage).toBe(-1);
     });
 
     it('should leave iteration energy unchanged when va_percentage is non-numeric', () => {
@@ -1522,7 +1653,8 @@ describe('KeyCreationUpdate', () => {
         expect(row.va_percentage).toBe('70%');
       }
       for (const row of iterationTwoRows) {
-        expect(row.va_percentage).toBe('50%');
+        // All that the first one leaves, as before.
+        expect(row.va_percentage).toBe('100%');
       }
     });
 
@@ -1556,6 +1688,62 @@ describe('KeyCreationUpdate', () => {
 
       expect(component.key.iterations[0].consumers[0].name).toBe('NewName');
       expect(component.key.iterations[1].consumers[0].name).toBe('NewName');
+    });
+  });
+
+  // ── 12 bis. Conformity ───────────────────────────────────────────
+
+  describe('conformity', () => {
+    it('has the key evaluated when it loads and at every change', async () => {
+      setHistoryState({ keyData: buildKey() });
+      await createComponent();
+      setupGridApi();
+      expect(drafts.at(-1)?.iterations).toEqual(buildKey().iterations);
+
+      component.newConsumer();
+      expect(drafts.at(-1)?.iterations[0].consumers).toHaveLength(2);
+
+      component.key = buildEmptyKey();
+      component.refreshGrid();
+      expect(drafts.at(-1)).toBeNull();
+    });
+
+    it('hides the injection column unless the key holds some injection back', async () => {
+      const injectionColumn = (): ColDef | undefined =>
+        component.colDefs().find((def) => 'field' in def && def.field === 'va_percentage');
+
+      setHistoryState({ keyData: buildKey() });
+      await createComponent();
+      expect(injectionColumn()?.hide).toBe(true);
+      component.toggleAdvanced();
+      expect(injectionColumn()?.hide).toBe(false);
+
+      const partial = buildKey();
+      partial.iterations[0].energy_allocated_percentage = 0.5;
+      setHistoryState({ keyData: partial });
+      await createComponent();
+      expect(injectionColumn()?.hide).toBe(false);
+    });
+
+    it('leaves nothing to type once an iteration hands out everything', async () => {
+      await createComponent();
+      const editable = (number: number): boolean => {
+        const column = component
+          .colDefs()
+          .find((def) => 'field' in def && def.field === 'va_percentage') as ColDef<KeyTableRow>;
+        return (column.editable as (params: { data: Partial<KeyTableRow> }) => boolean)({
+          data: { number },
+        });
+      };
+      component.key = buildKey({
+        iterations: [0.6, 0.4, 0].map((share, index) => ({
+          id: index + 1,
+          number: index + 1,
+          energy_allocated_percentage: share,
+          consumers: [{ id: index + 1, name: 'A', energy_allocated_percentage: 1 }],
+        })),
+      });
+      expect([1, 2, 3].map(editable)).toEqual([true, true, false]);
     });
   });
 

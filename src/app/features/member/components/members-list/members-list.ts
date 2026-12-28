@@ -13,7 +13,7 @@ import { TagModule } from 'primeng/tag';
 import { MemberPartialQuery, MembersPartialDTO } from '../../../../shared/dtos/member.dtos';
 import { MemberType, MemberStatus } from '../../../../shared/types/member.types';
 import { MemberService } from '../../../../shared/services/member.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SnackbarNotification } from '../../../../shared/services-ui/snackbar.notifcation.service';
 import { MemberInvite } from '../member-invite/member-invite';
 import { InvitationService } from '../../../../shared/services/invitation.service';
@@ -53,6 +53,7 @@ export class MembersList {
   private membersService = inject(MemberService);
   private invitationService = inject(InvitationService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private dialogService = inject(DialogService);
   private snackbarNotification = inject(SnackbarNotification);
   private errorHandler = inject(ErrorMessageHandler);
@@ -78,13 +79,22 @@ export class MembersList {
   readonly searchText = signal<string>('');
   readonly typeFilter = signal<MemberType | null>(null);
   readonly statusFilter = signal<MemberStatus | null>(null);
+  /** Incomplete records only (true), complete ones only (false), or all of them. */
+  readonly incompleteFilter = signal<boolean | null>(null);
   readonly hasActiveFilters = computed(
-    () => !!this.searchText() || this.typeFilter() !== null || this.statusFilter() !== null,
+    () =>
+      !!this.searchText() ||
+      this.typeFilter() !== null ||
+      this.statusFilter() !== null ||
+      this.incompleteFilter() !== null,
   );
   readonly firstRow = computed(
     () => (this.paginationInfo().page - 1) * this.paginationInfo().limit,
   );
   readonly showPaginator = computed(() => this.paginationInfo().total_pages > 1);
+
+  /** The `incomplete` parameter the list last followed, so that others leave the filter alone. */
+  private linkedIncomplete: boolean | null = null;
 
   readonly searchFieldOptions = translatedOptions([
     { label: 'MEMBER.LIST.NAME_LABEL', value: 'name' },
@@ -117,9 +127,25 @@ export class MembersList {
     },
   ]);
 
+  readonly recordOptions = translatedOptions([
+    { label: 'MEMBER.LIST.RECORD.INCOMPLETE_LABEL', value: true },
+    { label: 'MEMBER.LIST.RECORD.COMPLETE_LABEL', value: false },
+  ]);
+
   constructor() {
     this.destroyRef.onDestroy(() => this.ref?.destroy());
     this.updatePaginationTranslation();
+
+    // `/members?incomplete=true` comes from the dashboard's readiness tile. The table's `[lazy]`
+    // binding fires its own first load, with whatever the filter holds by then; a later change of
+    // the address reloads the list here.
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const incomplete = params.get('incomplete') === 'true' ? true : null;
+      if (incomplete !== this.linkedIncomplete) {
+        this.linkedIncomplete = incomplete;
+        this.onIncompleteFilterChange(incomplete);
+      }
+    });
   }
 
   updatePaginationTranslation(): void {
@@ -168,6 +194,10 @@ export class MembersList {
     if (status !== null) {
       current.status = status;
     }
+    const incomplete = this.incompleteFilter();
+    if (incomplete !== null) {
+      current.incomplete = incomplete;
+    }
     this.filter.set(current);
     this.loadMembers();
   }
@@ -191,6 +221,16 @@ export class MembersList {
   onStatusFilterChange(status: MemberStatus | null): void {
     this.statusFilter.set(status);
     this.applyFilters();
+  }
+
+  onIncompleteFilterChange(incomplete: boolean | null): void {
+    this.incompleteFilter.set(incomplete);
+    this.applyFilters();
+  }
+
+  /** The API names what each record lacks; an absent list means it was not evaluated. */
+  protected isIncomplete(member: MembersPartialDTO): boolean {
+    return (member.missing_fields?.length ?? 0) > 0;
   }
 
   onInviteMember(): void {
@@ -316,6 +356,7 @@ export class MembersList {
     this.searchField.set('name');
     this.typeFilter.set(null);
     this.statusFilter.set(null);
+    this.incompleteFilter.set(null);
     this.filter.set({ page: 1, limit: 10 });
     this.loadMembers();
   }

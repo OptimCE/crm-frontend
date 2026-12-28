@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "defaultLocale": "fr",
   "guideOrigin": "https://guide.optimce.be",
   "kind": "steppy-tours-manifest",
@@ -28,10 +28,10 @@
       },
       "id": "admin-doc-document-generate",
       "integrity": {
-        "de": "sha384-GxpuJ+oCgO0bZpc947TrxhXg4sqDFYiB98u3i6LqDjNg+tLGXn9YhOahBpXjnx8Z",
-        "en": "sha384-VZhKIgOu3xUBSrtOeGQKoQj4WMYKo9azQbp6QXCJixhyXVBr6gud4pYFyQzl1hbQ",
-        "fr": "sha384-SxPwWw71MgsgX+Qb5bbG5F261AAkrJ7MZ95S1mQIoB4lUG0nFl4RLF+wwwXTF5mc",
-        "nl": "sha384-kBzt4iWr6vLORDlON+/7B2T+c9156BGIgysUdqaO9Bn1wVu2/UF5CEdWGNBpC1dr"
+        "de": "sha384-3ZFdY/DDACcNYVGZJD4n3YXn1c7nKDKAPto4RoryvLbGnHj7wJM19PUPhQFHAUIg",
+        "en": "sha384-TvY3YDds/CbZEWe2LTiXBr0rSHut1bCgEelNX/7IJQbWFr6BJzzsKVy+bMkkK5/0",
+        "fr": "sha384-fsHUQq4CrF53shDVRqOaPwkoWwuoZdXbmnmQYianSkrNFXfM3nNyyhUut4dgr4qS",
+        "nl": "sha384-0wehSjH7H6rFHo+OxG5ALUGVbtTpvgSrnzi5aGLndToeRH2auyRJzBHr1f+Nrx6V"
       },
       "role": "admin",
       "steps": 4,
@@ -54,10 +54,10 @@
       },
       "id": "admin-doc-dossier-create",
       "integrity": {
-        "de": "sha384-D7o+CZQuEgKhM4TCYsja7/ZS40RTb4rHZjsVdEwgyP996Lk7TN7/HVFqFfmxyyvo",
-        "en": "sha384-ZNnCLOGpnJ+K+EJwYxjbVkpoiXJiAmiY3L+wDphqq4rpZP92tqGu9skZ8t4qdtX2",
-        "fr": "sha384-YcxddKrG7x2xsfwzMMbu8ZCjOAWE505Tac1dirp7Y+RAYxodo7QwqwGR1MWdYvhX",
-        "nl": "sha384-wX7lPyhu6cryIsT7c+nMe9T37zHAvtgong3MwnlwZ4eRu6l9KKokCNuSB838TwHv"
+        "de": "sha384-uP2CXQdeto0OvdujtQOeHc0KP+a+K56Lk6bDrDrIjlpKa3igC2EU5tP/xTM0T95s",
+        "en": "sha384-c0vhjN0zQfLgHQ72d1xO4q6BUf4qHcwJzwGSoGYjkmAEv6W0Ix6piO/jJPbDtU0z",
+        "fr": "sha384-q/hhpWZBz4k+86ZuwyOogVloQ5bgoAkBOX1MlKE/Burx4hGHMN+9fb7nKzm+PCOM",
+        "nl": "sha384-qHQy0URwuxsyy2qZNbuK2Mbjn5TQsS7H4V5Iz2ulk2+mr1Mk9pi7X6KLWKI6cJ0V"
       },
       "role": "admin",
       "steps": 5,
@@ -80,10 +80,10 @@
       },
       "id": "admin-doc-my-filings",
       "integrity": {
-        "de": "sha384-fMDROh6YMtaEVOhyOPYSntjLiGWrJ45LDZ0ly9/0Y7p9siidewgAoUAAQj/4uSaa",
-        "en": "sha384-LWZuxsc1ADHbtHtllRWtQt3VIEjnZ/y09ua4Nl7mYOKsWBbY9rDx/NvkOw7O1T8G",
-        "fr": "sha384-yfpICUsJ/OXVb97CVHBr3WLrd9cJ0F2eu5AMrX9WPHaIIW8YWO4elX9S+EIa3lpX",
-        "nl": "sha384-TCrRJWh4f/4C6Dn6fw8Pp/d/xLjfim9w7smIayH+jcYy9c8mNvWAvE7/H8BVeTJu"
+        "de": "sha384-qNsYKvv5iwAcvl4k08BMDkyCwCZU38OuLBJRHjGdfcWgAJQACpW7l4RoTiOWqdcC",
+        "en": "sha384-cUTkLos8lEjya6j+8533P05FJe0dpujys9mOQa+dofA833WVap7iYbvfPO/njHBt",
+        "fr": "sha384-E4IjLKjZroxad3vo7pHUkH5C4d4EKvFNkRwh+lDzZd6egRm6ytYl0Ap3+r6UVFpo",
+        "nl": "sha384-jVbGaPCC9I5x0jbA4w6eeTnlz6qMT+tiwan05y/+nJoHRtJDcj8+lA+iMn4a5Law"
       },
       "role": "member",
       "steps": 2,
@@ -106,10 +106,10 @@
       },
       "id": "admin-doc-submit-deadline",
       "integrity": {
-        "de": "sha384-y2xNNkDHFPOzh/cbPbqs474i+v2MQP8GC5pxcG80vFonQTWZT/Pa7WSYyhytUNO1",
-        "en": "sha384-CvsPhw/Jwj03cD03CgK73wYGSAzEKphO21iRFfsep+jZOJNO1t8GqqT9kqkuLvxn",
-        "fr": "sha384-a4/9yHG4YaZUVPicNYBY+LTzlZhJIe1JSu/Uej5wfBwTvu8YB+HCNzrMiipO+pBG",
-        "nl": "sha384-nGFwDLcr43DChRwUSInwhgyyCftdE1+ZzRTyWo+0k4/+qlc+smK6NFBg+I3FAGcG"
+        "de": "sha384-45Z96DSLg2dHUhqvWPcxD3B8x3FSu8EkUUXg2+Qxyk6+SiWVS1BDH7SGy1aFTvgT",
+        "en": "sha384-/X728Ch0jgogv+QRM4EV7wU88nFFtjHAuqh+zzk7JxX0GimeJzHoHnvfuxQPrccd",
+        "fr": "sha384-IMHI9PLXVHODYHaS3t69zqpFN+tzfBb7VBxkimnq/MmCOVTAvew7DeVBEfk2cgsD",
+        "nl": "sha384-aakExw9LdAAzlx2hyBjEjP3o+M/UlkUzGDphmtJrDqsA340utCYFQksPrqAzQDGd"
       },
       "role": "admin",
       "steps": 7,
@@ -132,10 +132,10 @@
       },
       "id": "admin-doc-upload-version",
       "integrity": {
-        "de": "sha384-4QHgGUUslO18NvpZJ6AUwcsVqN8DEwQFNNHKVhB0QebqLeb3n5n9Hf5Amn2x+BtW",
-        "en": "sha384-bkeyf6LnsDSPosJPwcGrimiKZU8PinXNZWiA4sbF8cIK1zk8w61G602xZlQ6NGc6",
-        "fr": "sha384-UcX/nPnsta9Eaw0xIoSglqCfG6q3uVsA63Z2BqdRgOPzRXcrxH+xiEGDq+6sbD70",
-        "nl": "sha384-eMB1gRWH/2We3vaOR7kardFth9O+ZdCAyw52Uz/hmI2Oz4j/1xNZJgihANcssVfU"
+        "de": "sha384-aP4s+zwcjpO+evtVhljWCFU8MNzT0pAPtchKtviSZUzfthzTHtcVRFNjJ+0JI4p1",
+        "en": "sha384-3hba6UtIx8Rn4tDSpXCIpPp3In5zK9E8nmSBycsE8PuFJzYN/IHcFDTPRd1iR8h/",
+        "fr": "sha384-+JJ1RFA+oLuv5ESm68f0Jm3T8a8Een5U0Ae9cHYD/uSjVIm3FF3KrU5H/PFIJ705",
+        "nl": "sha384-FeScZXgt+gpLYWcWFeIKjgBJltV4LIntGAh0KS5plSLvOz+09ivGotXsqNMbmche"
       },
       "role": "admin",
       "steps": 4,
@@ -158,10 +158,10 @@
       },
       "id": "algorithm-delete-generation",
       "integrity": {
-        "de": "sha384-KVUOGXtDVsNvJFTzIH3IXiWSxyKFT94BfbvgxnpGGgxc8IbfRIQQL9mZ75DSHTs9",
-        "en": "sha384-vRzyQn7u/KtR+RKch95YMyF6T4rbFfghtpLCWrm2VyDrvBvpRFDWgTUNEasoUJUB",
-        "fr": "sha384-BT302A9QUQeY+dMJcvhG1uswYE4TTatMGTuYznRvi+IyTe4Fs7FTN5K4XmPIgI9+",
-        "nl": "sha384-6YPw5yGeyuXVnlNRYv8legB4QHh/XyzowPAYtz0UkyFuc0LUQuEQ3f1FGB2beGqk"
+        "de": "sha384-+aGFAq3neFa6FyE7D11pw2eoOQ8TqI3OetqoBmv2+jii0GtYS9VCUxqVYer3SiYb",
+        "en": "sha384-bjHy71t86k/hx6+lrvxlY64DWZnkpypi5QnTo/TFCpf8TEaj/5MzfEsrKiu3dLC6",
+        "fr": "sha384-K7INwIuxNhRAgtqBJWdzucokuuwbSjpYRSgkZtxvocD0UlcDennh9Kn0PluuHqp4",
+        "nl": "sha384-lX0kBd4CHQGQKkURxgXNnQ0ihdRfLJbrk+W58CaoC/lHRllOOlx0krnv1y6M78OW"
       },
       "role": "admin",
       "steps": 5,
@@ -184,10 +184,10 @@
       },
       "id": "algorithm-delete-key",
       "integrity": {
-        "de": "sha384-2dGNqDOiagbnpHLVbsWvq+XdmT6a3pPv8zemSbb9VVGGzNMJ6ZgzWEh8cA3AKuGQ",
-        "en": "sha384-gw2FIPes3u8IJ3W5cjZUG2ESwlvliqf80owlTzcOX7lbZwJBGUaP5WUWuq+Ads+S",
-        "fr": "sha384-3XzMBdMsXVT8oPgY7pSPFAR/MLDA/vs3blaFPR45oGqMU/Wazv0bVoqgyNkgF35X",
-        "nl": "sha384-8MXr3NTlNbCizlWLtRY5N4JygOVOyGEIaiHNSLxwRaqpiBhmq1w8KT+I6/qrVy+5"
+        "de": "sha384-kA70romjZZgY6ukNsnffNMXXBSpmkzHy80lIoz0l0yZ7zKTs9XU/dvh9dGGJWaYs",
+        "en": "sha384-mDKiEebL1eRIEbzavElBqiUjNjk6rZZGe9QtO70rLDgJx2U8Zw352hJgBS9SQ4se",
+        "fr": "sha384-WmrOVncAmXDASLkWsWU+HuMNJQDPhZYooh2gRoaB9F6sN+20o65BPm0Soqjvq6BG",
+        "nl": "sha384-+ECUeNK3qi3dp76BEZ3t/QVITO7e3TBZs81CGgiBQcnOeZHqZ5qYrkvAZDwuFiLW"
       },
       "role": "admin",
       "steps": 9,
@@ -210,13 +210,13 @@
       },
       "id": "algorithm-generate",
       "integrity": {
-        "de": "sha384-A9ZB8rdBqg2eLVvRd6eUgavNWVmiAGtsx3naeFeXirol+0Wjbs2eD7FDDAQ3pkSI",
-        "en": "sha384-MY4Au/WjEZ+9zf87kKt1N9ZlphBMIxWL/LCncdZ/jzZrAoNUlzFsodpQ8oAs8bY/",
-        "fr": "sha384-XWnN3tDJ3rKXC6B8RzaVor5LfCt9Vlzozt6iwGYi9jxNUao2Am4v+teULWnfKHW3",
-        "nl": "sha384-2R5rPxrYTWk2zvB1s3XVNkCiuuCIJqFPvJE5AL+NtsEIL3oAhALkO4JB0BsFu1/I"
+        "de": "sha384-bBYGPlvZixjHw1EaF+cFA8dVK5Tm5mcpBcLattWO4gkbIU34GUSjhrjiZ4jqXJ/m",
+        "en": "sha384-kEb5mcaXl1WMVjZPzSK8iaH3j4qZC6A6+9Mn9OXVZOIJ6KTpGzMzcxle1pzOsID8",
+        "fr": "sha384-/he9+w/sha26GUYmvp6/8qKf95a8QC9dlKZXiyioEEaGecK3Y2RaM/pEPdCJx5oa",
+        "nl": "sha384-879yCXwEDfZIVeQ13STMIr3V+g2D3MdCYFVXbzwP/Ej1nK94lgMg4nzREHPupK00"
       },
       "role": "admin",
-      "steps": 18,
+      "steps": 17,
       "title": {
         "de": "Verteilungsschlüssel generieren (OLAGSA)",
         "en": "Generate keys (OLAGSA)",
@@ -236,10 +236,10 @@
       },
       "id": "annexes-services-subscribe",
       "integrity": {
-        "de": "sha384-IPktDmwHCO4ac22ubtU4l5jJ9KkeOXdWhP/W0GA0agNAh4Qm8UiGQXJLhPnbjSdH",
-        "en": "sha384-4BXNUBy2vbrsnLlWKxxQayZTpMovt8RGnjD53VZhcpu8fPjzB71EN9jKYln4NrQd",
-        "fr": "sha384-WzZ2viHtHGE9csJiqhYqo5GVV3VRQLHRY1lDBeOnq+WHkzzuWdqDOlTne8ePRm1m",
-        "nl": "sha384-Um1eT4jlVhuLkGRCckUDqLCYjWAxKgRdc905E1u94+r3QqFko/imeQmeN9mcJjjW"
+        "de": "sha384-N/bSnKBaG+Tb1Bqkxj6zBlILeGWg0wO41g1VcbSvkltcuYiLxOiDbuXDcVYGEOLY",
+        "en": "sha384-uD3Pd51C1cPqSTSC06U915oPdnvJaA5iclybX2TfLnapX1K/dy/K92GXIbI8nirI",
+        "fr": "sha384-T4eeCaaOAf2g1MbFhD0SvWRtLMRvNz6y3zsTmo/3rD4A3XTvleHCN3jVkANqy+f/",
+        "nl": "sha384-mVl9ailKiwAx9fgYTBEWigHDXNwuQKBZ+nRyxT0A6X+u7yYxGdDWlXSQj0WZZBK4"
       },
       "role": "admin",
       "steps": 5,
@@ -262,10 +262,10 @@
       },
       "id": "annexes-services-unsubscribe",
       "integrity": {
-        "de": "sha384-FkrCG98cOJzSeX7wugVURSM1T0p+jCo/0TEHZuc5/qrrHfFbqZ5t0uHigR9zBKAo",
-        "en": "sha384-cJFeh7MgXj588cvEoXxnOJF0UR7mnIuZkRD+HdN2Wnh5kok9L2NUuZxes9zedU9Y",
-        "fr": "sha384-mWKvrssseGFo1/88gADjqVO2ywM9dYyfPUiO5biMCe4rcSCwn8KdcP7sakGqiPIe",
-        "nl": "sha384-u8wRHMrvtpmo0TBjDXSV1/HvDPif+K/prGZnk7YuHTruTetGSZC6POMx4VK9CF5i"
+        "de": "sha384-lJItFVesEJQBxrdtiLMhaS0kKLeBapCSqjbQza4E7V2fbkt33BzhqYNlPr74vujm",
+        "en": "sha384-qMM5eXWrsRiTXe6yMz2PaQ/cYDtIP8LWmiD2nNm4+qOafT082ZJy0tWP3GGCIPRw",
+        "fr": "sha384-40oADG5P/fpWdLPuvE3KWet6YyaVqcZhg8FsaqtUbMr3YdVQuPugKRXhf92a2I2I",
+        "nl": "sha384-knhgK5IHZn8wwjGnffxahQK9bV5kdubXEm+y7D/rMLYVoczIBHGTmNkN5q5+nz1d"
       },
       "role": "admin",
       "steps": 5,
@@ -288,10 +288,10 @@
       },
       "id": "audit-log-inspect",
       "integrity": {
-        "de": "sha384-jU8S+MAg5mX5ogV8VwI1OD0sh5OHja+r7UQ9cA1K3ob2Uue2e71rB4Eh+yosN7Cd",
-        "en": "sha384-VjM5NjSiLaL5LvJCb2bDT1dX/bpGGfHB/8MAQ4ud7ds+Z7sQIFD3VbCdJ2eroiP9",
-        "fr": "sha384-iuyh+VDwlPMrKBJ9IHGSh2yJPNU+Xyjmg9N+njFKu8Zi7pw23FrP00M9FHhwnp8X",
-        "nl": "sha384-AoJDummbD7UmbzxiUsRzGufWR/kBsza4UXZRkMgv4gxuebFWCIVo23okbleUMH15"
+        "de": "sha384-vc8dxRZNHr5ks5V9vAC0SULzj2ExMX8EFwM9NJaTw192W6bJu0HespIEVV5Ey//v",
+        "en": "sha384-X1/U7MU8Owd9AhmM3gru/11jm4CgG3SN+S5w9nQUdyfiJjO/JvevtLiSMTuJMP0m",
+        "fr": "sha384-0cQiJtmMk06qAsHoJVzcqupVwmrJwYpSXtRM/uXoLOP+kG8trkM8kiMVh5NtwhBp",
+        "nl": "sha384-Mhf6N03jh9Vx8IcxZoiqyyP6gDRrhbIhF/K0tUEcjY07o+km5hiXkpwn//IPgtdP"
       },
       "role": "admin",
       "steps": 6,
@@ -314,10 +314,10 @@
       },
       "id": "billing-member-view",
       "integrity": {
-        "de": "sha384-iPCdZ+U/GqP3E6DFAyjDFoODteJa6Q0FcA4NYGxgKZztV26gTalQqoEHjR5npHL7",
-        "en": "sha384-xXdQci2IFlJLLc3LdRQLj30hOyguC6GmeD7jiPiW4zpHiLR6AgmqF/aKWSKd7V5u",
-        "fr": "sha384-bAgVbliCg6deHG+KdizmAigFOerXo1HExSJx76CD/gnsqTo9adqS2uPtjy6OOaZH",
-        "nl": "sha384-l3qxm7vkwOKquJBRtsnDKlxYLyJp/tQ1TQWFiSM+NdLEXFDIEkaox8FRSdF4UCfW"
+        "de": "sha384-6aHfnl1TteZwAycbXxkQDNmQau/rmQ3aGbE5qS1P2v40E3ZwP0r0Pu6jiMNb2Lrm",
+        "en": "sha384-nhJlXpq4k1jyIlCCPfIYWKD/ohALlOHN86o13TnkI/8xn59on5y9E3wGQtEcWMZG",
+        "fr": "sha384-9vXSl1vHBcAZ1yzVh0BZbTopdLYhEPZsPHupt2ZdNMAp4ekLIeToaQ3FWcWzblIm",
+        "nl": "sha384-+XP6jUHsU3s6BMxkFB8mWGTYy8FlkH/ZU5aJb8+DvqcL5uvvNIyo1pTPmk4vKs46"
       },
       "role": "member",
       "steps": 1,
@@ -340,10 +340,10 @@
       },
       "id": "billing-tarification-pay",
       "integrity": {
-        "de": "sha384-4sDdeb5zF8kYJiSfnProcFnNbo9Ec8X/bGcGY+dqOfPaqq9G/UKCOfp0vbXEFMgJ",
-        "en": "sha384-GdQiu6kIEDiJ1ed1np5plOVlbCHSFg3WD6MWxnvyT5ebc7thOPb4ZfqNg0S5o9Yv",
-        "fr": "sha384-WmcP9Vj7MlPhOkWweTMIyTb2ZRvNpItT585D8FSAXwRWmpz52l3Z3L++O8KuU3N4",
-        "nl": "sha384-1nYAARMsr+gWF8LjAQw4iWHJ6lhHUn2/PIeCy9ajSlUyuBOHNmp94YAJcp9eb3MA"
+        "de": "sha384-WGeOtL7jaTxCX8FQ5velK36JajbzAJawWSYHSvHX+udWxDlbGq9PoeskM3arjid+",
+        "en": "sha384-AiqkVkzXh096pFKNUUmFTM+m5hRyvxDoGNhvtJfOOSSAobMn6PeJNL3Zo8VMd2zj",
+        "fr": "sha384-B8jOPc6hGSF8Ac8+sj/79s+qIur14RZhEGPlHFl81cj7GMswCnfUqFeDamxHRo8p",
+        "nl": "sha384-o4YEbZGhq8SCQI3N6K/wv3u9/YKBrT0WR9/H3JnNsgrxfiXEJoUvKIh1fB7qTi6O"
       },
       "role": "admin",
       "steps": 25,
@@ -366,10 +366,10 @@
       },
       "id": "community-activate",
       "integrity": {
-        "de": "sha384-yyQsxOUrcTcpquQzyDB+loyOcalBrJlte9GA6bqCcsFk9FcC3V0tYODpdup8IOdx",
-        "en": "sha384-7Wbi2N0wwh1c5psDb5NpvU0pzs1eoV/At+LchCb2vPujpRM/AnTwq4t/xGv8HNl5",
-        "fr": "sha384-0KD0X8QN2Sx9zk8nb0NmxERQLWrcMK7Ics9lVsFDijTG5teTmTzjTSpC5GbS190u",
-        "nl": "sha384-3jLFFQDAqrgfXMuCSajrf2rH0gEYpzCnSjEw+B0hhg/XOR1/eJTUxgVGn/ebmUQX"
+        "de": "sha384-zpE5X6NuRaPqLkp+xoK5Uy9x2Junk0+jeoGZaHwEmct7Ys6yR9CTWyMabtchTW1Y",
+        "en": "sha384-g5nK/cH0BSiGlzPQtEXEvvBFvAqyV6C+mYBhIwqeKg/Gn6wG9FMSEi/gQLLZq7s+",
+        "fr": "sha384-tLrC3KUewt3laI1uqTIrY86HmXd/a6EkiB8vUHN9PIaVwp6TixzKnaUtAjAdYnAt",
+        "nl": "sha384-mQod3VZ48lJy+JB3GyWSPf4LVJ9rNzhT3AIIz2C2eRGlErkKE1YJaXB/SKFvg0Pz"
       },
       "role": "admin",
       "steps": 3,
@@ -392,10 +392,10 @@
       },
       "id": "community-create",
       "integrity": {
-        "de": "sha384-rCZ9yvn/YEXR5TY7qZ55CZGwqIZO7OCrywpLnU0hwJLke0s6wvDjnghZTGsSvF/0",
-        "en": "sha384-PhFsDyTKQ9NjdQM0+vf1HM/1vriS7ZGmFHJPyI1kZ6RNaWoEjNTz4jfTLRQARCDz",
-        "fr": "sha384-4LSnZ+S1OX9j6O2vFQMY1vJ2Yso7Xp/K0rbiut6ix3OQCxgo31fiu55I82SaWTip",
-        "nl": "sha384-wU3MVXLZ0gxBlfEHdYJjNyUSP9LlZDoo4I4d3hPI8QBQ0J7daBFtRdi4T1GF/cMO"
+        "de": "sha384-W8atFdf/rUsCkIHDVfwlVFXfgxmdUT93CBuQo+oLHVSX96TGRWRiv+Qt3sfSPsUS",
+        "en": "sha384-qrzGyFi3migb3+XlwGP4+rqO6byOYJiV+vp8MAN43NWcKSAxkN3bz9yRQ4y7y57C",
+        "fr": "sha384-FTCB12S8lkZGlyJ/l+PwZxmr+UIPFu0Med3oK/z73D47wjcqRXVeieLHcsA/AVTa",
+        "nl": "sha384-H2DcZzx9LxBrspsE4xXwg/kiz5BFdmu4mY1ZqdSrRq0MW352ccwfjKuSdc7DpMNy"
       },
       "role": "admin",
       "steps": 8,
@@ -418,10 +418,10 @@
       },
       "id": "community-create-member",
       "integrity": {
-        "de": "sha384-BU74lpWyEEdGQ1fFR8xpV3p5g1+xO0v5iLAF3la5tPusadilstFok8J4iiNdbHJz",
-        "en": "sha384-Jo8yz3Pu6lnT6oX/WgwkzBBHoG5dyK/bCapuCYNzX7AFUe56z4lpcQVWwJj2gvK6",
-        "fr": "sha384-WFBaKJWZDNxcRVJN9/bbe9gXM9PqaOuCmzK3DqWYa/Koe0PtQx15nmcSJ5QIxHF1",
-        "nl": "sha384-Jsv9f+kI5aGI9EuWB+L+kIZ/w/j8VoHDZCgHheGmBpH8ubQCA9qUV3AeMGxih6Zg"
+        "de": "sha384-DYtr+oYf2BfEH80l9XYgk2Uk2B+jMxfmnuGo4Q2Vfc5xthw16Guy388cozTXswl6",
+        "en": "sha384-M+j0Jfx32CqNpwruIYIMpVkwJP6HhpbA1ym5Nic4eDAMViDW8zyHO0EcrrG6nbLC",
+        "fr": "sha384-7aOpYV6q3nbQ7vTBPf0TqqumgaqZcOK1j6ST3yvM2k3FEhHSbFjeiL8WkWcyNfzN",
+        "nl": "sha384-NsxG+1LUa5I3Y65wYzlWsxjIOTQghZYl7rjfPpPe92+BZiGthb95T3Eg6ke9J6DM"
       },
       "role": "admin",
       "steps": 20,
@@ -444,10 +444,10 @@
       },
       "id": "community-info-update",
       "integrity": {
-        "de": "sha384-6xEnqzrbPLKI5pY3qnNmeofOWklM/MjWSb3oQaHXO33adCQ8RHrsApCfkPgsYzjd",
-        "en": "sha384-6eAkuJdYBf71xVtFabE9vsye0NGhk4b2QAVrOaRcWABuNGj0WLx86ZmjNFfOO0BV",
-        "fr": "sha384-S5T8Dtd7Eg/ToTQbvyFeoYh6MzdENFsL7uJXyvI7vydvZquf4t5vKAjOdDBzoNXp",
-        "nl": "sha384-vH6QO+3UIsC223N5rQZuqEjfttvYQxUdaPGXx5P4AlbMSlTxxSoBCEPCXTCvzECy"
+        "de": "sha384-it0uKhCqC13nMEtk8/Ot2vBVC8EQmLniAgweTkbdn9nXDbw+Y5tOu8Ib2ykWgP7Z",
+        "en": "sha384-Qvi4zb2h6J3PVbTDxNCFu7jaLS9XemWNp5QVi7Q8Hoi1FtZEDdCwB69BzMWZELDa",
+        "fr": "sha384-CBhbtExjIlIxf7vuwSO3zufFikfiqOaJOXDBh2lnlV1n3tFVDlluEYOcBXWKcDTp",
+        "nl": "sha384-hrcTttH//gBsVBE0E8OSejk0qSXA0ziUdnuHqsKRzNKMfw6YniWJvlSLw5p0wH56"
       },
       "role": "admin",
       "steps": 12,
@@ -470,10 +470,10 @@
       },
       "id": "community-join-inspect-key",
       "integrity": {
-        "de": "sha384-V73jMbvYr9U5cPggMLKkDitcurJqTOgBIZ+2VcrqFliJZJQyVuhvF4PmYhVEnK2Y",
-        "en": "sha384-abXjv6PiVESXOp6yWJ1Cd7HdY5teGt1u/JcUB/2mrZqTrboE7hvQqviYFiCToe/E",
-        "fr": "sha384-7rRFwyESK0SXOkad1+HYWpqbjiU4vjI8FrN72VJu7TGjtJ3Y+glSuu8Nydjko0zN",
-        "nl": "sha384-LyGdP+Fv+LbRkgimvlbEWT7Z7remCELuTOhN0w73Yvq8V5SrzQE/U3IbMKjQpcdp"
+        "de": "sha384-TtLf/8mAEzdPkwYnmBZyP0YtplPb6n3tKQfCnsyp9e5TKA+hFrkZdpcTq+IfG4I1",
+        "en": "sha384-P3PSS3YW4tYJcp+ikU2vnqyT8ZiafG83SxfrJvYuGTwdU7Ke2nXhfTOgHB2f+heZ",
+        "fr": "sha384-ejUXdMYoQFqY6lqee0+tVNxnG9qvtz5n/dbrh8WFLd2aXYbE2vAk1obbENNXI187",
+        "nl": "sha384-H7nDDd0YV3WCLCS/iVcZwGd3yd8UYw8bqTfsV8gNIPYBhApz98lLWgwtp5gfn2RN"
       },
       "role": "admin",
       "steps": 2,
@@ -496,10 +496,10 @@
       },
       "id": "community-join-inspect-meter",
       "integrity": {
-        "de": "sha384-pYKTEp1jCXgKuqzO30HvKqMIuEQ1+Z9Z379ALtK2hOyotzbpbBhV1S5vq/QBR2vD",
-        "en": "sha384-y+aTQ9wXo75SceOMng2ujMwnisEQdbt62f1i4ZnM0bhHCj958/KrMvcHgTnVvB/t",
-        "fr": "sha384-m7Ov7l/PBbrL6I5N47wcT5KNt7UoDhTH+GMb1EFXtj4v7bA9buaeg2qmFgsyisrZ",
-        "nl": "sha384-uEi/BImeXILP+4xA/X8mzy2FjT+/WBreKRPMjKQCmXKt8sqk3ra+2W7j9CdmG6JT"
+        "de": "sha384-y3Ipq/iHzLdL6l1JNlDNHOyjHtcqD1x+Zq+VSMZGRLnUY7RapskL08C/XqtiFKat",
+        "en": "sha384-ogD4Pesk18nPXFF2oyI8b9UMN04AiDCXNvv48BlI5z+iFLDw8nRApp3I5M31No5B",
+        "fr": "sha384-h4yFJQ937Cht1PASJ8yj3YXozjSBQzXbk9tlT6qC0vVzCEvKjcR+3Oa9AyAUqEW8",
+        "nl": "sha384-KNxeflFqY/n77PiFXVetsS0hD/iUzGplKcXmSdycZ9BCON+fbm2jyD1Rr+VbQAUL"
       },
       "role": "admin",
       "steps": 5,
@@ -522,10 +522,10 @@
       },
       "id": "community-managers-view",
       "integrity": {
-        "de": "sha384-zFNsYg7vA/O9rL7w7by9A6rTn/K/tfClLlhFNHHMEjAJtZKjmqbkDhrCjeaV9vh0",
-        "en": "sha384-NLh+274nIj+FVKuEXeVAGB9ZEuxCdxyAQ00zn6ThC54DTanGW/kBT4MIoxZJMRq5",
-        "fr": "sha384-qM9kKlTMdNN/P/3V8jBZ0rMaNdiLLXm20iLK4HfJ+qjhbZCMLElGMOeFIqHRtIwy",
-        "nl": "sha384-XH3aApAxHe0c0xTCajQIkKtlL2SFbZlohYcRjCJs9e46cPN8HOvyGUdNzSuV7ygf"
+        "de": "sha384-laF5NpzIpt23pRw02IxUFvUrrc1aC/42528GIg+EOYWV/ddONfKWpOfWR+ltrzad",
+        "en": "sha384-HSd6PB/RM4x469dVuGZtH8wSw86zld86qmpFn0YKkf5NE9MQcckPA7kkyu/5g5Pq",
+        "fr": "sha384-K27pwIgeJK90saj8Be2xjq6PoMZYH7EUstESiOP7NKZz66seybEBTG3hdf7vcJht",
+        "nl": "sha384-Tj//q6OHPVPw3uScC4RZZNr4kz+Zkv4izY/eIr42tfWmmVl9I9hvII+sM9b8IbNo"
       },
       "role": "member",
       "steps": 4,
@@ -548,10 +548,10 @@
       },
       "id": "community-users-manage",
       "integrity": {
-        "de": "sha384-OsCxg/sb7JBo2MM1RSI3Q8qOKMpGog1kAKAqWJK5WV5H7vAIwjy/54dIlTkp86YA",
-        "en": "sha384-ZW5upO8SMU5SAKOE463WFmqkQKOTxs9S+S7nWeRbaangEhYWxDXwQcuj6YqhKVw3",
-        "fr": "sha384-jiboMzV/Ys0Ikdjsyot60x8R2tpQhVWAV5Q2GvXo6bNVX/34H+AM2fI1PlHG9O5x",
-        "nl": "sha384-SVhlsVV14bJvw+2hU24SYtVtjB4fCHh+y4nCbDjvSdxeGLcC8A1d/lML+4f/2fgv"
+        "de": "sha384-IviZexwR3x4OdT1Jk3bboubK2ItlRMqTfpoj6TtSQ0umjcmy0Fuu+Snfy1V46oW/",
+        "en": "sha384-s0oTsc+Ho+4vzNEodbKZ5MqWNhFR1Nx7gfHJBhc5mJsT5nBL0LA7mOEjeEhebMcI",
+        "fr": "sha384-lv0QkNXTXi9ggXK6CfJ9DyevQZz+LJuYWsypW8QamQFVzkOiv5rWpvW5QpR27Txw",
+        "nl": "sha384-/OEQXQ2b8BqJJHklQb+F1LrhAWuKbQoz+YUw19HBVd95uLXlgwZKoBAfOi8kZQrv"
       },
       "role": "admin",
       "steps": 19,
@@ -574,10 +574,10 @@
       },
       "id": "dashboard-manager-tour",
       "integrity": {
-        "de": "sha384-y5cYScsIuJVubMmHVgC/u335Oyqudi5LiR8I4fWwHftxBHg57v4u8NpUapMt+xBO",
-        "en": "sha384-7+3r64VYN5dR2l40NPRlsIJHDwGouSYLnf5KpqUn1ikpf0yaRFmnh6IdMZ4jKgiR",
-        "fr": "sha384-XzOQ2xQOltWSwp1qJ1iKsuqmC7+Q2Tsj9HvcFFWGW3+GWwVXav7TDTI0PrkM7UOG",
-        "nl": "sha384-xAfFtyY/bjlm4oLLLlVhm74rESSly/VorDJCdCjcDFty8KHEFMXg+r5KOMBZyha4"
+        "de": "sha384-4Ys0r7vJhmfSuVzIjTlViw9V0YBgAKBsZwUhArDG/T5VoMO4ov3k6jy0SstuKwVb",
+        "en": "sha384-z7BaNrU7TRGK7Y1bFqt7p1yXzU6i1JN8JuHcOPMBi+DWlkxrtetdXkR1LqfpJJT8",
+        "fr": "sha384-ecqbPXIJoNb4InVY5AVxvcs6bRD+gVP55Uau+LPaSf6CaLgDdWnw/PreztfPLqbu",
+        "nl": "sha384-Nq6Ddg8jDBgiVop0JDHkH/zNBY9nuas7AwSNNdFeFTbm7VL8Eb1ltwt6COKfI8jr"
       },
       "role": "admin",
       "steps": 10,
@@ -600,10 +600,10 @@
       },
       "id": "dashboard-member-tour",
       "integrity": {
-        "de": "sha384-Y2rlhdKjeVxdeuN2oA70VZSpqF40u+yMPJAwcL8fgeWkZe5axD+OyebYu1rN5b9c",
-        "en": "sha384-K5zPAME3akB9r9VShncmqrkR5WsYNyQuy2Dtup6Bq429FRWm6ttAWr/V2pNQdXg3",
-        "fr": "sha384-3yBTeSHFz2YreSnABjDBQ7Kkg1Vb8w/zYwY5WupcBHwrIL1Aiw4CPHl4R5hv9CVn",
-        "nl": "sha384-f4bxKiDkvnvJxS+d/k2TFFOCRXTvjeRsvJF7lXjWe7F/a4XkEZVw3bREruzpARKC"
+        "de": "sha384-4vSYhFtrdntq34odCMCGEzG5q9DgqZ7eGWFnoCI9CvqJfrXkfNSO/2wygq/qHjux",
+        "en": "sha384-QfQ0258htxb8V6Dku2qx6L+TEyXa61aj04rdJ9rZIYDWF2s9vtD4optxoJ4CtJK3",
+        "fr": "sha384-694VLJadQQrJ5SnpIJQftwM9D7nXJBYUnA+IOaP6j7YGLY7SlanmZQ+nmgEhcsJ9",
+        "nl": "sha384-H8PNSiehFw2gmLJZIvTTBlXw0QQdmHtblWlHuG56oaXLV8b5oGPSvVPVzZpRuM5J"
       },
       "role": "member",
       "steps": 9,
@@ -626,10 +626,10 @@
       },
       "id": "export-community-data",
       "integrity": {
-        "de": "sha384-JutJNXCB63L7nCo8nio5sAgFIo73LwEoW/qm4wUVxmy5nxrURYdQysv+lNXaZBNy",
-        "en": "sha384-lWk9FOirGmfF0+Aq1ai/Kvj51XehJjxjHvLyjLsaXiSAekLmLNgt16LOz2npC6Ct",
-        "fr": "sha384-+dARUk5XY6NlVstZJCddon89x2kx/Np7/Fd7zdeLhgw4yZCSQh9aJXkkn24cNt8/",
-        "nl": "sha384-JffCLBsiK5FpgWRbhMdKUtIF/6TIP7WvWefQFRoRpiAF/qUEjYiPYQD4lnTrkFZ7"
+        "de": "sha384-dC16pSkrVKgy/WIBmC8lh/2KY4reb3nG8IUrcepmere3NqkhcDwiXjc6Sgp/98bu",
+        "en": "sha384-mZqBFykAnUdVD8HsCRDoVmE00+Un9UrghfUkRvRTZub3gmjWo5m91KNNF54RDgnt",
+        "fr": "sha384-UUm1ssozt8S2MnVx8PlUzkP5v0n/GvzWyLG0bQdO3UYz6Mn1gvMbG2hyhpDiuQJa",
+        "nl": "sha384-VPKCDTUjz14oGi6iJZUV4KFJDrqHTvDaF2JMVPJ2nYKEI6jqYEU/28BDCb/yp/5d"
       },
       "role": "admin",
       "steps": 6,
@@ -652,10 +652,10 @@
       },
       "id": "export-my-data",
       "integrity": {
-        "de": "sha384-KuizuRjntloZraiplGIjmZW0YWInLsu4kmXoOL5Mh58M5jk3rXyNuO2YTzQXbAyl",
-        "en": "sha384-kVRTDZr1Z1ouRgSFanVAVjhIITDoo2JS/tUrsa+hSQFWinWWvi3DKNwDPLb9y+Dw",
-        "fr": "sha384-k6dWlJtEWxridFQU4GyuYktjABoyjbpBRcUqwMkzo6KW8tosufVYJntSFx+6Y3u4",
-        "nl": "sha384-DdfOUqFjzMoQ2a7jQbe+P/9P9g9hAn5ZPGYxJ5TY/nkLYI7fTt12vhTNrPasxKUy"
+        "de": "sha384-Z70cKKAkKKmdy/vEJ2aJ2cjjRBtwFUsWmXSJ1t5as+OQnO7TE55igz3nRLx0/uz8",
+        "en": "sha384-4ueiweNyOG4htVuABSkm5lk79I2FMU1juRokyWtK7YW43t5eXmFPIZghK76mq9Kf",
+        "fr": "sha384-5OFxUyHouiQY/oEtFXYaJND6gkZ22WlpI1IbFPT2jjGM6l6t4ZXmqi/cJFw7e3/L",
+        "nl": "sha384-B3EvCt4h5xTPhmu2obIGq3EonlE6YZ1D30cvMKLpSLhCcGFpf14VTosxdTZ7pyBg"
       },
       "role": "admin",
       "steps": 6,
@@ -678,10 +678,10 @@
       },
       "id": "export-my-data-member",
       "integrity": {
-        "de": "sha384-O0y87UhCL6wIEeDxNi9C22RWMeeAy2O5uTuqvKTdmSlK1n3yR7vjI8wlaVj1+vqI",
-        "en": "sha384-GgpoUI2FmGy+Rumb6YPPvWczALbNzeY86aeTbPaEGosZxTpHhiIM1/E8u2/18sgx",
-        "fr": "sha384-8aO63SQFP/qHYWzDxE00QMQOHfF/105IKqeUoIbUCTJJiySK3am69KKZJ/DrLiap",
-        "nl": "sha384-roSCf8GzkkWbge4r2/n2R7kOjRfEaiskX9pevO4zg/SAULqqxB1vlFWwST36LOkK"
+        "de": "sha384-rjoQGSci/ZB/9GjID3TPs/ulHCL+L/tzozqO2H3ZENYAkxA+QzIBM4gG2pw/KV3i",
+        "en": "sha384-Vj7IZcC+ZTg4YOp40YJveVOWDTkx8jDPUQ16WpcvVG8/WOm7mztabeW9C795RbKA",
+        "fr": "sha384-fSB+94CqmUh1wINwMAFKejWXCsAOux/lkx7gsWR68/pq1LLK5Q5iZulh9Oa48Tcm",
+        "nl": "sha384-GiDiU/WdDqgtGujmR+G+xNUQxOFHHm8CFq8v3/9nK5rkAiVwt4LGRVkhIpOCaXyf"
       },
       "role": "member",
       "steps": 6,
@@ -704,10 +704,10 @@
       },
       "id": "home-overview",
       "integrity": {
-        "de": "sha384-MRrb1NrNoPMPbearodBdrFwjdhxyKM8+u+nTu4fmRNNaO5qwRdwbx7jiukGftmr2",
-        "en": "sha384-/ugmsIx275x+6zQhEjttfF9BWCSERi0wFKCge5I7KaQKw3Ju6zfGdOvXtBbY7rUh",
-        "fr": "sha384-n4hWvik5jhg+FpvTeGBfqMil8MkCcYWXlYDjH/2FE0suKpNwgEaIrxV1KeS0dh8s",
-        "nl": "sha384-d5ueo/PwttOCnQD3hDxXgIMaqgHbMXn0fPaLwexfP/5lDPPLwXXqNfAj2IVEDIvU"
+        "de": "sha384-YXt6HfBva2DnzjiMZFZufXyXUk8UupjZ6UYtxZqyyudaE8brldxiDwnD9lfI4cNo",
+        "en": "sha384-0TMiGsRY/EcIojTYv2qr9Iim7zududefac3BSH08EsEQf5pz7wrBATlZkE1GGwTK",
+        "fr": "sha384-zfQ4i3jrPkjYSEsytkx8j+lhgqRQGpWeWHreW37T8BWmoZdDvc3fpgrgWznfDXij",
+        "nl": "sha384-K789kex4gdwBQjEO1eD7cYHKzFy5oHXCsK5qfAYAi5Rbky/aVyjl3s+SJp12nPpq"
       },
       "role": "member",
       "steps": 8,
@@ -730,10 +730,10 @@
       },
       "id": "key-create-gridform",
       "integrity": {
-        "de": "sha384-KlOdrkET8OxT1EwlcaDmKZceB29KbQWzAEB+cZpg27mWStopawDUpF5ThIMjSwec",
-        "en": "sha384-xPd6od6OdZu2M7qVDioIwvpYqPua0ym58VZ6H6ELKNKlS57YWnqqj6mbMHlVZkl3",
-        "fr": "sha384-Oz/g5igEeHKQaBieKiIoAzEm6LUhvT7rhC/6ciVcJsHsH+QxL4H9LqG7swAxtbNP",
-        "nl": "sha384-6e2LjtyorXOQr8ClI9DF8eBv5JVGIrxbHoDjjVY6wq1dnAf/kAQNagQLBwaqlmxE"
+        "de": "sha384-ia2XkK9iiGAJDq1WZZ3E2EcduwyeVIRNrF1Y4CNRwAh9KGvjdgcnqHrPOLMs1ggz",
+        "en": "sha384-/ryobPmkAcgZxJ43urlpey3akaipj3RuVG4iQ/qkjC3+71sae5YsjyI9Jg1c2qsp",
+        "fr": "sha384-M29vtK3bdyOFPRGIgeHgy4CCioUYl/IiXsHVHe/PAMZUzBxf9EFg0dS7JgimInLw",
+        "nl": "sha384-JEBflosnOlmbR4ilRKKwRM9Nip2pkA/HORXqL+E5rfZ5SxRDtamu6gvMB10AEtDn"
       },
       "role": "admin",
       "steps": 14,
@@ -756,13 +756,13 @@
       },
       "id": "key-create-wizard",
       "integrity": {
-        "de": "sha384-9za2OKgaDbXg9EmUIQiAv9Dxh/vZrs555e1aPhAOMIKP1je3yH5vzV4L7+3TdLRS",
-        "en": "sha384-Ttza5bSHq46XifYIdVUZZQTezNLaHUiKzmcSCqUxNl/T7ZZ3oI+xDKLBzOC99fXP",
-        "fr": "sha384-guuAK3IR7zWIQrwgB2BMTYA+oktq9CqUNavLFpAOvLhCmavSTyR/OzKEvJxK6u/t",
-        "nl": "sha384-iQGRb4R1NJIOjfJz9MwvOTuhyC0WHOMBj2hhsMkLYOhnbJ6xS6CKc3hWv3IMASb6"
+        "de": "sha384-14PGaXIyvosrMaZvELRec8CJz33viF3of9ihuI3PHJo1/iZ3oiuPdtdyAUrIW04E",
+        "en": "sha384-pHGRfrnW4NRmHzRAP3PLlJ4ttkO4fzWQPGyHaS0Xex6goWPzxjwKfuQt0TMDskCv",
+        "fr": "sha384-CmZKhmq4LyWG27WtpMRVOk/1GsVFdpz9CbHmHHPf6lyHx7WqQp2U8M0E0oZ+Tjjn",
+        "nl": "sha384-gYQnD9naAiZ3wsRBv864EPtT5eQkZMzy/kN3zU3GICizVW7l0kNsZJXPyILwnFd4"
       },
       "role": "admin",
-      "steps": 19,
+      "steps": 18,
       "title": {
         "de": "Verteilungsschlüssel erstellen (Assistent)",
         "en": "Create an allocation key (wizard)",
@@ -782,10 +782,10 @@
       },
       "id": "key-delete",
       "integrity": {
-        "de": "sha384-f0r9RUh0yEJWXN8TSj9wnXvaXcBAM5QuUjj+s0+wHEg5dZDRYsXIxfdk2lOJkEeB",
-        "en": "sha384-vQSKqPQ7xNt9Tyt5vhMPFz+qk1eIK6W/UaTuME85SuLzrhrlxijASVK/E5BAWxn0",
-        "fr": "sha384-fkYKF3QhPNgDY/fvyARs4+uCaCbqK6Yb5rcmqLarrDsyqYurq+1WOhYE2BG7q10Z",
-        "nl": "sha384-/EtUzSbfQRrhM4zNPaxIrSYsbWWwgg3hPAVblOBn9UcEAj4XbymyhPwIscIMkQzr"
+        "de": "sha384-uJNPTxTy99QT5DWOMR28nWNG6m8J2y1M0PrUgmzxy8UQbVMV88UtZjSzcKZgCwuB",
+        "en": "sha384-9YGpthjJU3KNYb03liE5jWsx9+jeC2oRHFv3vtKbShLyA6zVbBdrVn42zai4XcBn",
+        "fr": "sha384-SUyn2ozobF6agu4CMAEaRhkxLpE+Er7DTNMSyPgcAdG9khyjPw/5M/5HZDLqYpGA",
+        "nl": "sha384-gQ+we1VuFpMbRpBIMdMr4H10gUC+DAJzoSFd/YC6jLxs8KjKjyebKqFeaz6va3tz"
       },
       "role": "admin",
       "steps": 3,
@@ -808,10 +808,10 @@
       },
       "id": "key-helper-tour",
       "integrity": {
-        "de": "sha384-yPk08oNJr1shkVmOzkpIhBrQfU4z+cCnwPTRyRa62eE1SHXwsfVlWS1tKAdarM/R",
-        "en": "sha384-5iSK4/TSzqNdNsCv5mKXp8Y4N3pf7/qLsQ23Z1ikhmcUyWF4xfRla61HKcTtX3dT",
-        "fr": "sha384-UkpEsXA2AtuFaKTXd3loJvZvjg4VK9iJfoAlQHUStpvhK3NEoQDH58WHiUeRzeO9",
-        "nl": "sha384-zlkE3OHgKDU6jThxBrAqFoEj/Xs3zXIholriXmt5KAg1rqWcvBDOQ1GTxdi+nTFP"
+        "de": "sha384-MLlJbEj5JMRQcph8LmotRDPelgTuAHeqBV+L8eNSaO5zcXYCkNuZtopa/jKE+q00",
+        "en": "sha384-luOy7Q7JmufH8Ant3GYtweGXl2bHn9aFsAT62NF0BELn3NMNE6MdhurYqBPEq8eq",
+        "fr": "sha384-nPhmgYoi3ZNir3Pjk+LY0c44iAUY7t+o3cvSGJSRw27caKEDkWwzD27TfvNoLSq8",
+        "nl": "sha384-UJNXk00ihQc8S2r+gxyETsOomzOMZLIB3Jl4OvLtEJ8PyGy3KNP/dHChjhApP87e"
       },
       "role": "admin",
       "steps": 3,
@@ -834,10 +834,10 @@
       },
       "id": "key-update",
       "integrity": {
-        "de": "sha384-COzQKNpSAEXierfXxu/qzG3H8xONloy1AK0cHwTEmvDUYDY8XePW2PFKlPvNvRz6",
-        "en": "sha384-qLhFndSRAGHGQAnFXFM0sgPMQ/NajGPNVqxmwAiBIvPWwY81trFnyQw/DKU5pVWG",
-        "fr": "sha384-JIh7QhUuTjI7gntF4CLD7p7ZJSsQ4NbzlulmrL5OVEHwbKssrnsBfb6CAt1uH3rH",
-        "nl": "sha384-1+hJbDyK+Q5/zTDGWofmpGPy2sxCpETtU1IRlOdNp4VxowCL9cNG8VVonTr4ZGbH"
+        "de": "sha384-Q1RLccttnZ0ihVOlWpuadLUFWO4ry2l++7z+nJ9UtssLevCMkpSDRrmoIKSXVzAP",
+        "en": "sha384-oRgORljGKIllLbn5WRQAknpDcPQJYb/j8Q/N1LJLEvPgRsNLGRdW8wvXqjkapfzY",
+        "fr": "sha384-+9PQ0TuXIOd64WsbT7nBvgjzOV2mQ0qTupExoxfF5feO03k9ijArqtuSZh5Mf9/e",
+        "nl": "sha384-RPPtFU+om6ihnTfc1TUCOm6rH+/TX2HN/USk2DTWlFlyk3QgUrPzc4wyf9nW7wgE"
       },
       "role": "admin",
       "steps": 6,
@@ -860,10 +860,10 @@
       },
       "id": "live-data-device-enrol",
       "integrity": {
-        "de": "sha384-iwB+MsOSyDAONJyryC/YkEOiyEQJBoEsDUg53aKN+vU3hN8Us1G1YfmQ5sJO8Jeq",
-        "en": "sha384-/sLANwHSAR1IB8zZikJyrTOdBe4Uhvc8yHEx+6U+s5vzSdP4nbI7qSm6u3nPZ0ur",
-        "fr": "sha384-goS4KiGnhR08Dakfx74gSv8KSl+qCpE8F/++8LVhQRvSJ+lI3hXAYaAJn9FVyyei",
-        "nl": "sha384-+zwrlXJ/e4lOzIVmzQ8JyLUKhN8aU+59cbJcmID+KLtU2c/w2zetTjkfGEtUCg6q"
+        "de": "sha384-3N5qZGd+f4GPM2E8U8u+sRqo1tZiB2hx0IdvNJF8HFMZ8QwkeOBGPYgjQAhbta04",
+        "en": "sha384-irrBj2ia6stT+xgn1Jkzjfy0HRUFJ9Eq0SuwzBl+RmTzTY0NZFfQSOOyYkl+8S9Z",
+        "fr": "sha384-ey6WJJeD5tg+bcJSxyjj9cTA6HlXEUvMUT5qrqwNQlzbEkoyUX1TDueYHGU+Hu+J",
+        "nl": "sha384-zkN0zpH102O/wtwomz8VO5Kd9+a+L/FxD9Xmgjxc13c8jJttSPEjyqpLVdu9utqH"
       },
       "role": "admin",
       "steps": 9,
@@ -886,10 +886,10 @@
       },
       "id": "live-data-explore",
       "integrity": {
-        "de": "sha384-MJg1E9lk7lTs+m+Ff3KDjIXLcVF7tzWz1OtfEnoVrGM2drbhKyhfFEGn7J4TeWBl",
-        "en": "sha384-vRYX0g5XuZftOIAuEusHsN/ch2lvIiEd99wbEHePWjZHGE5cdxd/tHx9SIAaeHfj",
-        "fr": "sha384-WBRCtMdjo39iRLE/JGG6NbN//HpLuZ9gGP4fKzZmGJc8nWMb4uJDTU4+Y9g4pRnL",
-        "nl": "sha384-e82mvmYOAVWz78nAElXgw5/vnJOEs6ZHC+iKuPHO5js3x7g9NdwHxa3azT/LtsdI"
+        "de": "sha384-JUpal5+nQgF1RnumGgFw3Vma2Mc4iB9gG0dSLvdj545QVUBl6od4htQPc6Vf/h2Q",
+        "en": "sha384-fmmI3dsTJUZWyTqYGEi2XqxSV88WciosiRQt+drdwgecJ12C7ZtOqLpzAp4txrZg",
+        "fr": "sha384-+vwuGf79dCF/3h3SqvN6V+Ba2bwjevfRxrad+LRdhrLoXbe1F4su4BXtJCmtk5u3",
+        "nl": "sha384-S9ba2QOJMHCauFoczFqk21Y2XxlVaG3c6PhZVIMP+GK/ZroFtozmawF8w1seAXh9"
       },
       "role": "admin",
       "steps": 9,
@@ -912,10 +912,10 @@
       },
       "id": "live-data-member-view",
       "integrity": {
-        "de": "sha384-dXH36BltJ4Sod7iBRuBQ6VBBoWFEjUPHanupmUDKK/jHjJERfo6+CrFSGIzL1DGF",
-        "en": "sha384-0VhZk0vDrkOjWDUE5XpiRvZm73jcisdlddWomaP7PAYnKb53u/zhUmdF174fM2Yf",
-        "fr": "sha384-LKfmW/l3YdpWwI+GjSpbvpf7SiOyWwZcFjpButd4TLQhBhSA/fMWjJMnK63PdeiG",
-        "nl": "sha384-4bw72YoRbbSAsKZOH7OfCCCDblB/em7YETpUmf9riIqXYXkN5DqAVvqVyjgbhZ3G"
+        "de": "sha384-8f1irh2xIBp8svqYszyn8vNGJ5OWmDCwh2Xr7TvG1PIFP8MR4bwIy/ns4LoBlWtG",
+        "en": "sha384-kkMUWXqDOe5U4fPjId6LqyQ1+sa5DhLKFfmSxBSoYNFJpEv0dHUgH92QQcUHhHXw",
+        "fr": "sha384-NFnA8fYAzLBB48nRjONMy/EJC+gLWOHDSqqy1cqoNyZPBmad0GU0m/P9kkEF20mK",
+        "nl": "sha384-9m3E6BSYK95nMMAp+AAmiltcOjaIKtj5IIuJXPaabaHN1SC2GuSzPTmpSLbrK1/R"
       },
       "role": "member",
       "steps": 2,
@@ -938,10 +938,10 @@
       },
       "id": "live-data-sharing-operations",
       "integrity": {
-        "de": "sha384-XUELgEU9Qvp14iwZoD9xzEEy0+yd/Pt3LXHrmTpvDz9KZ1RHHrwe5Q9EnkS2NDYm",
-        "en": "sha384-SJ1anXqo6GAbAX4cVLyJjMpoLAzbFZpJlrAySQVWsZSft+lvmTCZjEKqvWwbPQ4K",
-        "fr": "sha384-XD2L176+cYcTQXmM8vZKBy2LxODHXC4d5gHTxUjIleCB7ztT1JrMRt/j4vB2yOWe",
-        "nl": "sha384-jmpKNQL4Yj27xtnK5SZ+fwTZDhL0qLOUi1T6TSQ1WD0SOtXaLDz2/x4fcj+HPgN/"
+        "de": "sha384-BsBczzIEojzgmlkgqNrb3f4M+a0KT3lw5dMhhOKdrOtepQAKuoGkq863YzWdizfQ",
+        "en": "sha384-naSDTD4g5h2FYL49WCSAz/hjpbrcXzwfvxpudCYT6xHhYEoHBBVBfBC0WJ1AXjsI",
+        "fr": "sha384-9TCye4Tk1x499IHMpyOk9QzvpYpv3USCPYTCS4YaE6EB5jFnKAOf+SIEJdYY8i9l",
+        "nl": "sha384-fISPZMchqXQQGezgXRAtoC7EJqrj8ZViCyYXjM/GZRIFVnFBz/DQiw1XGGLdIKJg"
       },
       "role": "admin",
       "steps": 2,
@@ -964,10 +964,10 @@
       },
       "id": "member-create-company",
       "integrity": {
-        "de": "sha384-eXs94gDSGzd7ILz/jiaJCdAEANEuQ5wTZ8/FQwqZkha4Qa3TabEA+XF5mynBylYK",
-        "en": "sha384-MUlyG5vWsJyjhbui0Tj7VrfPlsEiWXSdMFr9dTCdlJNcbRO9dA9XMLgTtol3LG19",
-        "fr": "sha384-/9wvIvpTPG9jPp1Qb3Ap9llHIVkpRjM3mMOnK3aFaR1HnQuAefo5NnoI6wYf9TwW",
-        "nl": "sha384-IUsdf9tQFcOCmzELfJlsuizBA4re3xAE0XrqNGyr9Q9uBObH8xNwYesabfHLHfIW"
+        "de": "sha384-c5P98EaLoqkDcx/szwx8UfXN4KFD/xQpxnDyQapxB27nKW6BeqmJ5OKGH7F/CQtl",
+        "en": "sha384-PPGvHHxAnrpwZnFocAbQFGK0Co9qLdIdOpJ1izSVodvu3+AE/w6ZO+W/x1wfsx1B",
+        "fr": "sha384-JygT9oFAQrtcN7uZsLvBDDC4sAZrKxrLR0m9uKxFr9aYEaAu6JlRUpTgwF8zpLG0",
+        "nl": "sha384-fmx5NKZZUuPMn6TYGkdffioizJ5UVs4lwAAhKCNw1Cwlaija0vjO8KFKo9zHpB3y"
       },
       "role": "admin",
       "steps": 24,
@@ -990,10 +990,10 @@
       },
       "id": "member-document-upload",
       "integrity": {
-        "de": "sha384-CSzBvnxkOWaJpzBUe03vPVfeMoBrMI7WFVGgWu+hqoZRkwgh1yqRyWwLilbGtY/6",
-        "en": "sha384-Z/n+t+d0kRhLBdjc3uUt3Wr++ggwT3idod3APg5X7pbOLyG6d8Kp+j6pX+WdcOzF",
-        "fr": "sha384-niyEHSj77+VQU87Xma6Eyz2J18YVQSUKRvF2xonre9XhUkajkIGNccBVet0uv+NV",
-        "nl": "sha384-cyzPe78SBYfEv3BEq2EH6+5oNU9gBwMQRIXT3F6z+0EWnNkNuE1uCkDk1veBmQ5O"
+        "de": "sha384-UXXUQC9ykFo4T7ZYBOEL5HQ+16NS0YKgKp2CUx8zR2mr052CwavuQ4zXnFaq5uOJ",
+        "en": "sha384-i04NIJLqFvUSc4zo3RvQRD9tY7yRm4UZ+WFJ3qI8by6XYv5xoWuGGh6G4v63o4P/",
+        "fr": "sha384-fpgVd4SyCxHu5wv+GtioeOXd/PRC32XuNBYFWFhfJmYr0EcwjbbEDnqLdmMgcZP5",
+        "nl": "sha384-+g/fDspJBKW4KZY2VTC18FapiWYUNI/vKAG5ykkjLqCZ8EuyCPoKQcQrRbI7Xts6"
       },
       "role": "admin",
       "steps": 5,
@@ -1016,10 +1016,10 @@
       },
       "id": "member-self-views",
       "integrity": {
-        "de": "sha384-p53sBLH7PZkUb371xfG20pEp7qyp+uL4IAC7icPxtNJoQkwJfsD9eCu0ARmAW9hO",
-        "en": "sha384-DfpudyUI82Xg/94Xe7SCKpoSQxPDIz1KcF3YTzir2i/mXMn2ECDZCEvcYkVAe8w1",
-        "fr": "sha384-ruslM5P2zJvWCxTGyMCmqHcHKHI+u42yi6gdNrJfuPk1srBiotCNkiWaXAnnlAkf",
-        "nl": "sha384-uLoY51fQrpObJivEvUrL0HGpB8hHjTaK/nvQmlm5pstVH4N3j9UVIf/+CJuuH6W4"
+        "de": "sha384-YWYBwt8+PMHN53atgpgtgNyNuNgDfcMrlf+ysFMN0cCyjnRaBLyAATpzEIKQgv3V",
+        "en": "sha384-764nLsd+GH4MeMyMMN/pO1iO16lu5/XgIQIqwQ7Z8oW0WV74SPzwb3dxF8PXEcYo",
+        "fr": "sha384-RCjbAZcH9oIz6ID2C1SCtOAkAdJ8CSe/2oO1vw92QXAh/YuLpsa9pa7SjJgfS5xA",
+        "nl": "sha384-2w3sfoS3BZqKGlSfPDdk8Mmx/DYjaF9jf1JSqD9XBqX9tEUberveUYEpKgfYBeoE"
       },
       "role": "member",
       "steps": 6,
@@ -1042,10 +1042,10 @@
       },
       "id": "member-status-lifecycle",
       "integrity": {
-        "de": "sha384-nVEN79/wZnbgSI6686fKVSHPS/hVuWpxuG45kcNIaplz36M+7Fb9GkeTbNeLdf7b",
-        "en": "sha384-A85Z2T9vr8SyelgRGOMydb0VOoOj0tAZxyvWDY9rhiYLWGXko462T8+qmzgfyovt",
-        "fr": "sha384-AfjPpMKU6aMlNSr0VLZ9o31Kr6S9w/LdXVgPYq4p0TN0hvI0bD28rmkpuBYuJ8iU",
-        "nl": "sha384-NxLwwR2SMy2xY01PjK3C/zoJbtwrWRq/k+Hl9jHpbDlUjFbdhWhNB818POEnV+OU"
+        "de": "sha384-EWcu4Un3nwUTFu7kP/Cw2BYSpUTq4GVqEtq3hSo5bFIdV0YbzdyTScxrVtCfSyQW",
+        "en": "sha384-u7yNPBAA2dBFd66v7sTqKP5gnVkGgTafRFfHLrwJ7NVtxRLKaBc3uoWPzU5Zwnd0",
+        "fr": "sha384-LA+zgYaBcYIKLI4CBrq8cqvKCeathkj9OkZ/l3JNgC7kJKDPktdLs5BcWHzxTn7j",
+        "nl": "sha384-ZrHzr1ibtPdvYD/nBlUnsZi9A/h5cn2oR0A+3TNE/fOsmhmY1dA/SJiYkhHQa1G5"
       },
       "role": "admin",
       "steps": 8,
@@ -1068,10 +1068,10 @@
       },
       "id": "member-update",
       "integrity": {
-        "de": "sha384-wnepNkPXbnjahRvktzRHcvqrP25YhkwS1HbibKmGlVi3lZzsttG6IV4NJo4C/uPt",
-        "en": "sha384-f36ZDTDf2eqiM39CFMs4g0Ao/eUeUgn5ok3jS2TDVDNvT6VvKDYN2bTKJLlRfJFC",
-        "fr": "sha384-VF17ct/IamNhJzLAHNi9aeVm/yWBPvccYfFuM4l3Zh+MpgvEur0nEe6kPvr0LxDK",
-        "nl": "sha384-OfwVcYeVcc6wp4ohJN/T5MvK7RBYB0ChjIa1yHPWP/lo2IwtTEn4mkjzjBWiAMe4"
+        "de": "sha384-XWVYjlk6Y2a9EF3cmVcBdbHdW14drRjKh14lS7DDOVPXy9LO8O4PVnCH/GQtA78x",
+        "en": "sha384-e6mum6lbLN3VZsj/eiEIdWHNXwK1c57vjqJureU7zT77KCZTiCKfvx0PQXfjpJ5/",
+        "fr": "sha384-VQvO/+IrHaiz7pn5u3XpDbvrQNWzItvLs3bqVfGnfbgjnOqeqgm/RKnUV2hlu0jC",
+        "nl": "sha384-4drA9wA8F3c9wBKL7N/t9dwJQ3SricRe1Dd6UIrDmDkMmtuwLOjd5/qsCdjIlrHx"
       },
       "role": "admin",
       "steps": 9,
@@ -1094,10 +1094,10 @@
       },
       "id": "meter-address-repair",
       "integrity": {
-        "de": "sha384-IV1Leoge4+PY4vZS7dZHAPDeWif4UVxUhW5yA4PMEKeMQo4TBzB2GpEMwjgAmIDb",
-        "en": "sha384-KqqZCve1t8dLn90zqsRWTCZ+/Y1EpDDkw7PqLgABaC/Dy/LcRYLYx/TeDKVlpp1n",
-        "fr": "sha384-0Zz2+DzoIiuqH4M1uZFAuKu4t4cV587b9XcP9tW2jmlvjdXhU5hZV4E8OQJQX7fM",
-        "nl": "sha384-lTlXQ3LSo8UiY3Rh58jM/I8QzmMYWnNOAcSGKzdI7jNEcgPxr+doKUKEYRemkmnx"
+        "de": "sha384-Pdhx6tFa/OCNrKLI3SqvPWy4suverxDSMX8g9YeCDhOS/rPccr2QKlDwoDQ2apkG",
+        "en": "sha384-5HP5IcrxXvcuH+y6INX1bDj7Pf2YIp2Z745RbUY7cCaF42+iEsB+GecHrHELS0kI",
+        "fr": "sha384-FYURiZS1vU67Li2ZMmPdLGU2OhiYi7wsSO7Q2e/uUw30q3Gky34EC1j9coAoC+Ty",
+        "nl": "sha384-GF5hY/756e/oehwUa0t3V+YKjMt0SVOuuWxyYdM+AWoo6yBMvH3TceyoS00m+zk4"
       },
       "role": "admin",
       "steps": 12,
@@ -1120,10 +1120,10 @@
       },
       "id": "meter-create",
       "integrity": {
-        "de": "sha384-FCYRy0dmd8vozVrb8MO6ZWyCreCKYwMEEHoTsgwuRLL4ImAO+/TErIvYUD+YJAH+",
-        "en": "sha384-j+6YCmvVZjd3Nn/AfApb4n4xG2ugJxG2/yKvGi0vPkdydb51DqxEvSy23OeNi0kw",
-        "fr": "sha384-iFxZx7uoJl64mFo30YifyC0GqWXXIt32jIAonY+sE7uyyUtfcrSWRXwX0jfnObcb",
-        "nl": "sha384-JVOUsj6dxB+7CU1xZAZyr+SIebkDpoVkQvPJSWzsDL9UYsfg41pJrC4G+rgWdPmb"
+        "de": "sha384-uHWwRXLMlwxGGAeEB82hql9Ahp80A/aooPjDbogzzQiQFw11a4hTokEKRVuJsHZX",
+        "en": "sha384-G8f+CHeWCTlUhQsc2bHaxTTAvtKzr7XjcJXo7d7YdVDy0WbBcYypP0JVmmL8pA+m",
+        "fr": "sha384-A/Lv8kgbcfIKywHQPqvRwHRBdypv0gzdkjPIO3SgIHXJMrbufiJdJciBUmi12qYm",
+        "nl": "sha384-06430lQa6Qy2clGGN2eam5W2Wy+KAtvpBFx2OlcEzAqaBKZiwBYf8CMkOHEZqazU"
       },
       "role": "admin",
       "steps": 29,
@@ -1146,10 +1146,10 @@
       },
       "id": "meter-data-update",
       "integrity": {
-        "de": "sha384-tdnW1rilu5qY48M53qz7TaNbJD3R1Q+BJCOw5JEkwC5iz91vIHGkXxCVz65WLaq/",
-        "en": "sha384-ufMJnfWjbubFXYB+n3+p9gy//Q+4VyN7oZXxjh0wYeFB6J75pV/X9JUe74P6zY8h",
-        "fr": "sha384-9mnaUSKH8VLUIo2Po5U0l3Q4r48y/BWp5/ApQcdVpxTbRNZ2a41YaWCmWAUBZria",
-        "nl": "sha384-Ciq6SIoK5ES+uZpxnlcgyf41AdNCf/8QXjBUIsRIHmVzd3H21jWKxxmQJ4qTQAyH"
+        "de": "sha384-gfEhVHTFJTPfbd1GVfk2nsaH9rtTMvisT5w2u1E48L4OgcdhL/ZEdAT1hbF4NRKo",
+        "en": "sha384-utysABDM2UXiOsOaALaN2dCbD61Hwl/muX/0n413iZBDjxFYBaS91nhnmPXphWAg",
+        "fr": "sha384-2sfpEO9ES3B9UBJKt1KRrlOPEiXhm0FlNBuvPL/9Lx67ECMf2/HnHOtWac+nY9Hi",
+        "nl": "sha384-4F4BGvqli7NZKRnjNMhB7oXJhZuSQPqNMnHeJIpUIjB91hy9JXRdcE0+VlQeSFsE"
       },
       "role": "admin",
       "steps": 14,
@@ -1172,10 +1172,10 @@
       },
       "id": "meter-deactivate",
       "integrity": {
-        "de": "sha384-D3HpbIB6+Ya21t8CN/W4ekAYQzcOsabzTkNgf99kXFOMn0oH63mQKN86rfyK6W3h",
-        "en": "sha384-XNGXdmN+fZcaZthZxGp9GX1wFxIRlGop0yHbouWqyxDqOG7G37C1hwvA1RDEO/Cj",
-        "fr": "sha384-jBaTyvTdapVZeDbPN3asvtJLkHdLw5+j37BZF5WWd63eND06nihjTnqf4kZuLpnT",
-        "nl": "sha384-/9TWPmTsTIK/ERTobFh4ezR2GIJIPTpDvG6oJWzk/OfzODR76M5hhfDCFjqrHRMu"
+        "de": "sha384-aI6urK06iOt5szZo/l5svImwrNBf/HV4jWeR4tbBsuUmfTjFdhdRNHz3np0Om11b",
+        "en": "sha384-ZqS7orBGckKMxa4OFSJB7npLiLsHo6WQiFaOPqSeEAf4Lq9/uzUGEvRnzRTLEA57",
+        "fr": "sha384-JpWwdhTnl8XCo7LIv4s+u4O/GKaiYENZYNLtxxyY1KuL7eCikg3CBESO5mPZVLwI",
+        "nl": "sha384-7A+iwYAoZM8PbUujpdYoWmo4sE+mZG94lmITIXnb1hmkFh4dUmKvvC6JiHc+d8v2"
       },
       "role": "admin",
       "steps": 6,
@@ -1198,10 +1198,10 @@
       },
       "id": "meter-update",
       "integrity": {
-        "de": "sha384-ow16K77od29KGImhVnGSUplkrYXIrH+XtwAyXADutaL4exIaCH74zsv7rFVekXg5",
-        "en": "sha384-D20ktR3eiKqTy17rg57BPzntQ3bRF+w86CuOnvRp3egb4NjoOHdColsMMDfOxx1H",
-        "fr": "sha384-9sreLmhqOqYYhayeEqwe1DXt+E0RABncLZB3LO4KSp2Zk7xRui6zKLaEUDWLi955",
-        "nl": "sha384-8rhdiZXFKWDmL2pJGt+cnSVv20//Ppy4l+1t4wqFPxgZ364UrHYePiCKXvwWS2WF"
+        "de": "sha384-QRjSAGJ+ThYD12o9a7kGFWdjcD+zHj8on6u0R2OrBA2qMCeG8y0cxxXE4CP1hwWN",
+        "en": "sha384-3rYJgZ/NBiz9pdG4C9WW3DDQxIEgY81aqP+I4h3hsh1c2uMYk1RR2eoaMJWr4OK+",
+        "fr": "sha384-81E1yEeq0ME6bK+21CQEiGSPIaT4fREjQc1P0sXjphwv/PSlHo8ddmz3i0LSvhk2",
+        "nl": "sha384-F2sv8J2qD6JGrKhJPjOAeZGuvVXKIrHRiKbd/dngZUDeiOPkZ2q0pz3s/nA1NHfF"
       },
       "role": "admin",
       "steps": 12,
@@ -1224,10 +1224,10 @@
       },
       "id": "news-create",
       "integrity": {
-        "de": "sha384-hRxjqEPixP/o+SgqzF6KUcqStvR6NrDyQ03ZfGT2F4HjMaHr+k6BrDaSifih+ivZ",
-        "en": "sha384-TTfo4sXiph6b9v2smM3DLAF7K5ydkuZwfIBHjVaP9UXiYGXVnyLBFgCHjEAhJ/9g",
-        "fr": "sha384-PDPNrIrG79ijHt9ZLY8SD03zwuiEGIpMWC+xPneSEOeYcSTJl3lA3yq4qksdwFrp",
-        "nl": "sha384-AAg4HZVy9Zs+jrwjrzKcHVtWttsYr3L5Sqk9sunrbwkx4nDfYY73BgJo+ipuhhsT"
+        "de": "sha384-zwZgaOA8kNvHMnKw2B4q5vE0U/yRDV/N0oEv5VbqN7nwld/b4riaJBz46JIbA4pa",
+        "en": "sha384-SHvLde3zcdWY/+IM01LaNVS22uH2V4liZCz1v9FyEoTWSSg64NVYNWA3i9tctkDg",
+        "fr": "sha384-ey8Es7dGDnPbHpREWJAVkLyJuNcZA4cM5kZrRUEp2u54T/oPNwl6XUPU6f3Y2dch",
+        "nl": "sha384-zTNSoaDJ5iEvYx+96we42j0CUQl8wEytPVsbpYPhDWpu1B/JPtrXKXf8sJ0x1zO1"
       },
       "role": "admin",
       "steps": 6,
@@ -1250,10 +1250,10 @@
       },
       "id": "news-poll-create",
       "integrity": {
-        "de": "sha384-sRfVw3vAszrTsPUT2uHIh9jQaMPw+Fn/Lk5Q0Ws86Jqoz7yVM7VfDirw1RR7fzx+",
-        "en": "sha384-ILWX10H+DQ+gi76s2Gy7ygSUsTgtx2jnnNudmOlQx8hyESebITU64VfdFljH9ET+",
-        "fr": "sha384-K6IqSWdqfxHEDZSXRIpe9JCrQhPtKzRDkpJFf+ZRRSEyy6EYxHtCX8VFSGE992im",
-        "nl": "sha384-ciLnKDQvO/VCTst/MCzJyHvo57bCMm4mGZR8CRbbfCzPio0IPxz9EoiHnR2bDLWD"
+        "de": "sha384-DF519jAwHZMcXFgvJace6xW5gAp0m086h6YZ/2i6I1tiQ4ay2zLN4PXmGH/Juc/n",
+        "en": "sha384-MKRMuqVhB6fzjO9cUZIdPtMJOBfSe9TjHJAC0w0cTbTnCJW8GyvWr444W7xQ5BXY",
+        "fr": "sha384-Pn2UzP9DJB+/SKFCf22XFcr4B7ZfjbHqqcqeKL6n2vTURi5DtkXCKZ6clmdn8fPF",
+        "nl": "sha384-F+aTbETw7nIpA5ua6FeYpE7mEq9T/fHT/LNmGugosCCZJpz8mtm/jh0sOe9CqVQM"
       },
       "role": "admin",
       "steps": 20,
@@ -1276,10 +1276,10 @@
       },
       "id": "notification-preferences",
       "integrity": {
-        "de": "sha384-R/Q7QIdm9QmkllyvqBdGi8kWsgFwixs4BZwrcDhzL5P+t1v/4EeBn0VkWDb0QWlS",
-        "en": "sha384-QRPE1Jegd/C4kZlCQndPh0aL3WwuMKxNLtjrywgk+AaYOhbIy/zymMFClrgKCX69",
-        "fr": "sha384-wRLf0iz4lvz2EsjHYiS+ouMSQ6XGF7EI8yBj19KuMxpONBjfIPZk128xdbyr4FsB",
-        "nl": "sha384-GDE97/UnlblRsoZyp4Yt+tvRfBvKAdthGq5czdl2BvKD+SnrMm/DVOyARAybVa74"
+        "de": "sha384-YYjGOr2qDHMLafx6KU/ytpN0X1Yr1Ycfmd/ylsIr3ebtHdDIc+XlbWvQuE9exgTS",
+        "en": "sha384-YMHeCInvC5W0XY4GQZerZ34ys3ljEjNQSWTCLWHU7U3tLbbkpqZQst3+pxFzV+ID",
+        "fr": "sha384-0Kc3c1+ogj9BCz99tfNKzlaOZeRnK+2K5WPl8n9gXRacwEXhpxEdfQiwhQ2J0vXz",
+        "nl": "sha384-LKi+T35u19CZqnVxzLppG6WIwrkfmNPz+SfJdjL34ogGqo2YcS03eCsgxS0Ym5rD"
       },
       "role": "admin",
       "steps": 5,
@@ -1302,10 +1302,10 @@
       },
       "id": "notification-view",
       "integrity": {
-        "de": "sha384-L6L9UFvEpW6Mt3qyug6AMVL6A/mqyzdKFdRD+X0yjbbEymSoZ2WrxdfanEf66bka",
-        "en": "sha384-W+1AcjZzyilp0ggyR5RR9Vozko7Lqxo0R+SY5/ucABWWGPEJ3iftE86QJsNOB/h9",
-        "fr": "sha384-prOndkbEVmOBe0OAfmI8JxkY0YeAOMseewpaKc5OrdJiB9QSV64luoELh/HPc0xQ",
-        "nl": "sha384-whSdZi3O+OVKeD/N1zDJPylXb2l66VJQyES0J8LLxqK5e/AqCs9lFo/ZCdOQfuTy"
+        "de": "sha384-Rl3sl3zO8VYdleqZQUo7HOTAl98wOKDOWunaTMhL93aFL4m9T9sRHNgRMVSG/+yk",
+        "en": "sha384-V1gZQkQjrkJZNn3v72bk1rBnanf8QBmc4ea3QuuxK8rMX1t9pLS1Dxxe0qOUVb/J",
+        "fr": "sha384-kjzpIlVm7VpZ7enJw6norZ1U1WAu7Z6tlh++ngLe3MEHcZ7SzZoqGSQFuSRryEmN",
+        "nl": "sha384-uMkFoa+Y5JNgytT66n7ipZqk530PX6V2aBApVg+uijE/9x3yw7Z+0ExGssldOX/y"
       },
       "role": "member",
       "steps": 6,
@@ -1328,10 +1328,10 @@
       },
       "id": "onboarding-admin",
       "integrity": {
-        "de": "sha384-i0WVF2AU9Gs5lLmw/p2V+z72gnRwP4g0YjauRfkqUboJ7pRBmEY1QJOPOQmu/LL5",
-        "en": "sha384-1yicQg/qmvkXndBbNYFsl7Y9ReH9aRRkpqp1ILpeE31/8NaiyKALUVnGcIHlnCZk",
-        "fr": "sha384-X0wuka0z0gzNnFH+tiRyoB/NQoEyAtshiaeiJzmCJEGY/EuoWnZ2Z3JshgAHK4z7",
-        "nl": "sha384-XdBU1oRF2TXLla2sx313ETugW8u/j9luNxDOjmXaiUlxaeL9P85NLqYryyYgIgU4"
+        "de": "sha384-0qxdgnzOm6JF47w209K9mDcHFshsUju/we/rv4JLbLbxdAPeiFaX8KFuIJ3s+KiR",
+        "en": "sha384-IIiH87T4Qd36j3amsPgq+fDMha+vbkjfA2doeIsjR4JX9KB03e9cLEjkJ08r4vee",
+        "fr": "sha384-U3eBGItbo481aAPdrEw7PNTn7wA8zKgsQXu2PY+1UO6oD1G3G3MOsx4rJ4HPUFE3",
+        "nl": "sha384-3NTcnTSdHuQz0zu/XP9q6e18NuhqWo0I0R93MD8SBA6tpKHGUNeP8RZ6dukxT1If"
       },
       "role": "admin",
       "steps": 14,
@@ -1354,10 +1354,10 @@
       },
       "id": "onboarding-manager",
       "integrity": {
-        "de": "sha384-GdWwLFZhmgc8ukHnypD02HqJL7d0kpsARn40Mus5U55bWhmipznlrrOGz01AYzGV",
-        "en": "sha384-PZtAfNXzeDsEcYipqQWcDmzN2aH42hmbrwwNOXHVDMAzwLgAS8zvOJuUsteOBGB+",
-        "fr": "sha384-h8vMYgI7RnjX0nQl5+omsSRcs6IdJTpZbpM8inyVBRHsGR+h3OECfwCrZcXnIp5M",
-        "nl": "sha384-Fyf4ZVvQBd82HHp+ZE6ml0HNlBoGPGr12KPBxcmvocHVtjdAY2HN4QVpglMgAEGt"
+        "de": "sha384-x6CccXFP80xAp+3ZlUVC4wcS1vHjExJROip0eQQ+94D2AOgaTrwr+hxEQyKtbSFp",
+        "en": "sha384-BYGBp8TuLIPNMwnb62xXKIerW3nhmRlgR5SeAE3mpILmdEyq6p4REPZWoza7zSvS",
+        "fr": "sha384-pffU3hIs1sW3aEiRf3K/Dx9wgVoPs2FTbcTK5z4QJ7Fq7GdVm8ZxFcH6eto5ECbM",
+        "nl": "sha384-Ba4fZ1TBNznZ+5j7/yi8YkGdpCFFuGRY6wQyGswHfUmfyPTcXsVEw46XxUXre8xn"
       },
       "role": "manager",
       "steps": 14,
@@ -1380,10 +1380,10 @@
       },
       "id": "onboarding-member",
       "integrity": {
-        "de": "sha384-ljFFCp3gsYN7500lLMOfcYdWgNMuncxJmhF9LaAqdkBSOkJdb5A5qP5lf4K3D6EJ",
-        "en": "sha384-ALE2R1hSC+LdMPDJbH1m0yPwwdBQ1jwXY5LWc8YJkk8kOjep2nfSGPqbDmUwIsPm",
-        "fr": "sha384-rGhP0NRweb3jY8W4sV7AHwwx/ivppSxU0oSpOV8EdqJ/MmqyLsDopvsOWR0Q0O/6",
-        "nl": "sha384-LsssS3LF7rG00gz6PRHur+QTdRJf0Svxtn9dH3m0QzWD3Xkjve9LQRyHSiLptBsm"
+        "de": "sha384-SX4NytfZkd0q+dFpVeJja+tRG0xODpORa4WiJT1a1l7DWzxm6RG9CMj4dp9IcWHK",
+        "en": "sha384-fkogOQXLhDA90UE4f4Ow5vHXRFJdbh4MGwiy02d/R2WAyGfWeO6avkic9xoOwx5f",
+        "fr": "sha384-VPcRXFhfhesE4LopqazUXWWmIwRQEVremBC/C+V9N3kUpietl8+vRpDa/TRFNzdR",
+        "nl": "sha384-3PI8eIt3m4Bpp3r1RMjNXEC1q9kkoGjR37tMArdK6Aj7+MjBmwvSap65RNJF4TnA"
       },
       "role": "member",
       "steps": 13,
@@ -1406,10 +1406,10 @@
       },
       "id": "onboarding-welcome",
       "integrity": {
-        "de": "sha384-sSb6rWgRdMRXhvYY8ykNL+ivVAuAeEqkeX0xGXL0XsFTgG3X91enm/vxQ56WbSxd",
-        "en": "sha384-pivwX10RAPn+kvWIDFRYqBr8FEHgsJkF3z0IAiZa7HWil29IPlSaRvZxj4vEPEwh",
-        "fr": "sha384-Rki2lhPlIn3i75JkdE8QFlTiRiGvUIVuPus1bSgO/fKkaZ8NHjExdexQWcH4Gw+j",
-        "nl": "sha384-BZN7yLpqFs0GdH2UDKg2gqzXmcNwyuMjz1qDosYGe1z2/NJvDgCBWYKoHxxdm44o"
+        "de": "sha384-WGv+F0FqR60nlWjpCsEJYGlqt9au6bM1gLldaLQ44Ucy2sxQ7wqvTs/q08gpxfvg",
+        "en": "sha384-0/x7WkF4OlHZwLbDAamOS5Ll2bfXOD2nz3vmyGvb7GEb3IfcICuRruqzQ4x6Cy1J",
+        "fr": "sha384-XGpAk3S2mwN0PEpQiOU6mo2yqye294O2vECSNSvP0trX+LKS2YO1Eu4jCcO5QyJY",
+        "nl": "sha384-VqIgcr3t/H8dzL5qUBqg/8NsR/TUVXIpfwVRqEaYO47EbC+ctebRVgqwb96wXizh"
       },
       "role": "newcomer",
       "steps": 17,
@@ -1432,10 +1432,10 @@
       },
       "id": "onboarding-welcome-community",
       "integrity": {
-        "de": "sha384-A3ab6JUq8DgN5DibRE+WdmXvWX4Tin7JjZHvrVjXooujS1J+2hIHkK/BCjc1lvdj",
-        "en": "sha384-nsG/IQuJPXGbbuJtbkJLdSaRk8fAkiBeA1f+3byBzrWat5ens0mJ0DFnJVZYJwfF",
-        "fr": "sha384-l10X13rHlzRIi5aEr0nebxlAZhZPiu4mtwEBdz+2zGUIJBkjvX8ue7/iJtmqzs8q",
-        "nl": "sha384-lUxfG7N28aJ2E2LNfK1BWeiO/1JLkr1TMMz6tbRw6pG1wYtLlgeYafn9dFDKYVIw"
+        "de": "sha384-C5LOEvWe8m6WWWrs4pVWjIO55M96n1u36owkg40q1f+UeP0PRQ+zaeiOQinmvFT1",
+        "en": "sha384-kMloEQsqjXV1WyqJpMc9qSKUDnu7iHkMQYFuPEIy1vPcmF7pKiQodjr51/gWyBDZ",
+        "fr": "sha384-smsJsUDOFL4ZJ1dyVkh6nYCcUJoo5aXwIueX3GBjByUttjuMzQKdJm+SxSdAL0bC",
+        "nl": "sha384-OsV8L81kWAtXI84T1ORm/2/yt3oECvc2fqKerWYszFfwNbaBTY4WxNSmOiAmIm78"
       },
       "role": "member",
       "steps": 15,
@@ -1458,10 +1458,10 @@
       },
       "id": "profile-update",
       "integrity": {
-        "de": "sha384-Y1VgqdVkIyv20E3nrejNSniSEfRQiQHCCew3FXiozSkm5v3169ClTsn2mPJ9iMjL",
-        "en": "sha384-sdiN32Kn6vB7KCYCyI4ZmgWBAKqtVQZdUNCtY2YFzRU0yAWOU9Bk3UtdySwLccuh",
-        "fr": "sha384-niWWFnZeScRsZpuS9hnInmmzfutw19EZqKqK4oqYMam2aOYgXtg4a4cjmU6fKG+0",
-        "nl": "sha384-HXXgKhntmDfwKrKSqZr2Gud12ybmB+2+1i3XHD4UXnHuvLh15Bz8a1IApGR97fbm"
+        "de": "sha384-khQSUcQcLCNHkYJYt5Dp/pPuRJ7g9ePXH0DFq4f0mH02pfwQLxFLnT1ZEbZdtPDT",
+        "en": "sha384-EO6T49TV5ziDfyN4bheuSHqvpVaDs87klzuuOA/9Ho8fmBoXkPmEUnmcf03HcdRG",
+        "fr": "sha384-f8+Wn12bl7ehE5rUp5Vr4F3XMHAptj+MxuKlWRn6L/x9aKK1eCiMK7X01uGMOgYl",
+        "nl": "sha384-zZqxzGCJyceD4Dw0KBCoLU+rC5XnahxuEkFPUeF0TW02/o7kUSk3lD8r1h/5p8q6"
       },
       "role": "admin",
       "steps": 6,
@@ -1484,10 +1484,10 @@
       },
       "id": "public-communities-browse",
       "integrity": {
-        "de": "sha384-WIsR8fx5J48BkMAFzDNQ49tFBLt07Qoy6dlXl7yjmc7Xu+66DvryrWrgAj/tLRks",
-        "en": "sha384-uvmqhTBaEKbn6ZZvaOZjP8AJOIT5m4Sxt6Q3psVdETTjFkWJU7zZCO1QI0glNxxZ",
-        "fr": "sha384-iPtbVlZZpRPKafP8zJyF2I3m0sZjnS95FM0va18gFloOkhhTA8UYiri0Y6synrzf",
-        "nl": "sha384-XLCQwXTkL9BcD6YE5Ja9kysV46+NwIjrxTCkb4AmRMcXZwZ3nUT0RTup5qzL6vaA"
+        "de": "sha384-PBAk93/315T6uN39UWHmbLS2QZ6g4SkhceI/w9hBMQb+/Nap/2ozCCzX3tUDW1kV",
+        "en": "sha384-kCbWCo2ZVxH9grgXfH/1K4H6lgO4BYZDbBW8pkxaZ4iQIqI8D0a/Jcr0vmSaX64I",
+        "fr": "sha384-Rabwh913fWRu4VbPc6tnj0g6DMvvpUZxurFtdbbcGH1Atl5E+vV5ZB3Hze1pkJWu",
+        "nl": "sha384-6CoAvqK4p1iBqg3PJpxrF5MRPLzx9r/B9RUrZNrGDuZUkwkVnptVVWFsw5rCfXCT"
       },
       "role": "admin",
       "steps": 6,
@@ -1510,10 +1510,10 @@
       },
       "id": "sharing-op-create",
       "integrity": {
-        "de": "sha384-vpJUCt6dXVgCZmJl7lp1Vx3MMf7ZFvfxhWSpVBtq/5l7ZaU7MsZLAUqjVWrxK0ac",
-        "en": "sha384-XCNAH5g6jIhxNS6veVy2JcTOZHCFkSoh0lfDyiE04oJdl0pqXNuaohPgaU6U/fof",
-        "fr": "sha384-zURoxbgV8tgY23Lhs2CkzDdcqunqtctEFww/2iDUZUsbqz7PJxLfxdU8tCiEeAnm",
-        "nl": "sha384-BPcRiFEV9qQkSABq6kD1jWy4OhELG9bPJNqth6yOAghobtEFS2T8Yp6saMkm79FR"
+        "de": "sha384-jEnvlRU11HVsjTOCYEEkJxxM7iV9VcG5YODg/qH3XWpMLh3LKNu5nbQ3ItiLk0JT",
+        "en": "sha384-QVQShxcBdcucCXTlMyAafzU3sD+iNImfGyDmBfSYhHZwoAE/WPtGFDdAA7kjTL2X",
+        "fr": "sha384-VEGwyU2+nF1ZfdkY46ze6IKReXKQEIUNvoMEvEiLiBg02sXM8iGXBtt/AVjW96xd",
+        "nl": "sha384-E9BrotchW7vqkgJlaNUH7rVKCExLltrMF1zx/imkpkD0r0SXHu09QLRIpcXfzTqF"
       },
       "role": "admin",
       "steps": 9,
@@ -1536,10 +1536,10 @@
       },
       "id": "sharing-op-inspect",
       "integrity": {
-        "de": "sha384-dj0TgZ4uQo+Zb+mEIazGtYbDve24k5tiA4jAlQMCAmyEbRwy/Yh2pvxE+akKrHvb",
-        "en": "sha384-ZU7fVMnyshMfReYi/q5MS7oGMfM/6YAYzAyf4W9jCO7CuklrQ91TsMvGf8y7CQqU",
-        "fr": "sha384-Ph9wfhJkZYru4ILdSAPN7+/UtWaE6GWiyDCkcO8VUjbnOR8VSwdyNIF/Fy+9OcPY",
-        "nl": "sha384-wU9MIQP0v4Uban6BYhwhWn9V0MCiWbKaPEEjFZFYxOxx7i8vEizV1W+54vX6pkTv"
+        "de": "sha384-93wO6d8kf+1GsmfLytpmWvy3+qHtpKtJJkldsqA2g4VZNbK6Ue/Pmpl6gY5Kq5JX",
+        "en": "sha384-nE47kMF+9wcAkZhIjQQXCgRzcAN6PzIx0O8dBvEphHwGciUmgucMkOdInWFYNduR",
+        "fr": "sha384-QC3ZnH+XIO+THWjXBSahxJ6qmvQ9ZgPJ0BnaIkNFcGqtJZrSfgroO2B/qMfjFs5q",
+        "nl": "sha384-HesTuRkSQH29Lpn1tuY2i0obICQzJZxR1oevCeJCqDsxxRe/Yjq+BfhKyH6zJrev"
       },
       "role": "admin",
       "steps": 2,
@@ -1562,10 +1562,10 @@
       },
       "id": "sharing-op-set-public",
       "integrity": {
-        "de": "sha384-RBbYLJG49YWhuT8GgF5V/Xv4bWhal5Laynp3H75HHBB1qhCmFhI8goAmNNS1SGxN",
-        "en": "sha384-CGLTarnqjqjA+V3j1DLpw7esOStdhQOhtZ2pTFa9fOfYSgtVgJXdEZZulKymaEPr",
-        "fr": "sha384-NWRP9H8X2CsJqaB8zlh4I4YCsf+xXLxrAgg1jFX9bRlKG/j6cgTq41licPPDHdt+",
-        "nl": "sha384-UHmeGsnG1QS6X8oRc8uD6qKAppaUWQwkZ5/uust+GVno+l9ix2AI5BC+u0D+bc33"
+        "de": "sha384-F7Zrk2HqG25P9p2S4NyNAhhSi1Dtz9N7s55gRGc0pIA54a9a0XkwYhewh8iSvcPB",
+        "en": "sha384-kf6+No1ey+3Ih0HaG9HxZiQ2U+9PMVaMQvR7iAfy/S6dSYOyUiwH9dZoewx2tu75",
+        "fr": "sha384-VHZZOv4Jz5npzlpbq6Ap8ta/MmN9+sPyxGbcET27x7NCEBlFHGx5crLf5r342WrR",
+        "nl": "sha384-G+HNJFJ7aInBZvr9y7RpF9OCyPzKk0fWovDbzOCMOfsdHwi/LcQHwa4+R/S02Knz"
       },
       "role": "admin",
       "steps": 11,
@@ -1588,13 +1588,13 @@
       },
       "id": "sharing-op-update",
       "integrity": {
-        "de": "sha384-NsrJ+Cgclu/njRKACKbq8qaScqCYMGJoXKFeFG8VpGY4sHElD1+jb067lO1kiegm",
-        "en": "sha384-xx9fSGWlQp/agkxAw/PZkaEHpbQF4C/LcElVdGl9e9yEoY5zXljaiW3VwMbK1mK2",
-        "fr": "sha384-TuuWksudioOK3FLLdymkBAi416cbPoH5rEES+amoYKO1kKpl6xAbCwUSYDYJ5Li1",
-        "nl": "sha384-5PMReS3XkFc3y8Seu8Pw7xJLGvigP57Htdktrh/ocrXeZMKvz0H953b2IFyVNB6C"
+        "de": "sha384-zZq0mIdA6kV87NSThsY7tHoDqgHe0owAmc9dicmcHKkMUqontU2ROoXN+C+9M/Ms",
+        "en": "sha384-il54W4jam9EOMULeeJF/SuNWl0Z6kHybwCRE0WUUG/nNoTI1jdF96YadPkxnzXP3",
+        "fr": "sha384-SPLXPr3/gq8Lo7AGu4l6KrBoKEOF8Yw+0+b5z6XKhyc1K+2TUBYk59MQIvIa5IS3",
+        "nl": "sha384-Bx7RpeovspwNcvXjC/fxZYLTbRzmTWXdf96hUAcg1rcc3b08QNS8x6Hyy9IYbclX"
       },
       "role": "admin",
-      "steps": 9,
+      "steps": 10,
       "title": {
         "de": "Teilungsoperation bearbeiten",
         "en": "Edit a sharing operation",
@@ -1614,10 +1614,10 @@
       },
       "id": "sharing-operation-add-meter",
       "integrity": {
-        "de": "sha384-oeZH0F637Wp3EUvYkzNqJYEit1RFnekQ3eC+o0PocRPeeWx0edShWEjkhhb29tcE",
-        "en": "sha384-Ko6EwjbJ/ck+coH2sGWY53Zquz4POnRNDUTcEpiBDuWHT45ry/pwvB5PgAJ/7VCG",
-        "fr": "sha384-aE7HY9ZKILpAfQ1gEvEKOpk6plHI47DXLYh6Jzy/Tz6jvgVVDKqkZGcrwnCg2u9K",
-        "nl": "sha384-gDuRAsKmGscUE07+JRtqaXGA48tu0XX7LOxi8WG/HycZV1yVGspqZeMd/NsjxtSp"
+        "de": "sha384-/Pns3mQKXJhXqFxalaXWbwUPhGxK4da+JWlTyjMjoLsK8YnK/ut7C+7cX/y1p4+R",
+        "en": "sha384-U1Q7fka3q3EY7R+7VQCsTCth+YX50FGA8tVmR4z8iIB9RbIiHQBTXltaK1HzzzYt",
+        "fr": "sha384-6llNRO5T2x5fqbv7fZ0iMz8sBDbJ4x6sp8mMGfe8xNRGJPXyy3hrCaFkZ/bVBdn6",
+        "nl": "sha384-45Nm4HJLCEiUrkNb+oTk1fhHlSzjtQl3T/H1306LWH0SS/3YhVKRSSPKrdhBqMcZ"
       },
       "role": "admin",
       "steps": 8,
@@ -1640,10 +1640,10 @@
       },
       "id": "signature-manager-follows",
       "integrity": {
-        "de": "sha384-E4h8tesg0eGmZ2XWiUAks1tV01xCAobkW2+5KN2/tu4aPJY5Apr/zvUlDOj2TcvW",
-        "en": "sha384-DAPLC0C+0L18V+5pbYUK1VSUZ78zODQFA4Jqhp25z6skoCEvUJqmyBOBZ8hVruQD",
-        "fr": "sha384-TRul53mviY5ZJguW1ZUDruozGvVdOEwigjcXDzFexh/gpehnanM5BjOOkXIfJcxU",
-        "nl": "sha384-4uSMJIvVQswJgh5Qpb6fzDb0FJJJPUN/DqKOl6TdiSg8Xc+7VkxO/C09mabaD2WY"
+        "de": "sha384-SjW6zHlRwdb6Cplj9wFC7spse3gYaRS5NAqxXLwlCXqVWUhgg2yM/TzC7iOI2ntp",
+        "en": "sha384-k2c9p8zEjf6fYc2Cl1D1+xaRaYcq//xVUourZ79or3l75c+D2XWFr3+bDBiJfMOX",
+        "fr": "sha384-3Zox6mY8OleKaZbK6HRmiEbL8K8KBlAo7pDUnV3xg2b6eRJN2TJL39PeUox+bjR0",
+        "nl": "sha384-ocExNe/yWrzKLsmVbzYaedDS03Bo9ny5sg+zqO+PhF238JWx2DsisS7nbAlDlJIW"
       },
       "role": "admin",
       "steps": 6,
@@ -1666,10 +1666,10 @@
       },
       "id": "signature-request",
       "integrity": {
-        "de": "sha384-2TBzXRlOsiMO8EPF1ngKhcEh0oPgXFl2uCZs2P79waR7/K6Xl0X6I1japsPC3qqE",
-        "en": "sha384-Lpdfr+PlqaArQesA08xlxKsBkt8NqcBxnsQq2fN5j7RmGyRNDfCBuK1EfcC1sQT3",
-        "fr": "sha384-6BIwLc5yJ96SpofVH0OlLq36S5nEw5NyZSzz3kBHhctYrKQvctYuVjILyQHJrs4J",
-        "nl": "sha384-CmBa5YlgYwOs/5zVvp9xyKdXd1CcnP816Xhl4vNfe7eN8xH9K4DWqu9pMkg3HeNN"
+        "de": "sha384-rDu7fkVTazficw092F2yVLCT0PR+lPP1weBzucGK6bNGBQ+w8nDEq6xr8w2i6O1h",
+        "en": "sha384-shReUGavbP561z+39Vq9N4ATJ4RQgvm50d7ZrgwiiMPWQ9t9A+iAx4+ZD0mo3W/x",
+        "fr": "sha384-sDSQYHXb3M4ybcvLiKdgQgvbf8yJmrkt1DgPQ/7hNkRfNpxD0sjumPq7KAJoFCl2",
+        "nl": "sha384-AIZR9sBx+KKFb+4E5P+hER3UslJSowzkLj0Gmd9j8JevPuTsViB8FhMzPvARUFKW"
       },
       "role": "admin",
       "steps": 4,
@@ -1692,10 +1692,10 @@
       },
       "id": "signature-sign",
       "integrity": {
-        "de": "sha384-YvjeBfQN53M9UBE9+6S+q8Zx0ElL0FPjqJ/oV+UfkUKx/2qcTWoCYh5rFKclIFzn",
-        "en": "sha384-ENnpbDiyoATqLatgPvkkt0icX8GafwfUwCduChrJzdCiyITnDpDJAGZq7WonARi1",
-        "fr": "sha384-rslI2CxoRkfexl+lUhhha1zRfXkOts5VfSidS5rXf/GZeQvs2hzr1DDNbLXPAU1L",
-        "nl": "sha384-n4ei1SUJ530OsmqvEEBPjvIS/zG5+LrypcfaYf1zsw2xUQRL/5iVqHTUPQvU0k2g"
+        "de": "sha384-meV4hMNxpsm20kzQJTEWBbqzNLhMlevd2IX2URkvKOfQyQSIpQ4vnpZtCqADHjbU",
+        "en": "sha384-IIMM4CJiVcRjUJaHJGQ8djWKZWl8qB2u9nIz9HeNfafAZSN91QmslExqiRfAbiC6",
+        "fr": "sha384-y3S1TfvDAJS1z52ic1ra0Ul06I/rwqcbqeS8Qqr4gtOsRGramVoab6EsOnWIjHeL",
+        "nl": "sha384-BO+vGipUEnZGtXrvN/QQEp4BldndEZc4/dw+OgsFS9CTw+eRErVbMOlIvj+ZVOz7"
       },
       "role": "member",
       "steps": 9,
@@ -1718,10 +1718,10 @@
       },
       "id": "signature-signed-evidence",
       "integrity": {
-        "de": "sha384-s0JRtqDMV9kmr04BuULaINy9Bu8rQiYI6/U1+LoCvFCtJWVc+Gvanfy9XAsRlAwz",
-        "en": "sha384-HIq4QBmgYo80r7UgohxLmzcVy2w7AKT477+u34ftkUrALf/SbVNJRjsvw1RjqgkQ",
-        "fr": "sha384-oclYqX0Y/2rUAAFSkUHIkUNORxrojihwqHc6wTXyxU06Sha7U+suzDXfo1wk/5l6",
-        "nl": "sha384-XfyFfoyb2HaX/seww8MKpGslNRtyOKWA3Wb3g+7GmZf/Hn1gtGRU/nYbNgyEYsWD"
+        "de": "sha384-NSklvssKW7EoiJM4m5SvXu0znlMh7LAx+XBVsMKM8r1FPqiK60Sy9snjLi/rth8v",
+        "en": "sha384-AqDO/lGDYvTwBHQ7idv9OkT8XcYXhAo53gDMvdvKXvOGIPhT9bmd6vDPZqs1WeL5",
+        "fr": "sha384-gWbslIVjdgXe5VtApmfZHZZdZxkiXCIZeLmo/0seIcNwPsIM9QdHZQLpycLxi1uV",
+        "nl": "sha384-bTyI64j2pUwqsc7hDJ6OS5dkfRErF9qzrbTzIJr23zoPD5lOjVQRivgm1M+C9fuI"
       },
       "role": "admin",
       "steps": 6,
@@ -1744,13 +1744,13 @@
       },
       "id": "simulation-run",
       "integrity": {
-        "de": "sha384-HOYXdulSJ9w/MBVBJrsv3qr1kPEHEYNh3M+vAyCHnd0w8MqgG7L69OPGEUl091Zc",
-        "en": "sha384-F25UHnTxC8f+q/vm8lP1u0L7L9qgOh2A34Z0jMB18h7iLY/Sv3e81OQgyZL0+Wok",
-        "fr": "sha384-zXJKxoas9A/Z8cuI5qn+BbulqYxgO9PULe3qUdIKZmWBwXFqVtmtSdOzNTeRD29+",
-        "nl": "sha384-q1aYJYqkGuXf4RVkYtcmHr5ESkg1hX83QUZd1uG+Y7j8rfRhk13wkIDWEWhArlmU"
+        "de": "sha384-5/YFKrIqgzLSpLAIXM9T2zK9V00iFGBX64iD5YRwNBCm/5Q6BzU+nJyWv83VHeL9",
+        "en": "sha384-K+fI5kLRG70Jw5h8xPQu9r0Bwu5rcVaGTeLaXjbl29izHzf7eGbCfEsQl3dAo1BF",
+        "fr": "sha384-26hLYYsZc3sLPOvuFryAkSQYZzEuUJ0eN6xBQVrQv/qN/Uf9uu4XBaHWDO9m9NQb",
+        "nl": "sha384-kNMTZqvkuveXkVL0ql4mhilHKQesmNFevnJboWJv0ygWqdb45Js+nv3uKjdl9qGG"
       },
       "role": "admin",
-      "steps": 11,
+      "steps": 10,
       "title": {
         "de": "Verteilungsschlüssel simulieren",
         "en": "Simulate an allocation key",

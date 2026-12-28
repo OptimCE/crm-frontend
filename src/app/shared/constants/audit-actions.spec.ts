@@ -39,6 +39,21 @@ describe('AUDIT_ACTIONS', () => {
     expect(leaves(resolve(en, 'AUDIT.ACTIONS')).sort()).toEqual([...AUDIT_ACTIONS].sort());
   });
 
+  it('mirrors what becomes of a deferred change whose date crm-backend moves', () => {
+    // administrative-document writes them when a correction (one `correction_id`) moves a change the
+    // manager deferred: kept deferred, or back in the draft when the events carried no id.
+    expect(AUDIT_ACTIONS).toEqual(
+      expect.arrayContaining([
+        'administrative_document.change.deferred',
+        'administrative_document.change.deferral_carried',
+        'administrative_document.change.deferral_lost',
+      ]),
+    );
+    expect(auditActionLabelKey('administrative_document.change.deferral_lost')).toBe(
+      'AUDIT.ACTIONS.administrative_document.change.deferral_lost',
+    );
+  });
+
   it('lists every code once', () => {
     expect(new Set(AUDIT_ACTIONS).size).toBe(AUDIT_ACTIONS.length);
   });

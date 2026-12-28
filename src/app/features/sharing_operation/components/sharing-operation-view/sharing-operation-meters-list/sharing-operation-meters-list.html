@@ -2,19 +2,23 @@
 <p-confirmpopup data-testid="op-meters-list__confirm-popup">
   <ng-template pTemplate="content" let-message>
     <div class="flex flex-column items-center w-full gap-3 border-bottom-1 surface-border p-3 mb-3">
-      <h3 class="font-medium text-lg">{{ textChangeStatusMeter() }}</h3>
-      <p-date-picker
-        id="dateStartMeter"
-        [ngModel]="dateStartMeter()"
-        (ngModelChange)="dateStartMeter.set($event)"
-        [showIcon]="true"
-        [showOnFocus]="true"
-        [minDate]="minDate()"
-        [inline]="false"
-        dateFormat="dd/mm/yy"
-        appendTo="body"
-        data-testid="op-meters-list__datepicker--status-change"
-      ></p-date-picker>
+      <!-- A question to confirm (the hard delete), or the date of a status change. -->
+      @if (message?.message) {
+        <p class="m-0" data-testid="op-meters-list__text--confirm">{{ message.message }}</p>
+      } @else {
+        <h3 class="font-medium text-lg">{{ textChangeStatusMeter() }}</h3>
+        <p-date-picker
+          id="dateStartMeter"
+          [ngModel]="dateStartMeter()"
+          (ngModelChange)="dateStartMeter.set($event)"
+          [showIcon]="true"
+          [showOnFocus]="true"
+          [inline]="false"
+          dateFormat="dd/mm/yy"
+          appendTo="body"
+          data-testid="op-meters-list__datepicker--status-change"
+        ></p-date-picker>
+      }
     </div>
   </ng-template>
 </p-confirmpopup>
@@ -198,7 +202,7 @@
       <td class="text-sm">{{ meter.meter_number }}</td>
       <td>
         <app-meter-status
-          [regulatory]="regulatoryOf(meter.EAN)"
+          [regulatory]="statusOfRow(meter)"
           [testId]="'op-meters-list__regulatory--desktop--' + rowIndex"
         >
           @switch (meter.status) {
@@ -278,6 +282,15 @@
           />
           @if (isFutureRow(meter)) {
             <p-button
+              label="{{ 'SHARING_OPERATION.VIEW.METER.CHANGE_DATE_BUTTON_LABEL' | translate }}"
+              severity="secondary"
+              [outlined]="true"
+              (onClick)="openChangeDateDialog($event, meter)"
+              icon="pi pi-calendar"
+              size="small"
+              [attr.data-testid]="'op-meters-list__btn--change-date--' + rowIndex"
+            />
+            <p-button
               label="{{ 'SHARING_OPERATION.VIEW.METER.HARD_DELETE_BUTTON_LABEL' | translate }}"
               severity="danger"
               [outlined]="true"
@@ -305,7 +318,7 @@
           <div class="flex items-center justify-between mb-3 pb-2 border-b border-primary-100">
             <span class="font-semibold text-sm text-primary-700">{{ meter.EAN }}</span>
             <app-meter-status
-              [regulatory]="regulatoryOf(meter.EAN)"
+              [regulatory]="statusOfRow(meter)"
               [testId]="'op-meters-list__regulatory--mobile--' + rowIndex"
             >
               @switch (meter.status) {
@@ -402,6 +415,15 @@
               [attr.data-testid]="'op-meters-list__btn--card-delete--' + rowIndex"
             />
             @if (isFutureRow(meter)) {
+              <p-button
+                label="{{ 'SHARING_OPERATION.VIEW.METER.CHANGE_DATE_BUTTON_LABEL' | translate }}"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="openChangeDateDialog($event, meter)"
+                icon="pi pi-calendar"
+                size="small"
+                [attr.data-testid]="'op-meters-list__btn--card-change-date--' + rowIndex"
+              />
               <p-button
                 label="{{ 'SHARING_OPERATION.VIEW.METER.HARD_DELETE_BUTTON_LABEL' | translate }}"
                 severity="danger"

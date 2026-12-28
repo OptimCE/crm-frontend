@@ -30,6 +30,11 @@
       "MEMBER": "Lid",
       "MANAGER": "Manager"
     },
+    "MISSING_FIELDS": {
+      "TITLE": "Onvolledige fiche",
+      "LIST": "Ontbreekt: {{ fields }}.",
+      "COMPLETE": "Aanvullen"
+    },
     "ERROR_LOADING": "De pagina kan niet worden geladen. Probeer het later opnieuw",
     "RETRY": "Opnieuw proberen",
     "LOADING": "Laden…",
@@ -279,6 +284,7 @@
           "METERS_WAITING_MANAGER": "{{count}} meter(s) wachten op uw bevestiging.",
           "METERS_NOT_IN_OPERATION": "{{count}} meter(s) maken geen deel uit van een deelbewerking.",
           "METERS_WITHOUT_DATA": "{{count}} meter(s) hebben vandaag geen actieve gegevens.",
+          "METERS_INCOMPLETE": "{{count}} meterfiche(s) zijn onvolledig.",
           "MEMBERS_INCOMPLETE": "{{count}} ledenfiche(s) zijn onvolledig.",
           "MEMBERS_PENDING": "{{count}} lid/leden wachten op validatie.",
           "COMMUNITY_FIELD_MISSING": "Ontbrekende informatie voor de gemeenschap: {{field}}."
@@ -576,6 +582,10 @@
         "HOUSE_ADDRESS": "Woonadres",
         "BILLING_ADDRESS": "Factuuradres"
       },
+      "ENCODE": {
+        "OPTIONAL_HINT": "Alleen de velden met een * zijn verplicht. De beheerder van uw gemeenschap kan de rest later aanvullen.",
+        "EMPTY_FIELDS_REMINDER": "Deze gegevens zijn nog leeg. U kunt toch bevestigen: de beheerder van uw gemeenschap kan ze aanvullen."
+      },
       "PREFILL": {
         "CTA": "Ga sneller: vul dit formulier in met de gegevens uit uw profiel.",
         "BUTTON": "Mijn profielgegevens gebruiken",
@@ -613,6 +623,7 @@
         "PENDING_REGULATOR": "Wacht op de regulator",
         "AUTHORIZED": "Toegestaan",
         "AUTHORIZED_FROM": "Toegestaan, van kracht op {{date}}",
+        "AUTHORIZED_FROM_UNTIL": "Toegestaan, van kracht op {{date}}, actief tot {{until}}",
         "ACTIVE": "Actief sinds {{date}}",
         "ACTIVE_UNDATED": "Actief",
         "LEAVING": "Uittreding gevraagd",
@@ -815,6 +826,50 @@
       "BACK": "Terug",
       "HELP_LABEL": "Hulp"
     },
+    "CONFORMITY": {
+      "TITLE": "Conformiteit",
+      "STATUS": {
+        "STANDARD": "Standaardsleutel",
+        "NON_STANDARD": "Niet-standaardsleutel",
+        "INVALID": "Ongeldige sleutel",
+        "NOT_EVALUATED": "Conformiteit niet beoordeeld"
+      },
+      "SUMMARY": {
+        "INVALID": "Hij kan niet worden opgeslagen of gesimuleerd.",
+        "NOT_EVALUATED": "Er zijn geen regels vastgelegd voor de regulator van uw gemeenschap."
+      },
+      "PENDING": "Beoordeling bezig…",
+      "UNAVAILABLE": "Status momenteel niet beschikbaar.",
+      "EMPTY": "De status van de sleutel verschijnt hier zodra ze voldoende is ingevuld.",
+      "UNNAMED": "een deelnemer zonder naam",
+      "AND_OTHERS": "{{named}} en {{count}} andere(n)",
+      "REASONS": {
+        "NO_ITERATION": "De sleutel heeft geen enkele iteratie.",
+        "NO_PARTICIPANT": "Iteratie {{iteration}}: er is geen enkele deelnemer.",
+        "NEGATIVE_SHARE": "Iteratie {{iteration}}: het aandeel van {{participant}} is negatief ({{share}}).",
+        "FIXED_TOTAL_ABOVE_100": "Iteratie {{iteration}}: de aandelen bedragen samen {{total}}. Dat mag niet meer dan 100% zijn.",
+        "INJECTION_OUT_OF_RANGE": "Iteratie {{iteration}}: het injectiepercentage moet tussen 0 en 100% liggen.",
+        "UNKNOWN": "Een regel wordt niet nageleefd ({{code}})."
+      },
+      "REGULATORS": {
+        "BE-WAL-CWAPE": {
+          "SUMMARY": {
+            "STANDARD": "Hij staat op de lijst van standaardverdeelsleutels van de CWaPE.",
+            "NON_STANDARD": "Hij moet worden beschreven in een bijlage bij het deelformulier en de netbeheerder moet de haalbaarheid ervan onderzoeken. De netbeheerder kan hem weigeren."
+          },
+          "INJECTION_NOTE": "Een andere waarde dan 100% maakt de sleutel niet-standaard.",
+          "SPECIFIC_NOTE": "Ondanks zijn naam is dit een standaardsleutel van de CWaPE, als het totaal 100% bedraagt en de percentages bij elke iteratie gelijk blijven.",
+          "REASONS": {
+            "TOO_MANY_ITERATIONS": "De sleutel telt {{count}} iteraties. De CWaPE staat er maximaal {{max}} toe.",
+            "MIXED_ITERATION": "Iteratie {{iteration}}: ze combineert vaste aandelen en pro rata. Een iteratie gebruikt maar één type sleutel.",
+            "KEY_TYPE_NOT_ALLOWED": "Iteratie {{iteration}}: de CWaPE staat dit type sleutel niet toe.",
+            "INJECTION_NOT_FULL": "Iteratie {{iteration}}: ze verdeelt slechts {{share}} van de beschikbare injectie. Een standaardsleutel verdeelt 100%.",
+            "FIXED_TOTAL_BELOW_100": "Iteratie {{iteration}}: de aandelen bedragen samen {{total}}. Bij een standaardsleutel is dat 100%.",
+            "SPECIFIC_SHARES_DIFFER": "Iteratie {{iteration}}: de percentages zijn niet die van iteratie {{other}} ({{participants}}). Een vaste specifieke sleutel behoudt dezelfde percentages bij elke iteratie."
+          }
+        }
+      }
+    },
     "VIEW": {
       "UPDATE": "Bijwerken",
       "DELETE": "Verwijderen",
@@ -834,7 +889,7 @@
         "KEY_NAME_PLACEHOLDER": "Naam van de sleutel",
         "KEY_DESCRIPTION_LABEL": "Beschrijving",
         "KEY_DESCRIPTION_PLACEHOLDER": "Sleutel van mijn gemeenschap",
-        "KEY_ADD_ITERATION_BUTTON_LABEL": "Iteratie toevoegen",
+        "KEY_ADD_ITERATION_BUTTON_LABEL": "Iteratie met vaste aandelen toevoegen",
         "KEY_ADD_PRORATA_ITERATION_BUTTON_LABEL": "Pro-rata iteratie toevoegen",
         "KEY_ADD_CONSUMER_BUTTON_LABEL": "Verbruiker toevoegen",
         "KEY_DATAS_LABEL": "Gegevens",
@@ -847,8 +902,7 @@
       "ERROR": {
         "NO_ITERATION": "Er moet minimaal één iteratie zijn",
         "NO_CONSUMERS": "Er moet minimaal één verbruiker zijn",
-        "SUM_ITERATIONS_ERROR": "De som van de iteraties moet gelijk zijn aan 1",
-        "SUM_CONSUMERS": "De som van de verbruikers moet gelijk zijn aan 1",
+        "INVALID": "De sleutel is niet geldig: bekijk de redenen onder de tabel",
         "CONSUMER_NAME_REQUIRED": "De naam van de verbruiker is verplicht",
         "NO_CHANGE": "Geen wijzigingen gedetecteerd"
       },
@@ -857,13 +911,29 @@
       "CONSUMER_NAME_LABEL": "Naam van de verbruiker",
       "KEY_TYPE_LABEL": "Type sleutel",
       "PRORATA_LABEL": "Pro-rata",
-      "EGALITARIAN_LABEL": "Egalitair",
-      "INJECTION_PERCENTAGE_LABEL": "Injectiepercentage",
-      "SUM_MUST_BE_100_LABEL": "De som van de percentages moet gelijk zijn aan 100!",
+      "INJECTION_PERCENTAGE_LABEL": "Injectiepercentage (%)",
       "FINALISATION": "Afsluiting",
       "STEP_CONSUMERS_COUNT": "Verbruikers",
       "STEP_CONSUMER_NAMES": "Namen",
       "STEP_ITERATIONS": "Iteraties",
+      "TYPE": {
+        "PRORATA": "Dynamisch pro rata",
+        "PRORATA_HINT": "Elke deelnemer krijgt een aandeel in verhouding tot zijn verbruik, elk kwartier opnieuw berekend.",
+        "EGALITARIAN": "Vast gelijk",
+        "EGALITARIAN_HINT": "Elke deelnemer krijgt hetzelfde aandeel.",
+        "SPECIFIC": "Vast specifiek (percentages naar keuze)",
+        "SPECIFIC_HINT": "U kiest het percentage van elke deelnemer. Een aandeel van 0% is toegestaan."
+      },
+      "ITERATIONS": {
+        "ITERATION_TITLE": "Iteratie {{number}}",
+        "ADD_ITERATION": "Iteratie toevoegen",
+        "ADD_ITERATION_HINT": "Een extra iteratie verdeelt wat de vorige niet kon verdelen.",
+        "SHARES_LABEL": "Percentage van elke deelnemer",
+        "SHARES_TOTAL": "Totaal: {{total}}",
+        "ADVANCED": "Geavanceerde opties",
+        "INJECTION_HINT": "Aandeel van de nog beschikbare injectie dat de iteratie verdeelt. De rest gaat naar de volgende iteratie.",
+        "INJECTION_SETTLED": "Een vorige iteratie verdeelt al de volledige injectie: deze krijgt het hele overschot."
+      },
       "PARTICIPANTS_SOURCE": {
         "LEGEND": "Hoe wilt u de deelnemers bepalen?",
         "MANUAL": "Handmatig",
@@ -899,9 +969,9 @@
       "COLUMNS": {
         "ITERATION_NUMBER_LABEL": "Iteratie nr.",
         "ITERATION_TOOLTIP": "Nummer van de iteratie in de reeks",
-        "VA_PERCENTAGE_LABEL": "VA-percentage",
+        "VA_PERCENTAGE_LABEL": "Injectiepercentage",
         "VA_PERCENTAGE_SHORT_LABEL": "% VA",
-        "VA_PERCENTAGE_TOOLTIP": "Waarde van de injectie toegewezen aan deze iteratie (in %)",
+        "VA_PERCENTAGE_TOOLTIP": "Aandeel van de nog beschikbare injectie dat deze iteratie verdeelt (in %). Wat niet verdeeld of niet verbruikt wordt, gaat naar de volgende.",
         "CONSUMER_LABEL": "Verbruikers",
         "CONSUMER_NAME_LABEL": "Naam",
         "CONSUMER_VAP_LABEL": "VAP",
@@ -930,6 +1000,7 @@
       "ADD_BUTTON_LABEL": "Toevoegen",
       "NAME_LABEL": "Naam",
       "DESCRIPTION_LABEL": "Beschrijving",
+      "CONFORMITY_LABEL": "Conformiteit",
       "PAGINATED_TEMPLATE_LIST": "Pagina {{ page }} van {{ total_pages }} ({{ total }} sleutels)",
       "EMPTY": "Geen sleutel gevonden"
     },
@@ -1024,6 +1095,17 @@
     }
   },
   "MEMBER": {
+    "FIELDS": {
+      "NAME": "Naam",
+      "IBAN": "IBAN",
+      "NRN": "Rijksregisternummer",
+      "EMAIL": "E-mailadres",
+      "VAT_NUMBER": "Btw-nummer",
+      "MANAGER": "Manager",
+      "HOME_ADDRESS": "Thuisadres",
+      "BILLING_ADDRESS": "Facturatieadres",
+      "SUB_TYPE_ROW": "Gegevens van de fiche"
+    },
     "VIEW": {
       "MEMBER_TITLE": "Lid",
       "BACK_TO_LIST": "Terug naar de ledenlijst",
@@ -1042,6 +1124,8 @@
       "IDENTIFICATION_TITLE": "Identificatie",
       "CONTACT_TITLE": "Contact",
       "INVITATIONS": {
+        "NO_EMAIL_HINT": "Voeg een e-mailadres toe aan de fiche om dit lid uit te nodigen.",
+        "NO_MANAGER_HINT": "Voeg een manager toe aan de fiche om dit bedrijf uit te nodigen.",
         "NO_INVITE_LABEL": "Geen uitnodiging",
         "PENDING_LABEL": "In behandeling",
         "ACCEPTED_LABEL": "Geaccepteerd",
@@ -1145,6 +1229,12 @@
       "STATUS_LABEL": "Status",
       "FILTER_BY_STATUS_LABEL": "Filteren op status",
       "SELECT_A_STATUS_PLACEHOLDER": "Een status selecteren",
+      "RECORD_LABEL": "Fiche",
+      "SELECT_A_RECORD_PLACEHOLDER": "Volledig en onvolledig",
+      "RECORD": {
+        "INCOMPLETE_LABEL": "Onvolledig",
+        "COMPLETE_LABEL": "Volledig"
+      },
       "NO_MEMBER_FOUND_LABEL": "Geen lid gevonden",
       "PAGE_REPORT_TEMPLATE_MEMBER_LABEL": "Pagina {{ page }} van {{ total_pages }} ({{ total }} leden)",
       "INVITE_MEMBER_HEADER": "Lid uitnodigen",
@@ -1180,8 +1270,12 @@
       "UPLOAD_DOCUMENT_BUTTON_LABEL": "Dit document uploaden"
     },
     "ADD": {
+      "OPTIONAL_HINT": "Alleen de velden met een * zijn verplicht. De andere kunnen later worden aangevuld.",
+      "TO_COMPLETE": "(aan te vullen)",
+      "EMPTY_FIELDS_REMINDER": "Deze gegevens zijn nog leeg. U kunt nu bevestigen en ze later aanvullen:",
       "ADDRESS": {
         "BACK_TO_PERSONAL_INFORMATIONS": "Terug naar persoonlijke informatie",
+        "OPTIONAL_HINT": "Optioneel. Een adres moet volledig zijn: straat, huisnummer, postcode en gemeente.",
         "HOUSE_ADDRESS_TITLE": "Thuisadres",
         "SAME_ADDRESS_FOR_BILLING_CHECKBOX_LABEL": "Zelfde adres voor facturering",
         "BILLING_ADDRESS_TITLE": "Factuuradres",
@@ -1221,6 +1315,7 @@
         "COMPANY_NAME_LABEL": "Naam",
         "VAT_NUMBER_LABEL": "BTW-nummer",
         "GUARDIAN_TITLE": "Informatie over de manager",
+        "GUARDIAN_HINT": "Optioneel. Een manager moet volledig zijn; alleen het telefoonnummer mag leeg blijven.",
         "VALIDATE_INFORMATION_FORM_BUTTON": "Bevestigen",
         "ERROR": {
           "SOCIAL_SECURITY_NUMBER": "Het rijksregisternummer is ongeldig"
@@ -1267,6 +1362,20 @@
     }
   },
   "METER": {
+    "FIELDS": {
+      "ADDRESS": "Adres",
+      "METER_NUMBER": "Meternummer",
+      "GRD": "Netbeheerder",
+      "HOLDER": "Houder",
+      "INJECTION_STATUS": "Injectiestatus",
+      "TOTAL_GENERATING_CAPACITY": "Productievermogen",
+      "PRODUCTION_CHAIN": "Productieketen"
+    },
+    "FORM": {
+      "SKIP": "Overslaan",
+      "TO_COMPLETE": "(aan te vullen)",
+      "EMPTY_REMINDER": "Deze gegevens zijn nog leeg. U kunt nu bevestigen en ze later aanvullen: {{ fields }}."
+    },
     "METER_LABEL": "Meter",
     "ADDRESS": {
       "STREET_NAME_LABEL": "Straat",
@@ -1420,6 +1529,14 @@
     "UPDATE_DATA": {
       "SELECT_STATUS": "Een status selecteren",
       "STATUS_FOLLOWS_PROCEDURE": "Deze status volgt de administratieve procedure van de meter: hij verandert wanneer de procedure vordert.",
+      "PLANNED_RECORD": "Er is al een registratie gepland vanaf {{date}}. Een nieuwe registratie kan pas na die datum beginnen en het formulier neemt haar waarden over. Om de configuratie vroeger te wijzigen, wijzigt of verwijdert u eerst die registratie op het tabblad « Toekomstige gegevens ».",
+      "PLANNED_RECORDS": "Er zijn al {{count}} registraties gepland, de laatste vanaf {{date}}. Een nieuwe registratie kan pas na die datum beginnen en het formulier neemt de waarden van de laatste over. Om de configuratie vroeger te wijzigen, wijzigt of verwijdert u eerst die registraties op het tabblad « Toekomstige gegevens ».",
+      "START_DATE_FROM": "Vanaf {{min}}",
+      "START_DATE_BETWEEN": "Tussen {{min}} en {{max}}",
+      "START_DATE_UNTIL": "Tot en met {{max}}",
+      "NOTIFIED_ENTRY": "De toetreding van deze meter tot de operatie is al doorgegeven aan de netbeheerder of de regulator. Als u de datum hier wijzigt, wordt in de administratieve ruimte een correctieconcept voorbereid: controleer het en verzend het om de nieuwe datum door te geven.",
+      "NOTIFIED_ENTRY_DATED": "De toetreding van deze meter tot de operatie is al doorgegeven aan de netbeheerder of de regulator, voor {{date}}. Als u de datum hier wijzigt, wordt in de administratieve ruimte een correctieconcept voorbereid: controleer het en verzend het om de nieuwe datum door te geven.",
+      "PENDING_EXIT": "Voor het vertrek van deze meter uit de operatie loopt een administratieve procedure. Als u de datum hier wijzigt, volgt de procedure: is ze nog een concept, dan neemt ze de nieuwe datum over; is ze al doorgegeven aan de netbeheerder of de regulator, dan wordt in de administratieve ruimte een correctieconcept voorbereid, dat u controleert en daarna verzendt.",
       "ENERGY_CHARACTERISTIC_TITLE": "Energiekenmerken",
       "FINANCIAL_CHARACTERISTIC_TITLE": "Financiële kenmerken",
       "START_DATE_METER_LABEL": "Datum van ingebruikname",
@@ -1462,6 +1579,8 @@
       "NO_OWNER_FOUND_LABEL": "Geen houder toegewezen"
     },
     "FULL": {
+      "COMPLETE_HEADER": "De meter aanvullen",
+      "COMPLETE_SUCCESS_LABEL": "Meter aangevuld",
       "BACK_TO_LIST": "Terug naar lijst",
       "MODIFY_BUTTON_LABEL": "Wijzigen",
       "METER_INFORMATION_TITLE": "Meterinformatie",
@@ -1488,6 +1607,19 @@
       "METER_DATA_UPDATE_SUCCESS_LABEL": "Metergegevens succesvol bijgewerkt",
       "METER_DEACTIVATE_HEADER": "Meter deactiveren",
       "METER_DEACTIVATED_SUCCESS_LABEL": "Meter succesvol gedeactiveerd",
+      "CORRECT_START_LABEL": "De begindatum corrigeren",
+      "CORRECT_START_SUCCESS_LABEL": "Begindatum succesvol gecorrigeerd",
+      "FUTURE": {
+        "EDIT_BUTTON_LABEL": "Wijzigen",
+        "DELETE_BUTTON_LABEL": "Verwijderen",
+        "EDIT_HEADER": "Toekomstige registratie wijzigen",
+        "EDIT_SUCCESS_LABEL": "Toekomstige registratie succesvol gewijzigd",
+        "DELETE_HEADER": "Toekomstige registratie verwijderen",
+        "DELETE_MESSAGE": "De registratie die op {{date}} begint, wordt verwijderd en de vorige wordt verlengd om haar periode te dekken. Doorgaan?",
+        "DELETE_FIRST_MESSAGE": "De registratie die op {{date}} begint, wordt verwijderd. Er gaat geen andere aan vooraf: de meter heeft geen configuratie tot de volgende registratie. Doorgaan?",
+        "DELETE_SUCCESS_LABEL": "Toekomstige registratie succesvol verwijderd",
+        "ONLY_RECORD_HINT": "Dit is de enige registratie van deze meter: ze kan worden gewijzigd, niet verwijderd."
+      },
       "CONSUMPTION_FILE_PREFIX": "verbruik_",
       "CHART": {
         "Y_TITLE_CONSUMPTION": "Verbruik (kWh)",
@@ -1499,6 +1631,13 @@
       }
     },
     "LIST": {
+      "RECORD_LABEL": "Fiche",
+      "SELECT_A_RECORD_PLACEHOLDER": "Volledig en onvolledig",
+      "RECORD": {
+        "INCOMPLETE_LABEL": "Onvolledig",
+        "COMPLETE_LABEL": "Volledig"
+      },
+      "NO_ADDRESS": "Geen adres",
       "METERS_TITLE": "Meters",
       "SUBTITLE": "Volg en beheer de meters die met uw gemeenschap zijn verbonden",
       "ADD_BUTTON_LABEL": "Toevoegen",
@@ -1578,6 +1717,35 @@
       "CER": "CER",
       "CEC": "CEC"
     },
+    "TERRITORY": {
+      "HINT_LOCAL": "Een deling binnen een gebouw blijft beperkt tot dat gebouw, en dus tot één gemeente.",
+      "HINT_CER": "Een CER is actief in één gemeente. Ze mag er meerdere dekken als de regelgeving dat toelaat: de grond wordt dan gevraagd.",
+      "HINT_CEC": "Een CEC heeft geen geografische grens: geef de gemeenten, en desgewenst de wijken, op waar ze actief is.",
+      "MUNICIPALITY_LABEL_LOCAL": "Gemeente van het gebouw",
+      "ERROR_BUILDING_SINGLE": "Een deling binnen een gebouw dekt slechts één gemeente: verwijder de andere.",
+      "BASIS_LABEL": "Grond om meerdere gemeenten te dekken",
+      "BASIS_PLACEHOLDER": "Kies de grond",
+      "BASIS_SOURCE": "Besluit van de Waalse Regering van 17 maart 2023, art. 24. De gemeenschap verklaart de grond; de toepassing controleert hem niet.",
+      "ERROR_BASIS_REQUIRED": "Een CER dekt slechts één gemeente, tenzij de regelgeving een grond biedt: kies die, of behoud maar één gemeente.",
+      "BASIS": {
+        "HV_SUBSTATION": "Deelnemers en installaties stroomafwaarts van hetzelfde hoogspanningsstation",
+        "INSTALLATION_ACROSS_MUNICIPALITIES": "Productie-installatie over meerdere gemeenten",
+        "WIND_TURBINE_NEARBY": "Windturbine op minder dan 9 km van een aangrenzende gemeente"
+      },
+      "DISTRICTS_HINT": "Optioneel: geef per gemeente de wijken op waar de operatie actief is.",
+      "DISTRICTS_LABEL": "Wijken in {{municipality}}",
+      "DISTRICTS_PLACEHOLDER": "Typ een wijk en druk op Enter",
+      "BUILDING_SECTION": "Adres van het gebouw",
+      "BUILDING_HINT": "Optioneel. Het wordt nooit gepubliceerd: de openbare gids toont alleen de gemeente. Zo kan de toepassing een meter signaleren die elders ligt.",
+      "BUILDING_PARTIAL": "Vul straat, nummer, postcode en plaats in, of maak het adres leeg.",
+      "ADDRESS": {
+        "STREET": "Straat",
+        "NUMBER": "Nummer",
+        "SUPPLEMENT": "Toevoeging",
+        "POSTCODE": "Postcode",
+        "CITY": "Plaats"
+      }
+    },
     "ADD": {
       "NAME_LABEL": "Naam",
       "TYPE_LABEL": "Type",
@@ -1606,6 +1774,8 @@
       "NO_METERS_FOUND_LABEL": "Geen meter gevonden",
       "PAGE_REPORT_TEMPLATE_METER_LABEL": "Pagina {{ page }} van {{ total_pages }} ({{ total }} meters)",
       "START_DATE_METERS_LABEL": "Datum van ingebruikname",
+      "ALREADY_AUTHORISED_LABEL": "De netbeheerder staat deze meters al toe",
+      "ALREADY_AUTHORISED_HINT": "Vink dit aan als de netbeheerder ze al sinds deze datum deelt: ze zijn actief vanaf die dag en er wordt geen procedure voorbereid. Anders wachten ze op de goedkeuring van de netbeheerder.",
       "VALIDATE_BUTTON_LABEL": "Bevestigen",
       "ADDRESS_LABEL": "Adres",
       "ADDRESS": {
@@ -1630,6 +1800,12 @@
           "WAITING_FOR_GRD_ACCEPTANCE_LABEL": "In afwachting van GRD-goedkeuring",
           "WAITING_FOR_MANAGER_ACCEPTANCE_LABEL": "In afwachting van goedkeuring van de manager"
         }
+      },
+      "OUTSIDE_TERRITORY": {
+        "TITLE": "{{count}} geselecteerde meter(s) lijkt/lijken buiten het grondgebied van de operatie te liggen",
+        "OUTSIDE_BUILDING": "ander adres dan dat van het gebouw",
+        "OUTSIDE_MUNICIPALITIES": "postcode van geen enkele gedekte gemeente",
+        "HINT": "U kunt ze toch toevoegen als het geregistreerde adres bij benadering is."
       }
     },
     "VIEW": {
@@ -1686,6 +1862,9 @@
         "DELETE_BUTTON_LABEL": "Verwijderen",
         "HARD_DELETE_BUTTON_LABEL": "Volledig verwijderen",
         "HARD_DELETE_CONFIRM_LABEL": "Deze meter is nog niet gestart. Volledig verwijderen uit deze deeloperatie?",
+        "CHANGE_DATE_BUTTON_LABEL": "Datum wijzigen",
+        "CHANGE_DATE_HEADER": "Begindatum wijzigen",
+        "CHANGE_DATE_LABEL": "Nieuwe begindatum van meter {{ean}}",
         "FILTER_PAST_FROM_LABEL": "Van",
         "FILTER_PAST_TO_LABEL": "Tot",
         "FILTER_FUTURE_AT_LABEL": "Op datum",
@@ -1719,6 +1898,7 @@
         "SELECT_FILE_DRAG_N_DROP_LABEL": "Sleep een bestand hierheen of klik om een bestand te selecteren",
         "SELECTED_FILE_LABEL": "Geselecteerd bestand",
         "UPLOAD_BUTTON_LABEL": "Uploaden",
+        "UPLOAD_FORMATS_HINT": "RESA: de maandelijkse .xlsx-werkmap. ORES: de twee maandelijkse bestanden (verbruik en productie), na elkaar en in willekeurige volgorde, bij voorkeur als de ontvangen .csv-bestanden.",
         "UPLOAD_SUCCESS_LABEL": "Het bestand is succesvol ontvangen",
         "UPLOAD_TITLE": "Verbruiksgegevens uploaden",
         "SELECT_DATES_HINT": "Selecteer een datumbereik en klik op Zoeken om verbruiksgegevens te bekijken",
@@ -1757,7 +1937,9 @@
       "REGULATORY": {
         "UNNOTIFIED": "{{count}} wijziging(en) nog niet gemeld aan de netbeheerder of de regulator.",
         "OPEN_DRAFT": "De procedure bekijken"
-      }
+      },
+      "PROXIMITY_BASIS_LABEL": "Grond",
+      "BUILDING_LABEL": "Gebouw"
     },
     "LIST": {
       "SHARING_OPERATION_TITLE": "Deeloperatie",
@@ -2139,13 +2321,6 @@
     "KEY_NONE": "Er bestaat nog geen verdeelsleutel. Maak er eerst een aan.",
     "SIMULATION_NAME_LABEL": "Naam van de simulatie",
     "SIMULATION_NAME_PLACEHOLDER": "Stresstest K2 2026",
-    "INJECTION_NAME_LABEL": "Naam van de injectiekolom",
-    "INJECTION_NAME_PLACEHOLDER": "production",
-    "INJECTION_NAME_HELP": "Naam van de kolom in het bestand met de geproduceerde (geïnjecteerde) energiewaarden.",
-    "FILE_LABEL": "Verbruiks-/productiebestand",
-    "FILE_DROP_PROMPT": "Sleep uw bestand hierheen of blader",
-    "FILE_HINT": "CSV of XLSX, tot 25 MB. Eén kolom per verbruiker, met dezelfde naam als in de sleutel.",
-    "FILE_CLEAR": "Bestand verwijderen",
     "SUBMIT": "Simulatie uitvoeren",
     "RUNS_TITLE": "Simulaties",
     "EMPTY_STATE": "Nog geen simulatie. Start hierboven uw eerste run.",
@@ -2167,10 +2342,6 @@
       "KEYS_FAILED": "Kan de verdeelsleutels niet laden.",
       "KEY_REQUIRED": "Kies een verdeelsleutel.",
       "NAME_REQUIRED": "Geef deze simulatie een naam.",
-      "FILE_REQUIRED": "Selecteer een CSV- of XLSX-bestand.",
-      "FILE_EMPTY": "Het geselecteerde bestand is leeg.",
-      "FILE_TOO_LARGE": "Bestand te groot (max. 25 MB).",
-      "FILE_TYPE": "Alleen CSV- en XLSX-bestanden worden geaccepteerd.",
       "TIMESERIES_FAILED": "Kan de tijdreeksgegevens niet laden."
     },
     "RESULTS": {
@@ -2185,10 +2356,12 @@
       },
       "PENDING_TITLE": "Deze simulatie loopt nog. De resultaten verschijnen binnenkort.",
       "FAILED_TITLE": "Deze simulatie is mislukt.",
+      "OUTDATED_TITLE": "Deze cijfers komen van de vroegere berekeningsmethode.",
+      "OUTDATED_DETAIL": "Sindsdien wordt het pro rata van iteraties 2 en 3 berekend op het resterende verbruik. Het overschot en het deelpercentage gelden voor de hele injectie. Start de simulatie opnieuw om de actuele waarden te krijgen.",
       "ITERATIONS_TITLE": "Detail per iteratie",
       "ITERATION_LABEL": "Iteratie {{number}}",
       "METRICS": {
-        "ALLOCATION": "Verdeling",
+        "INJECTION": "Verdeelde injectie",
         "SELF_CONSUMPTION": "Zelfverbruik",
         "SURPLUS": "Overschot",
         "SELF_SUFFICIENCY": "Zelfvoorziening",
@@ -2225,19 +2398,13 @@
     "TIMEOUT_PREFIX": "Tot",
     "GENERATION_NAME_LABEL": "Naam van de generatie",
     "GENERATION_NAME_PLACEHOLDER": "Q2 2026 run",
-    "INJECTION_NAME_LABEL": "Naam van de injectiekolom",
-    "INJECTION_NAME_PLACEHOLDER": "production",
-    "INJECTION_NAME_HELP": "Naam van de kolom in het bestand met de geïnjecteerde (productie-) energiewaarden.",
-    "FILE_LABEL": "Bronbestand",
-    "FILE_DROP_PROMPT": "Sleep uw bestand of blader",
-    "FILE_HINT": "CSV of XLSX, tot 25 MB.",
-    "FILE_CLEAR": "Bestand verwijderen",
     "INPUTS_TITLE": "Parameters van het algoritme",
     "ADVANCED_OPTIONS": "Geavanceerde opties",
     "SUBMIT": "Generatie starten",
     "GENERATIONS_TITLE": "Generaties",
     "EMPTY_STATE": "Nog geen generaties. Start hierboven uw eerste run.",
     "NO_KEYS_YET": "Nog geen sleutels geproduceerd. De worker is mogelijk nog bezig.",
+    "FAILED_TITLE": "Deze generatie is mislukt.",
     "KEY_DETAIL_UNAVAILABLE": "Detail is niet beschikbaar voor deze sleutel.",
     "SURPLUS_LABEL": "Overschot",
     "SAVE_KEY": "Sleutel opslaan in /keys",
@@ -2265,10 +2432,6 @@
     "ERRORS": {
       "ALGORITHMS_FAILED": "Kan de lijst met algoritmen niet laden.",
       "GENERATION_NAME_REQUIRED": "Geef deze generatie een naam.",
-      "FILE_REQUIRED": "Selecteer een CSV- of XLSX-bestand.",
-      "FILE_EMPTY": "Het geselecteerde bestand is leeg.",
-      "FILE_TOO_LARGE": "Bestand te groot (max 25 MB).",
-      "FILE_TYPE": "Alleen CSV- en XLSX-bestanden worden aanvaard.",
       "MIN_VALUE": "Moet minstens {{ min }} zijn.",
       "MAX_VALUE": "Mag hoogstens {{ max }} zijn."
     },
@@ -2443,6 +2606,8 @@
         },
         "change": {
           "deferred": "Wijziging uitgesteld naar de volgende procedure",
+          "deferral_carried": "Uitstel van een wijziging behouden na een datumwijziging",
+          "deferral_lost": "Uitstel van een wijziging verloren: de wijziging staat weer in het concept",
           "excluded": "Wijziging uitgesloten van de procedures"
         }
       },
@@ -3081,7 +3246,8 @@
           "YES": "Ja",
           "NO": "Nee"
         },
-        "MARK_SENT_HINT": "Genereer de definitieve versies voordat u de procedure als verzonden markeert."
+        "MARK_SENT_HINT": "Genereer de definitieve versies voordat u de procedure als verzonden markeert.",
+        "BASELINE_PENDING": "De beginsituatie is nog niet bevestigd. Bevestig die eerst als dat kan: een stap die u vóór die bevestiging als verstuurd markeert, komt als eerste bij de bestemmeling aan, en die volgorde kan niet meer worden gecorrigeerd."
       },
       "RESPONSE": {
         "TITLE": "Een antwoord toevoegen",
@@ -3449,9 +3615,9 @@
       "INVITATION": "U bent uitgenodigd om lid te worden van “{{community}}”",
       "MANAGER_INVITATION": "U bent uitgenodigd om “{{community}}” te beheren",
       "INVITATION_ACTION": "Uitnodiging bekijken",
-      "RECORD_ONE": "{{field}} ontbreekt in uw fiche van “{{community}}”",
-      "RECORD_MANY": "{{field}} en {{others}} ander(e) gegeven(s) ontbreken in uw fiche van “{{community}}”",
-      "RECORD_ACTION": "Aanvullen",
+      "RECORD_ONE": "{{field}} ontbreekt in uw fiche van “{{community}}”. Bezorg dit gegeven aan de beheerder van de gemeenschap, die de fiche aanvult.",
+      "RECORD_MANY": "{{field}} en {{others}} ander(e) gegeven(s) ontbreken in uw fiche van “{{community}}”. Bezorg ze aan de beheerder van de gemeenschap, die de fiche aanvult.",
+      "RECORD_ACTION": "Mijn fiche bekijken",
       "SIGNATURE": "U hebt {{count}} document(en) te ondertekenen",
       "SIGNATURE_ACTION": "Ondertekenen",
       "UNREAD": "U hebt {{count}} ongelezen melding(en)",
@@ -3502,6 +3668,7 @@
       "NRN": "uw rijksregisternummer",
       "EMAIL": "uw e-mailadres",
       "VAT_NUMBER": "uw btw-nummer",
+      "MANAGER": "uw manager",
       "HOME_ADDRESS": "uw adres",
       "BILLING_ADDRESS": "uw facturatieadres",
       "SUB_TYPE_ROW": "gegevens van uw fiche"
@@ -3527,7 +3694,7 @@
   "CRM_DATA_SOURCE": {
     "SOURCE_LEGEND": "Waar komen de verbruiksgegevens vandaan?",
     "SOURCE_FILE": "Een bestand importeren",
-    "SOURCE_FILE_HINT": "Het CSV- of Excel-bestand van uw netbeheerder.",
+    "SOURCE_FILE_HINT": "De bestanden van RESA of ORES, of uw eigen tabel. U geeft daarna aan wat elke kolom bevat.",
     "SOURCE_CRM": "De reeds opgeslagen gegevens gebruiken",
     "SOURCE_CRM_HINT": "De meetgegevens die al in OptimCE staan, voor de periode die u kiest.",
     "SOURCE_CRM_SIM_HINT": "De meetgegevens die al in OptimCE staan. De deelnemers van de sleutel moeten overeenkomen met de EAN-codes van de meters.",
@@ -3549,6 +3716,102 @@
       "INCOMPLETE_TITLE": "{{count}} meter(s) hebben geen meetwaarden voor een deel van de periode:",
       "INCOMPLETE_METER": "{{ean}} — {{missing}} van de {{expected}} meetwaarden ontbreken",
       "INCOMPLETE_HINT": "Ontbrekende meetwaarden tellen als nulverbruik. De berekening kan doorgaan, maar het resultaat is voor die meters minder representatief."
+    }
+  },
+  "CONSUMPTION_FILE": {
+    "LABEL": "Verbruiks- en productiebestanden",
+    "DROP_PROMPT": "Sleep uw bestanden hierheen of blader",
+    "ADD_PROMPT": "Nog een bestand toevoegen",
+    "DROP_HINT": "CSV of Excel, 1 tot 3 bestanden, samen maximaal 50 MB.",
+    "REMOVE": "Bestand {{name}} verwijderen",
+    "READING": "De bestanden worden gelezen…",
+    "FORMAT": {
+      "resa": "RESA",
+      "ores": "ORES",
+      "table": "Tabel"
+    },
+    "KIND": {
+      "consumption": "verbruik",
+      "injection": "productie"
+    },
+    "SUMMARY": {
+      "PERIOD": "van {{from}} tot en met {{to}}",
+      "NO_PERIOD": "onbekende periode (geen datumkolom)",
+      "SERIES": "{{consumption}} verbruikskolom(men) en {{injection}} productiekolom(men)",
+      "SERIES_UNKNOWN": "{{count}} kolom(men) te benoemen",
+      "ROWS": "{{count}} kwartier(en)"
+    },
+    "WARNINGS": {
+      "WITHOUT_EAN": "{{count}} kolom(men) van de RESA-werkmap vermelden geen EAN-code en zijn weggelaten: die meters zitten niet in de gegevens hieronder.",
+      "FILLED": "Er ontbreken {{count}} meetwaarde(n), {{share}} van de waarden. De berekening telt die kwartieren als 0 kWh: het resultaat is minder betrouwbaar voor de betrokken meters.",
+      "RESTORED": "{{count}} waarde(n) waren hun decimaalteken kwijt (vaak na opslaan in Excel) en zijn gecorrigeerd. Controleer of de totalen in kWh hieronder aannemelijk zijn."
+    },
+    "ERRORS": {
+      "REQUIRED": "Voeg minstens één bestand toe.",
+      "TYPE": "Alleen CSV- en Excel-bestanden (.csv, .xlsx, .xls) worden aanvaard.",
+      "EMPTY": "Dit bestand bevat geen meetwaarden.",
+      "TOO_LARGE": "De bestanden zijn te groot: samen maximaal 50 MB. Kies een kortere periode.",
+      "TOO_MANY": "Maximaal drie bestanden. Verwijder er een voordat u een ander toevoegt.",
+      "UNREADABLE": "De inhoud van dit bestand kon niet worden geïnterpreteerd.",
+      "FAILED": "De bestanden konden nu niet worden gelezen. Probeer het zo dadelijk opnieuw."
+    },
+    "FORMAT_HELP": {
+      "TITLE": "Welke bestanden kunt u gebruiken?",
+      "RESA": "de maandelijkse Excel-werkmap, zoals RESA ze u stuurt.",
+      "ORES": "het verbruiksbestand en het productiebestand, in CSV of Excel, zoals ORES ze u stuurt. Voeg beide toe: de berekening heeft de productie nodig.",
+      "TEMPLATE_NAME": "OptimCE-sjabloon",
+      "TEMPLATE": "een tabel die u zelf invult, met één kolom per meter.",
+      "DOWNLOAD_XLSX": "Excel-sjabloon downloaden",
+      "DOWNLOAD_CSV": "CSV-sjabloon downloaden",
+      "UNIT": "Alle waarden zijn in kWh per kwartier.",
+      "SIZE": "U kunt maximaal 3 bestanden toevoegen, samen 50 MB.",
+      "EXAMPLE": "Een voorbeeld van het sjabloon bekijken",
+      "EXAMPLE_ROWS": "Eén rij per kwartier. De eerste kolom geeft het begin van het kwartier: in UTC-tijd zoals hier, of in Belgische tijd in de vorm 01/03/2025 12:15.",
+      "EXAMPLE_COLUMNS": "Eén kolom per meter: \"consumption:\" gevolgd door de EAN-code voor wat de meter afneemt, \"injection:\" gevolgd door de EAN-code voor wat hij injecteert.",
+      "EXAMPLE_OTHER_NAMES": "Een tabel met andere kolomnamen wordt ook aanvaard: u geeft daarna aan wat elke kolom bevat."
+    },
+    "MAPPING": {
+      "TITLE": "De kolommen van het bestand koppelen",
+      "HINT_SIMULATION": "Kies voor elke deelnemer van de sleutel de kolom met zijn verbruik. Identieke namen zijn al gekoppeld.",
+      "HINT_GENERATION": "Kies de meters die deel uitmaken van de sleutel en de naam die ze daarin krijgen. Behoud bij voorkeur de EAN-code als naam: daarmee vindt elk lid zijn aandeel terug.",
+      "PRODUCTION_LABEL": "Te delen productie",
+      "PRODUCTION_HINT": "Als u meerdere kolommen kiest, worden ze opgeteld.",
+      "PRODUCTION_PLACEHOLDER": "Kies een of meer kolommen",
+      "PRODUCTION_SELECTED": "{0} kolommen gekozen",
+      "PRODUCTION_ABSENT": "Deze bestanden bevatten geen productie. Voeg ook het productiebestand toe.",
+      "PARTICIPANTS_LABEL": "Deelnemers van de sleutel",
+      "PICK_KEY": "Kies een verdeelsleutel om de deelnemers ervan aan de kolommen van het bestand te koppelen.",
+      "KEY_EMPTY": "Deze sleutel heeft geen deelnemers.",
+      "COLUMN_OF": "Kolom van {{participant}}",
+      "COLUMN_PLACEHOLDER": "Kies een kolom",
+      "CONSUMERS_LABEL": "Verbruikers van de toekomstige sleutel",
+      "HEAD_PARTICIPANT": "Deelnemer",
+      "HEAD_COLUMN": "Kolom van het bestand",
+      "HEAD_NAME": "Naam in de sleutel",
+      "NAME_OF": "Naam in de sleutel voor {{column}}",
+      "NO_PRODUCTION": "Kies minstens één productiekolom.",
+      "UNMATCHED": "{{count}} deelnemer(s) hebben nog geen kolom.",
+      "NO_CONSUMER": "Kies minstens één verbruiker.",
+      "BLANK_NAME": "Elke gekozen verbruiker moet een naam hebben.",
+      "REPEATED_NAME": "Naam meer dan eens gebruikt: {{names}}",
+      "REPEATED_COLUMN": "Kolom meer dan eens gebruikt: {{columns}}",
+      "COMPLETE": "Alles is gekoppeld, u kunt de berekening starten.",
+      "IGNORED": "Niet gebruikte kolommen van het bestand: {{count}}"
+    },
+    "RUN_MAPPING": {
+      "TITLE": "Gebruikte kolommen van het bestand",
+      "PRODUCTION": "Productie:",
+      "PARTICIPANT": "Deelnemer",
+      "COLUMN": "Kolom van het bestand"
+    },
+    "RUN_ERRORS": {
+      "FILE_UNSUPPORTED_FORMAT": "Dit bestandstype wordt niet ondersteund. Gebruik een CSV- of Excel-bestand (.xlsx).",
+      "FILE_EMPTY": "Het bestand bevat geen meetwaarden.",
+      "FILE_INJECTION_COLUMN_NOT_FOUND": "Productiekolom niet gevonden in het bestand: {{columns}}",
+      "FILE_CONSUMER_COLUMNS_MISSING": "Verbruikerskolommen niet gevonden in het bestand: {{columns}}",
+      "PARTICIPANTS_WITHOUT_COLUMN": "De sleutel is sinds de start gewijzigd: deze deelnemers hebben geen kolom: {{participants}}. Start de simulatie opnieuw.",
+      "FILE_NON_NUMERIC_VALUE": "Een waarde is geen getal: kolom {{column}}, gegevensrij {{row}}.",
+      "FILE_UNREADABLE": "Het bestand kon niet worden gelezen."
     }
   },
   "ADDRESS_LOOKUP": {

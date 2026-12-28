@@ -1,0 +1,202 @@
+<section class="mapping" data-testid="consumption-mapping">
+  <header>
+    <h3 class="mapping__title">{{ 'CONSUMPTION_FILE.MAPPING.TITLE' | translate }}</h3>
+    <p class="mapping__hint">
+      {{
+        (mode() === 'simulation'
+          ? 'CONSUMPTION_FILE.MAPPING.HINT_SIMULATION'
+          : 'CONSUMPTION_FILE.MAPPING.HINT_GENERATION'
+        ) | translate
+      }}
+    </p>
+  </header>
+
+  <!-- Production first: in a generic table, a column chosen here leaves the list below. -->
+  <div class="mapping__production">
+    <span class="mapping__label" id="consumption-mapping-production">
+      {{ 'CONSUMPTION_FILE.MAPPING.PRODUCTION_LABEL' | translate }}
+      <span class="text-danger-500" aria-hidden="true">*</span>
+    </span>
+    @if (productionOptions().length) {
+      <p-multiselect
+        ariaLabelledBy="consumption-mapping-production"
+        [options]="productionOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="production()"
+        (ngModelChange)="production.set($event)"
+        [filter]="productionOptions().length > 5"
+        [maxSelectedLabels]="3"
+        [selectedItemsLabel]="'CONSUMPTION_FILE.MAPPING.PRODUCTION_SELECTED' | translate"
+        [placeholder]="'CONSUMPTION_FILE.MAPPING.PRODUCTION_PLACEHOLDER' | translate"
+        appendTo="body"
+        styleClass="w-full"
+        data-testid="consumption-mapping__select--production"
+      />
+      <small class="mapping__hint">
+        {{ 'CONSUMPTION_FILE.MAPPING.PRODUCTION_HINT' | translate }}
+      </small>
+    } @else {
+      <p class="mapping__problem" data-testid="consumption-mapping__no-production-series">
+        {{ 'CONSUMPTION_FILE.MAPPING.PRODUCTION_ABSENT' | translate }}
+      </p>
+    }
+  </div>
+
+  @if (mode() === 'simulation') {
+    @if (participants() === null) {
+      <p class="mapping__hint" data-testid="consumption-mapping__no-key">
+        {{ 'CONSUMPTION_FILE.MAPPING.PICK_KEY' | translate }}
+      </p>
+    } @else if (!participantRows().length) {
+      <p class="mapping__problem" data-testid="consumption-mapping__empty-key">
+        {{ 'CONSUMPTION_FILE.MAPPING.KEY_EMPTY' | translate }}
+      </p>
+    } @else {
+      <span class="mapping__label">
+        {{ 'CONSUMPTION_FILE.MAPPING.PARTICIPANTS_LABEL' | translate }}
+        <span class="text-danger-500" aria-hidden="true">*</span>
+      </span>
+      <div class="mapping__row mapping__row--head" aria-hidden="true">
+        <span>{{ 'CONSUMPTION_FILE.MAPPING.HEAD_PARTICIPANT' | translate }}</span>
+        <span>{{ 'CONSUMPTION_FILE.MAPPING.HEAD_COLUMN' | translate }}</span>
+      </div>
+      <ul class="mapping__rows" data-testid="consumption-mapping__participants">
+        @for (row of participantRows(); track row.name; let i = $index) {
+          <li
+            class="mapping__row"
+            [class.mapping__row--unmatched]="row.column === null"
+            [attr.data-testid]="'consumption-mapping__participant--' + i"
+          >
+            <span class="mapping__who">
+              <span class="mapping__name">{{ row.name }}</span>
+              @if (row.holder) {
+                <span class="mapping__holder">{{ row.holder }}</span>
+              }
+            </span>
+            <p-select
+              [ariaLabel]="
+                'CONSUMPTION_FILE.MAPPING.COLUMN_OF' | translate: { participant: row.name }
+              "
+              [options]="consumptionOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [ngModel]="row.column"
+              (ngModelChange)="assign(row.name, $event)"
+              [filter]="consumptionOptions().length > 5"
+              [showClear]="row.column !== null"
+              [placeholder]="'CONSUMPTION_FILE.MAPPING.COLUMN_PLACEHOLDER' | translate"
+              appendTo="body"
+              styleClass="w-full"
+              [attr.data-testid]="'consumption-mapping__select--participant--' + i"
+            />
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <span class="mapping__label">
+      {{ 'CONSUMPTION_FILE.MAPPING.CONSUMERS_LABEL' | translate }}
+      <span class="text-danger-500" aria-hidden="true">*</span>
+    </span>
+    <div class="mapping__row mapping__row--head" aria-hidden="true">
+      <span>{{ 'CONSUMPTION_FILE.MAPPING.HEAD_COLUMN' | translate }}</span>
+      <span>{{ 'CONSUMPTION_FILE.MAPPING.HEAD_NAME' | translate }}</span>
+    </div>
+    <ul class="mapping__rows" data-testid="consumption-mapping__series">
+      @for (row of generationRows(); track row.id; let i = $index) {
+        <li class="mapping__row" [attr.data-testid]="'consumption-mapping__series--' + i">
+          <span class="mapping__who mapping__who--pick">
+            <p-checkbox
+              [binary]="true"
+              [inputId]="'consumption-mapping-series-' + i"
+              [ngModel]="row.included"
+              (ngModelChange)="updateRow(row.id, { included: $event })"
+              [attr.data-testid]="'consumption-mapping__include--' + i"
+            />
+            <label [for]="'consumption-mapping-series-' + i">
+              <span class="mapping__name">{{ row.label }}</span>
+              <span class="mapping__holder">
+                @if (row.holder) {
+                  {{ row.holder }} &middot;
+                }
+                {{ row.totalKwh | localeNumber: '1.0-0' }} kWh
+              </span>
+            </label>
+          </span>
+          <input
+            pInputText
+            type="text"
+            class="w-full"
+            [attr.aria-label]="
+              'CONSUMPTION_FILE.MAPPING.NAME_OF' | translate: { column: row.label }
+            "
+            [attr.maxlength]="nameMaxLength"
+            [disabled]="!row.included"
+            [ngModel]="row.name"
+            (ngModelChange)="updateRow(row.id, { name: $event })"
+            [attr.data-testid]="'consumption-mapping__name--' + i"
+          />
+        </li>
+      }
+    </ul>
+  }
+
+  <!-- Why the launch button is still disabled, in the manager's terms. -->
+  <div class="mapping__problems" role="status" data-testid="consumption-mapping__problems">
+    @if (productionOptions().length && !production().length) {
+      <p class="mapping__problem">{{ 'CONSUMPTION_FILE.MAPPING.NO_PRODUCTION' | translate }}</p>
+    }
+    @if (unmatchedCount(); as count) {
+      <p class="mapping__problem">
+        {{ 'CONSUMPTION_FILE.MAPPING.UNMATCHED' | translate: { count } }}
+      </p>
+    }
+    @if (hasNoConsumer()) {
+      <p class="mapping__problem">{{ 'CONSUMPTION_FILE.MAPPING.NO_CONSUMER' | translate }}</p>
+    }
+    @if (hasBlankName()) {
+      <p class="mapping__problem">{{ 'CONSUMPTION_FILE.MAPPING.BLANK_NAME' | translate }}</p>
+    }
+    @if (repeatedNames().length) {
+      <p class="mapping__problem">
+        {{
+          'CONSUMPTION_FILE.MAPPING.REPEATED_NAME'
+            | translate: { names: repeatedNames().join(', ') }
+        }}
+      </p>
+    }
+    @if (repeatedColumns().length) {
+      <p class="mapping__problem">
+        {{
+          'CONSUMPTION_FILE.MAPPING.REPEATED_COLUMN'
+            | translate: { columns: repeatedColumns().join(', ') }
+        }}
+      </p>
+    }
+    @if (mapping()) {
+      <p class="mapping__complete" data-testid="consumption-mapping__complete">
+        <i class="pi pi-check" aria-hidden="true"></i>
+        {{ 'CONSUMPTION_FILE.MAPPING.COMPLETE' | translate }}
+      </p>
+    }
+  </div>
+
+  @if (mode() === 'simulation' && participants()?.length && ignoredSeries().length) {
+    <details class="mapping__ignored" data-testid="consumption-mapping__ignored">
+      <summary>
+        {{ 'CONSUMPTION_FILE.MAPPING.IGNORED' | translate: { count: ignoredSeries().length } }}
+      </summary>
+      <ul>
+        @for (item of ignoredSeries(); track item.id) {
+          <li>
+            {{ item.label }}
+            @if (item.kind !== 'series') {
+              ({{ 'CONSUMPTION_FILE.KIND.' + item.kind | translate }})
+            }
+          </li>
+        }
+      </ul>
+    </details>
+  }
+</section>

@@ -26,6 +26,11 @@
       }
     </div>
 
+    <app-key-conformity-badge
+      [conformity]="conformity()"
+      [testId]="'key-row__conformity--' + key().id"
+    />
+
     <p-tag
       severity="info"
       [value]="('ALGORITHM_HUB.SURPLUS_LABEL' | translate) + ': ' + surplusFormatted()"
@@ -43,6 +48,7 @@
         severity="primary"
         [outlined]="true"
         size="small"
+        [disabled]="invalid()"
         [pTooltip]="'ALGORITHM_HUB.SAVE_KEY' | translate"
         (onClick)="onSave($event)"
         [attr.data-testid]="'key-row__btn--save--' + key().id"
@@ -61,6 +67,12 @@
 
   @if (expanded()) {
     <div class="key-row__detail px-4 py-3 border-t border-surface-200 bg-surface-50">
+      <app-key-conformity
+        class="block mb-3"
+        [conformity]="conformity()"
+        [pending]="conformity() === undefined"
+        [unavailable]="conformity() === null"
+      />
       @if (detailLoading()) {
         <div class="space-y-2" data-testid="key-row__skeleton">
           <p-skeleton width="100%" height="2rem" />

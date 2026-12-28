@@ -30,6 +30,11 @@
       "MEMBER": "Mitglied",
       "MANAGER": "Manager"
     },
+    "MISSING_FIELDS": {
+      "TITLE": "Unvollständiger Datensatz",
+      "LIST": "Es fehlt: {{ fields }}.",
+      "COMPLETE": "Vervollständigen"
+    },
     "ERROR_LOADING": "Die Seite konnte nicht geladen werden. Bitte versuchen Sie es später erneut",
     "RETRY": "Erneut versuchen",
     "LOADING": "Wird geladen…",
@@ -279,6 +284,7 @@
           "METERS_WAITING_MANAGER": "{{count}} Zähler warten auf Ihre Bestätigung.",
           "METERS_NOT_IN_OPERATION": "{{count}} Zähler gehören zu keinem Teilungsvorgang.",
           "METERS_WITHOUT_DATA": "{{count}} Zähler haben heute keine aktiven Daten.",
+          "METERS_INCOMPLETE": "{{count}} Zählerdatensatz/-sätze sind unvollständig.",
           "MEMBERS_INCOMPLETE": "{{count}} Mitgliederdatensatz/-sätze sind unvollständig.",
           "MEMBERS_PENDING": "{{count}} Mitglied(er) warten auf Freigabe.",
           "COMMUNITY_FIELD_MISSING": "Fehlende Angabe zur Gemeinschaft: {{field}}."
@@ -576,6 +582,10 @@
         "HOUSE_ADDRESS": "Wohnadresse",
         "BILLING_ADDRESS": "Rechnungsadresse"
       },
+      "ENCODE": {
+        "OPTIONAL_HINT": "Nur die mit * markierten Felder sind Pflichtfelder. Der Verwalter Ihrer Gemeinschaft kann den Rest später ergänzen.",
+        "EMPTY_FIELDS_REMINDER": "Diese Angaben sind noch leer. Sie können trotzdem bestätigen: Der Verwalter Ihrer Gemeinschaft kann sie ergänzen."
+      },
       "PREFILL": {
         "CTA": "Schneller geht es so: Füllen Sie dieses Formular mit den Daten aus Ihrem Profil.",
         "BUTTON": "Meine Profildaten verwenden",
@@ -613,6 +623,7 @@
         "PENDING_REGULATOR": "Wartet auf die Regulierungsbehörde",
         "AUTHORIZED": "Genehmigt",
         "AUTHORIZED_FROM": "Genehmigt, wirksam am {{date}}",
+        "AUTHORIZED_FROM_UNTIL": "Genehmigt, wirksam am {{date}}, aktiv bis {{until}}",
         "ACTIVE": "Aktiv seit {{date}}",
         "ACTIVE_UNDATED": "Aktiv",
         "LEAVING": "Austritt beantragt",
@@ -815,6 +826,50 @@
       "BACK": "Zurück",
       "HELP_LABEL": "Hilfe"
     },
+    "CONFORMITY": {
+      "TITLE": "Konformität",
+      "STATUS": {
+        "STANDARD": "Standardschlüssel",
+        "NON_STANDARD": "Kein Standardschlüssel",
+        "INVALID": "Ungültiger Schlüssel",
+        "NOT_EVALUATED": "Konformität nicht bewertet"
+      },
+      "SUMMARY": {
+        "INVALID": "Er kann weder gespeichert noch simuliert werden.",
+        "NOT_EVALUATED": "Für die Regulierungsbehörde Ihrer Gemeinschaft sind keine Regeln festgelegt."
+      },
+      "PENDING": "Prüfung läuft…",
+      "UNAVAILABLE": "Status derzeit nicht verfügbar.",
+      "EMPTY": "Der Status des Schlüssels erscheint hier, sobald er ausreichend ausgefüllt ist.",
+      "UNNAMED": "einem Teilnehmer ohne Namen",
+      "AND_OTHERS": "{{named}} und {{count}} weitere",
+      "REASONS": {
+        "NO_ITERATION": "Der Schlüssel hat keine Iteration.",
+        "NO_PARTICIPANT": "Iteration {{iteration}}: Es gibt keinen Teilnehmer.",
+        "NEGATIVE_SHARE": "Iteration {{iteration}}: Der Anteil von {{participant}} ist negativ ({{share}}).",
+        "FIXED_TOTAL_ABOVE_100": "Iteration {{iteration}}: Die Anteile ergeben zusammen {{total}}. Sie dürfen 100 % nicht überschreiten.",
+        "INJECTION_OUT_OF_RANGE": "Iteration {{iteration}}: Die Einspeisequote muss zwischen 0 und 100 % liegen.",
+        "UNKNOWN": "Eine Regel ist nicht erfüllt ({{code}})."
+      },
+      "REGULATORS": {
+        "BE-WAL-CWAPE": {
+          "SUMMARY": {
+            "STANDARD": "Er steht auf der Liste der Standard-Verteilungsschlüssel der CWaPE.",
+            "NON_STANDARD": "Er muss in einem Anhang des Teilungsformulars beschrieben werden, und der Netzbetreiber muss seine Machbarkeit prüfen. Er kann ihn ablehnen."
+          },
+          "INJECTION_NOTE": "Jeder andere Wert als 100 % macht den Schlüssel zu einem Nicht-Standardschlüssel.",
+          "SPECIFIC_NOTE": "Trotz seines Namens ist dies ein Standardschlüssel der CWaPE, wenn die Summe 100 % beträgt und die Prozentsätze bei jeder Iteration gleich bleiben.",
+          "REASONS": {
+            "TOO_MANY_ITERATIONS": "Der Schlüssel hat {{count}} Iterationen. Die CWaPE erlaubt höchstens {{max}}.",
+            "MIXED_ITERATION": "Iteration {{iteration}}: Sie vermischt feste Anteile und Pro-rata. Eine Iteration verwendet nur einen Schlüsseltyp.",
+            "KEY_TYPE_NOT_ALLOWED": "Iteration {{iteration}}: Die CWaPE erlaubt diesen Schlüsseltyp nicht.",
+            "INJECTION_NOT_FULL": "Iteration {{iteration}}: Sie verteilt nur {{share}} der verfügbaren Einspeisung. Ein Standardschlüssel verteilt 100 %.",
+            "FIXED_TOTAL_BELOW_100": "Iteration {{iteration}}: Die Anteile ergeben zusammen {{total}}. Bei einem Standardschlüssel sind es 100 %.",
+            "SPECIFIC_SHARES_DIFFER": "Iteration {{iteration}}: Die Prozentsätze entsprechen nicht denen der Iteration {{other}} ({{participants}}). Ein fester spezifischer Schlüssel behält bei jeder Iteration dieselben."
+          }
+        }
+      }
+    },
     "VIEW": {
       "UPDATE": "Aktualisieren",
       "DELETE": "Löschen",
@@ -834,7 +889,7 @@
         "KEY_NAME_PLACEHOLDER": "Name des Schlüssels",
         "KEY_DESCRIPTION_LABEL": "Beschreibung",
         "KEY_DESCRIPTION_PLACEHOLDER": "Schlüssel meiner Gemeinschaft",
-        "KEY_ADD_ITERATION_BUTTON_LABEL": "Iteration hinzufügen",
+        "KEY_ADD_ITERATION_BUTTON_LABEL": "Iteration mit festen Anteilen hinzufügen",
         "KEY_ADD_PRORATA_ITERATION_BUTTON_LABEL": "Pro-rata-Iteration hinzufügen",
         "KEY_ADD_CONSUMER_BUTTON_LABEL": "Verbraucher hinzufügen",
         "KEY_DATAS_LABEL": "Daten",
@@ -847,8 +902,7 @@
       "ERROR": {
         "NO_ITERATION": "Es muss mindestens eine Iteration vorhanden sein",
         "NO_CONSUMERS": "Es muss mindestens ein Verbraucher vorhanden sein",
-        "SUM_ITERATIONS_ERROR": "Die Summe der Iterationen muss gleich 1 sein",
-        "SUM_CONSUMERS": "Die Summe der Verbraucher muss gleich 1 sein",
+        "INVALID": "Der Schlüssel ist ungültig: siehe die Gründe unter der Tabelle",
         "CONSUMER_NAME_REQUIRED": "Der Name des Verbrauchers ist erforderlich",
         "NO_CHANGE": "Keine Änderungen erkannt"
       },
@@ -857,13 +911,29 @@
       "CONSUMER_NAME_LABEL": "Name des Verbrauchers",
       "KEY_TYPE_LABEL": "Schlüsseltyp",
       "PRORATA_LABEL": "Pro-rata",
-      "EGALITARIAN_LABEL": "Egalitär",
-      "INJECTION_PERCENTAGE_LABEL": "Einspeisequote",
-      "SUM_MUST_BE_100_LABEL": "Die Summe der Prozentsätze muss 100 ergeben!",
+      "INJECTION_PERCENTAGE_LABEL": "Einspeisequote (%)",
       "FINALISATION": "Abschluss",
       "STEP_CONSUMERS_COUNT": "Verbraucher",
       "STEP_CONSUMER_NAMES": "Namen",
       "STEP_ITERATIONS": "Iterationen",
+      "TYPE": {
+        "PRORATA": "Dynamisch pro rata",
+        "PRORATA_HINT": "Jeder Teilnehmer erhält einen Anteil im Verhältnis zu seinem Verbrauch, der jede Viertelstunde neu berechnet wird.",
+        "EGALITARIAN": "Fest, gleich verteilt",
+        "EGALITARIAN_HINT": "Jeder Teilnehmer erhält denselben Anteil.",
+        "SPECIFIC": "Fest, spezifisch (frei gewählte Prozentsätze)",
+        "SPECIFIC_HINT": "Sie wählen den Prozentsatz jedes Teilnehmers. Ein Anteil von 0 % ist erlaubt."
+      },
+      "ITERATIONS": {
+        "ITERATION_TITLE": "Iteration {{number}}",
+        "ADD_ITERATION": "Iteration hinzufügen",
+        "ADD_ITERATION_HINT": "Eine weitere Iteration verteilt, was die vorherige nicht verteilen konnte.",
+        "SHARES_LABEL": "Prozentsatz jedes Teilnehmers",
+        "SHARES_TOTAL": "Summe: {{total}}",
+        "ADVANCED": "Erweiterte Optionen",
+        "INJECTION_HINT": "Anteil der noch verfügbaren Einspeisung, den die Iteration verteilt. Der Rest geht an die nächste Iteration.",
+        "INJECTION_SETTLED": "Eine vorherige Iteration verteilt bereits die gesamte Einspeisung: Diese erhält den ganzen Überschuss."
+      },
       "PARTICIPANTS_SOURCE": {
         "LEGEND": "Wie möchten Sie die Teilnehmer festlegen?",
         "MANUAL": "Manuell",
@@ -899,9 +969,9 @@
       "COLUMNS": {
         "ITERATION_NUMBER_LABEL": "Iteration Nr.",
         "ITERATION_TOOLTIP": "Nummer der Iteration in der Sequenz",
-        "VA_PERCENTAGE_LABEL": "VA-Prozentsatz",
+        "VA_PERCENTAGE_LABEL": "Einspeisequote",
         "VA_PERCENTAGE_SHORT_LABEL": "% VA",
-        "VA_PERCENTAGE_TOOLTIP": "Wert der dieser Iteration zugewiesenen Einspeisung (in %)",
+        "VA_PERCENTAGE_TOOLTIP": "Anteil der noch verfügbaren Einspeisung, den diese Iteration verteilt (in %). Was nicht verteilt oder nicht verbraucht wird, geht an die nächste.",
         "CONSUMER_LABEL": "Verbraucher",
         "CONSUMER_NAME_LABEL": "Name",
         "CONSUMER_VAP_LABEL": "VAP",
@@ -930,6 +1000,7 @@
       "ADD_BUTTON_LABEL": "Hinzufügen",
       "NAME_LABEL": "Name",
       "DESCRIPTION_LABEL": "Beschreibung",
+      "CONFORMITY_LABEL": "Konformität",
       "PAGINATED_TEMPLATE_LIST": "Seite {{ page }} von {{ total_pages }} ({{ total }} Schlüssel)",
       "EMPTY": "Kein Schlüssel gefunden"
     },
@@ -1024,6 +1095,17 @@
     }
   },
   "MEMBER": {
+    "FIELDS": {
+      "NAME": "Name",
+      "IBAN": "IBAN",
+      "NRN": "Nationalregisternummer",
+      "EMAIL": "E-Mail-Adresse",
+      "VAT_NUMBER": "USt-IdNr.",
+      "MANAGER": "Manager",
+      "HOME_ADDRESS": "Heimatadresse",
+      "BILLING_ADDRESS": "Rechnungsadresse",
+      "SUB_TYPE_ROW": "Angaben zum Datensatz"
+    },
     "VIEW": {
       "MEMBER_TITLE": "Mitglied",
       "BACK_TO_LIST": "Zurück zur Mitgliederliste",
@@ -1042,6 +1124,8 @@
       "IDENTIFICATION_TITLE": "Identifikation",
       "CONTACT_TITLE": "Kontakt",
       "INVITATIONS": {
+        "NO_EMAIL_HINT": "Ergänzen Sie eine E-Mail-Adresse im Datensatz, um dieses Mitglied einzuladen.",
+        "NO_MANAGER_HINT": "Ergänzen Sie einen Manager im Datensatz, um dieses Unternehmen einzuladen.",
         "NO_INVITE_LABEL": "Keine Einladung",
         "PENDING_LABEL": "Ausstehend",
         "ACCEPTED_LABEL": "Akzeptiert",
@@ -1145,6 +1229,12 @@
       "STATUS_LABEL": "Status",
       "FILTER_BY_STATUS_LABEL": "Nach Status filtern",
       "SELECT_A_STATUS_PLACEHOLDER": "Einen Status auswählen",
+      "RECORD_LABEL": "Datensatz",
+      "SELECT_A_RECORD_PLACEHOLDER": "Vollständige und unvollständige",
+      "RECORD": {
+        "INCOMPLETE_LABEL": "Unvollständig",
+        "COMPLETE_LABEL": "Vollständig"
+      },
       "NO_MEMBER_FOUND_LABEL": "Kein Mitglied gefunden",
       "PAGE_REPORT_TEMPLATE_MEMBER_LABEL": "Seite {{ page }} von {{ total_pages }} ({{ total }} Mitglieder)",
       "INVITE_MEMBER_HEADER": "Mitglied einladen",
@@ -1180,8 +1270,12 @@
       "UPLOAD_DOCUMENT_BUTTON_LABEL": "Dieses Dokument hochladen"
     },
     "ADD": {
+      "OPTIONAL_HINT": "Nur die mit * markierten Felder sind Pflichtfelder. Die anderen können später ergänzt werden.",
+      "TO_COMPLETE": "(zu ergänzen)",
+      "EMPTY_FIELDS_REMINDER": "Diese Angaben sind noch leer. Sie können jetzt bestätigen und sie später ergänzen:",
       "ADDRESS": {
         "BACK_TO_PERSONAL_INFORMATIONS": "Zurück zu den persönlichen Informationen",
+        "OPTIONAL_HINT": "Optional. Eine Adresse muss vollständig sein: Straße, Hausnummer, Postleitzahl und Ort.",
         "HOUSE_ADDRESS_TITLE": "Heimatadresse",
         "SAME_ADDRESS_FOR_BILLING_CHECKBOX_LABEL": "Gleiche Adresse für die Rechnungsstellung",
         "BILLING_ADDRESS_TITLE": "Rechnungsadresse",
@@ -1221,6 +1315,7 @@
         "COMPANY_NAME_LABEL": "Name",
         "VAT_NUMBER_LABEL": "MwSt-Nummer",
         "GUARDIAN_TITLE": "Informationen zum Manager",
+        "GUARDIAN_HINT": "Optional. Ein Manager muss vollständig sein; nur die Telefonnummer darf leer bleiben.",
         "VALIDATE_INFORMATION_FORM_BUTTON": "Bestätigen",
         "ERROR": {
           "SOCIAL_SECURITY_NUMBER": "Die Nationalregisternummer ist ungültig"
@@ -1267,6 +1362,20 @@
     }
   },
   "METER": {
+    "FIELDS": {
+      "ADDRESS": "Adresse",
+      "METER_NUMBER": "Zählernummer",
+      "GRD": "Netzbetreiber",
+      "HOLDER": "Inhaber",
+      "INJECTION_STATUS": "Einspeisestatus",
+      "TOTAL_GENERATING_CAPACITY": "Erzeugungskapazität",
+      "PRODUCTION_CHAIN": "Produktionskette"
+    },
+    "FORM": {
+      "SKIP": "Überspringen",
+      "TO_COMPLETE": "(zu ergänzen)",
+      "EMPTY_REMINDER": "Diese Angaben sind noch leer. Sie können jetzt bestätigen und sie später ergänzen: {{ fields }}."
+    },
     "METER_LABEL": "Zähler",
     "ADDRESS": {
       "STREET_NAME_LABEL": "Straße",
@@ -1420,6 +1529,14 @@
     "UPDATE_DATA": {
       "SELECT_STATUS": "Einen Status auswählen",
       "STATUS_FOLLOWS_PROCEDURE": "Dieser Status folgt dem Verwaltungsverfahren des Zählers: Er ändert sich mit dem Fortgang des Verfahrens.",
+      "PLANNED_RECORD": "Ab dem {{date}} ist bereits ein Eintrag geplant. Ein neuer Eintrag kann erst nach diesem Datum beginnen, und das Formular übernimmt dessen Werte. Um die Konfiguration früher zu ändern, bearbeiten oder löschen Sie zuerst diesen Eintrag im Reiter „Zukünftige Daten“.",
+      "PLANNED_RECORDS": "Es sind bereits {{count}} Einträge geplant, der letzte ab dem {{date}}. Ein neuer Eintrag kann erst nach diesem Datum beginnen, und das Formular übernimmt die Werte des letzten. Um die Konfiguration früher zu ändern, bearbeiten oder löschen Sie zuerst diese Einträge im Reiter „Zukünftige Daten“.",
+      "START_DATE_FROM": "Ab dem {{min}}",
+      "START_DATE_BETWEEN": "Zwischen dem {{min}} und dem {{max}}",
+      "START_DATE_UNTIL": "Bis zum {{max}}",
+      "NOTIFIED_ENTRY": "Der Eintritt dieses Zählers in die Operation wurde dem Netzbetreiber oder der Regulierungsbehörde bereits übermittelt. Wenn Sie das Datum hier ändern, wird im Verwaltungsbereich ein Korrekturentwurf vorbereitet: Prüfen Sie ihn und senden Sie ihn dann, um das neue Datum zu übermitteln.",
+      "NOTIFIED_ENTRY_DATED": "Der Eintritt dieses Zählers in die Operation wurde dem Netzbetreiber oder der Regulierungsbehörde bereits für den {{date}} übermittelt. Wenn Sie das Datum hier ändern, wird im Verwaltungsbereich ein Korrekturentwurf vorbereitet: Prüfen Sie ihn und senden Sie ihn dann, um das neue Datum zu übermitteln.",
+      "PENDING_EXIT": "Für den Austritt dieses Zählers aus der Operation läuft ein Verwaltungsverfahren. Wenn Sie das Datum hier ändern, folgt das Verfahren: Ist es noch ein Entwurf, übernimmt es das neue Datum; wurde es dem Netzbetreiber oder der Regulierungsbehörde bereits übermittelt, wird im Verwaltungsbereich ein Korrekturentwurf vorbereitet, den Sie prüfen und dann senden.",
       "ENERGY_CHARACTERISTIC_TITLE": "Energetische Merkmale",
       "FINANCIAL_CHARACTERISTIC_TITLE": "Finanzielle Merkmale",
       "START_DATE_METER_LABEL": "Inbetriebnahmedatum",
@@ -1462,6 +1579,8 @@
       "NO_OWNER_FOUND_LABEL": "Kein Inhaber zugewiesen"
     },
     "FULL": {
+      "COMPLETE_HEADER": "Zähler vervollständigen",
+      "COMPLETE_SUCCESS_LABEL": "Zähler vervollständigt",
       "BACK_TO_LIST": "Zurück zur Liste",
       "MODIFY_BUTTON_LABEL": "Bearbeiten",
       "METER_INFORMATION_TITLE": "Zählerinformationen",
@@ -1488,6 +1607,19 @@
       "METER_DATA_UPDATE_SUCCESS_LABEL": "Zählerdaten erfolgreich aktualisiert",
       "METER_DEACTIVATE_HEADER": "Zähler deaktivieren",
       "METER_DEACTIVATED_SUCCESS_LABEL": "Zähler erfolgreich deaktiviert",
+      "CORRECT_START_LABEL": "Startdatum korrigieren",
+      "CORRECT_START_SUCCESS_LABEL": "Startdatum erfolgreich korrigiert",
+      "FUTURE": {
+        "EDIT_BUTTON_LABEL": "Bearbeiten",
+        "DELETE_BUTTON_LABEL": "Löschen",
+        "EDIT_HEADER": "Künftigen Eintrag bearbeiten",
+        "EDIT_SUCCESS_LABEL": "Künftiger Eintrag erfolgreich geändert",
+        "DELETE_HEADER": "Künftigen Eintrag löschen",
+        "DELETE_MESSAGE": "Der am {{date}} beginnende Eintrag wird gelöscht und der vorherige verlängert, um seinen Zeitraum abzudecken. Fortfahren?",
+        "DELETE_FIRST_MESSAGE": "Der am {{date}} beginnende Eintrag wird gelöscht. Ihm geht keiner voraus: Der Zähler hat bis zum nächsten Eintrag keine Konfiguration. Fortfahren?",
+        "DELETE_SUCCESS_LABEL": "Künftiger Eintrag erfolgreich gelöscht",
+        "ONLY_RECORD_HINT": "Dies ist der einzige Eintrag dieses Zählers: Er kann bearbeitet, aber nicht gelöscht werden."
+      },
       "CONSUMPTION_FILE_PREFIX": "verbrauch_",
       "CHART": {
         "Y_TITLE_CONSUMPTION": "Verbrauch (kWh)",
@@ -1499,6 +1631,13 @@
       }
     },
     "LIST": {
+      "RECORD_LABEL": "Datensatz",
+      "SELECT_A_RECORD_PLACEHOLDER": "Vollständige und unvollständige",
+      "RECORD": {
+        "INCOMPLETE_LABEL": "Unvollständig",
+        "COMPLETE_LABEL": "Vollständig"
+      },
+      "NO_ADDRESS": "Keine Adresse",
       "METERS_TITLE": "Zähler",
       "SUBTITLE": "Verfolgen und verwalten Sie die Zähler, die an Ihre Gemeinschaft angeschlossen sind",
       "ADD_BUTTON_LABEL": "Hinzufügen",
@@ -1578,6 +1717,35 @@
       "CER": "CER",
       "CEC": "CEC"
     },
+    "TERRITORY": {
+      "HINT_LOCAL": "Eine Teilung innerhalb eines Gebäudes bleibt auf dieses Gebäude beschränkt, also auf eine einzige Gemeinde.",
+      "HINT_CER": "Eine CER ist in einer einzigen Gemeinde tätig. Sie darf mehrere umfassen, wenn die Regelung es erlaubt: Der Grund wird dann verlangt.",
+      "HINT_CEC": "Eine CEC hat keine geografische Grenze: Geben Sie die Gemeinden und, wenn Sie möchten, die Viertel an, in denen sie tätig ist.",
+      "MUNICIPALITY_LABEL_LOCAL": "Gemeinde des Gebäudes",
+      "ERROR_BUILDING_SINGLE": "Eine Teilung innerhalb eines Gebäudes umfasst nur eine Gemeinde: Entfernen Sie die anderen.",
+      "BASIS_LABEL": "Grund für mehrere Gemeinden",
+      "BASIS_PLACEHOLDER": "Grund wählen",
+      "BASIS_SOURCE": "Erlass der Wallonischen Regierung vom 17. März 2023, Art. 24. Die Gemeinschaft erklärt den Grund; die Anwendung prüft ihn nicht.",
+      "ERROR_BASIS_REQUIRED": "Eine CER umfasst nur eine Gemeinde, es sei denn, die Regelung sieht einen Grund vor: Wählen Sie ihn, oder behalten Sie nur eine Gemeinde.",
+      "BASIS": {
+        "HV_SUBSTATION": "Teilnehmer und Anlagen hinter demselben Hochspannungsumspannwerk",
+        "INSTALLATION_ACROSS_MUNICIPALITIES": "Erzeugungsanlage über mehrere Gemeinden",
+        "WIND_TURBINE_NEARBY": "Windkraftanlage weniger als 9 km von einer Nachbargemeinde entfernt"
+      },
+      "DISTRICTS_HINT": "Optional: Geben Sie je Gemeinde die Viertel an, in denen die Operation tätig ist.",
+      "DISTRICTS_LABEL": "Viertel in {{municipality}}",
+      "DISTRICTS_PLACEHOLDER": "Viertel eingeben, dann Enter",
+      "BUILDING_SECTION": "Adresse des Gebäudes",
+      "BUILDING_HINT": "Optional. Sie wird nie veröffentlicht: Das öffentliche Verzeichnis zeigt nur die Gemeinde. So kann die Anwendung einen Zähler melden, der woanders liegt.",
+      "BUILDING_PARTIAL": "Füllen Sie Straße, Hausnummer, Postleitzahl und Ort aus, oder leeren Sie die Adresse.",
+      "ADDRESS": {
+        "STREET": "Straße",
+        "NUMBER": "Hausnummer",
+        "SUPPLEMENT": "Zusatz",
+        "POSTCODE": "Postleitzahl",
+        "CITY": "Ort"
+      }
+    },
     "ADD": {
       "NAME_LABEL": "Name",
       "TYPE_LABEL": "Typ",
@@ -1606,6 +1774,8 @@
       "NO_METERS_FOUND_LABEL": "Kein Zähler gefunden",
       "PAGE_REPORT_TEMPLATE_METER_LABEL": "Seite {{ page }} von {{ total_pages }} ({{ total }} Zähler)",
       "START_DATE_METERS_LABEL": "Inbetriebnahmedatum",
+      "ALREADY_AUTHORISED_LABEL": "Der Netzbetreiber hat diese Zähler bereits genehmigt",
+      "ALREADY_AUTHORISED_HINT": "Ankreuzen, wenn der Netzbetreiber sie bereits seit diesem Datum teilt: Sie sind ab diesem Tag aktiv, und es wird kein Verfahren vorbereitet. Andernfalls warten sie auf die Genehmigung des Netzbetreibers.",
       "VALIDATE_BUTTON_LABEL": "Bestätigen",
       "ADDRESS_LABEL": "Adresse",
       "ADDRESS": {
@@ -1630,6 +1800,12 @@
           "WAITING_FOR_GRD_ACCEPTANCE_LABEL": "Ausstehende GRD-Genehmigung",
           "WAITING_FOR_MANAGER_ACCEPTANCE_LABEL": "Ausstehende Managergenehmigung"
         }
+      },
+      "OUTSIDE_TERRITORY": {
+        "TITLE": "{{count}} ausgewählte(r) Zähler scheint/scheinen außerhalb des Gebiets der Operation zu liegen",
+        "OUTSIDE_BUILDING": "andere Adresse als die des Gebäudes",
+        "OUTSIDE_MUNICIPALITIES": "Postleitzahl keiner abgedeckten Gemeinde",
+        "HINT": "Sie können sie trotzdem hinzufügen, wenn die gespeicherte Adresse ungenau ist."
       }
     },
     "VIEW": {
@@ -1686,6 +1862,9 @@
         "DELETE_BUTTON_LABEL": "Löschen",
         "HARD_DELETE_BUTTON_LABEL": "Endgültig löschen",
         "HARD_DELETE_CONFIRM_LABEL": "Dieser Zähler hat noch nicht begonnen. Aus dieser Beteiligung endgültig entfernen?",
+        "CHANGE_DATE_BUTTON_LABEL": "Datum ändern",
+        "CHANGE_DATE_HEADER": "Startdatum ändern",
+        "CHANGE_DATE_LABEL": "Neues Startdatum des Zählers {{ean}}",
         "FILTER_PAST_FROM_LABEL": "Von",
         "FILTER_PAST_TO_LABEL": "Bis",
         "FILTER_FUTURE_AT_LABEL": "Am Datum",
@@ -1719,6 +1898,7 @@
         "SELECT_FILE_DRAG_N_DROP_LABEL": "Datei hierher ziehen oder klicken, um eine Datei auszuwählen",
         "SELECTED_FILE_LABEL": "Ausgewählte Datei",
         "UPLOAD_BUTTON_LABEL": "Hochladen",
+        "UPLOAD_FORMATS_HINT": "RESA: die monatliche .xlsx-Arbeitsmappe. ORES: die beiden monatlichen Dateien (Verbrauch und Produktion), nacheinander und in beliebiger Reihenfolge, am besten als die erhaltenen .csv-Dateien.",
         "UPLOAD_SUCCESS_LABEL": "Die Datei wurde erfolgreich empfangen",
         "UPLOAD_TITLE": "Verbrauchsdaten hochladen",
         "SELECT_DATES_HINT": "Wählen Sie einen Zeitraum und klicken Sie auf Suchen, um die Verbrauchsdaten anzuzeigen",
@@ -1757,7 +1937,9 @@
       "REGULATORY": {
         "UNNOTIFIED": "{{count}} Änderung(en) noch nicht an den Netzbetreiber oder die Regulierungsbehörde gemeldet.",
         "OPEN_DRAFT": "Das Verfahren ansehen"
-      }
+      },
+      "PROXIMITY_BASIS_LABEL": "Grund",
+      "BUILDING_LABEL": "Gebäude"
     },
     "LIST": {
       "SHARING_OPERATION_TITLE": "Teilungsoperation",
@@ -2139,13 +2321,6 @@
     "KEY_NONE": "Es existiert noch kein Verteilschlüssel. Erstellen Sie zuerst einen.",
     "SIMULATION_NAME_LABEL": "Name der Simulation",
     "SIMULATION_NAME_PLACEHOLDER": "Stresstest Q2 2026",
-    "INJECTION_NAME_LABEL": "Name der Einspeisespalte",
-    "INJECTION_NAME_PLACEHOLDER": "production",
-    "INJECTION_NAME_HELP": "Name der Spalte in der Datei mit den erzeugten (eingespeisten) Energiewerten.",
-    "FILE_LABEL": "Verbrauchs-/Produktionsdatei",
-    "FILE_DROP_PROMPT": "Datei hierher ziehen oder durchsuchen",
-    "FILE_HINT": "CSV oder XLSX, bis zu 25 MB. Eine Spalte pro Verbraucher, benannt wie im Schlüssel.",
-    "FILE_CLEAR": "Datei entfernen",
     "SUBMIT": "Simulation starten",
     "RUNS_TITLE": "Simulationen",
     "EMPTY_STATE": "Noch keine Simulation. Starten Sie oben Ihre erste.",
@@ -2167,10 +2342,6 @@
       "KEYS_FAILED": "Die Verteilschlüssel konnten nicht geladen werden.",
       "KEY_REQUIRED": "Bitte wählen Sie einen Verteilschlüssel.",
       "NAME_REQUIRED": "Bitte benennen Sie diese Simulation.",
-      "FILE_REQUIRED": "Bitte wählen Sie eine CSV- oder XLSX-Datei.",
-      "FILE_EMPTY": "Die ausgewählte Datei ist leer.",
-      "FILE_TOO_LARGE": "Datei zu groß (max. 25 MB).",
-      "FILE_TYPE": "Es werden nur CSV- und XLSX-Dateien akzeptiert.",
       "TIMESERIES_FAILED": "Die Zeitreihendaten konnten nicht geladen werden."
     },
     "RESULTS": {
@@ -2185,10 +2356,12 @@
       },
       "PENDING_TITLE": "Diese Simulation läuft noch. Die Ergebnisse erscheinen in Kürze.",
       "FAILED_TITLE": "Diese Simulation ist fehlgeschlagen.",
+      "OUTDATED_TITLE": "Diese Zahlen stammen aus der früheren Berechnungsmethode.",
+      "OUTDATED_DETAIL": "Seither wird die anteilige Verteilung der Iterationen 2 und 3 anhand des verbleibenden Verbrauchs berechnet. Der Überschuss und die Teilungsquote beziehen sich auf die gesamte Einspeisung. Starten Sie die Simulation erneut, um aktuelle Werte zu erhalten.",
       "ITERATIONS_TITLE": "Aufschlüsselung pro Iteration",
       "ITERATION_LABEL": "Iteration {{number}}",
       "METRICS": {
-        "ALLOCATION": "Verteilung",
+        "INJECTION": "Verteilte Einspeisung",
         "SELF_CONSUMPTION": "Eigenverbrauch",
         "SURPLUS": "Überschuss",
         "SELF_SUFFICIENCY": "Autarkie",
@@ -2225,19 +2398,13 @@
     "TIMEOUT_PREFIX": "Bis zu",
     "GENERATION_NAME_LABEL": "Name der Generierung",
     "GENERATION_NAME_PLACEHOLDER": "Q2 2026 Lauf",
-    "INJECTION_NAME_LABEL": "Name der Einspeisespalte",
-    "INJECTION_NAME_PLACEHOLDER": "production",
-    "INJECTION_NAME_HELP": "Name der Spalte in der Datei mit den eingespeisten (Produktions-) Energiewerten.",
-    "FILE_LABEL": "Quelldatei",
-    "FILE_DROP_PROMPT": "Datei hier ablegen oder durchsuchen",
-    "FILE_HINT": "CSV oder XLSX, bis 25 MB.",
-    "FILE_CLEAR": "Datei entfernen",
     "INPUTS_TITLE": "Algorithmusparameter",
     "ADVANCED_OPTIONS": "Erweiterte Optionen",
     "SUBMIT": "Generierung starten",
     "GENERATIONS_TITLE": "Generierungen",
     "EMPTY_STATE": "Noch keine Generierungen. Starten Sie oben Ihren ersten Lauf.",
     "NO_KEYS_YET": "Noch keine Schlüssel erzeugt. Der Worker arbeitet möglicherweise noch.",
+    "FAILED_TITLE": "Diese Generierung ist fehlgeschlagen.",
     "KEY_DETAIL_UNAVAILABLE": "Detail ist für diesen Schlüssel nicht verfügbar.",
     "SURPLUS_LABEL": "Überschuss",
     "SAVE_KEY": "Schlüssel in /keys speichern",
@@ -2265,10 +2432,6 @@
     "ERRORS": {
       "ALGORITHMS_FAILED": "Algorithmusliste konnte nicht geladen werden.",
       "GENERATION_NAME_REQUIRED": "Bitte geben Sie der Generierung einen Namen.",
-      "FILE_REQUIRED": "Bitte wählen Sie eine CSV- oder XLSX-Datei aus.",
-      "FILE_EMPTY": "Die ausgewählte Datei ist leer.",
-      "FILE_TOO_LARGE": "Datei zu groß (max. 25 MB).",
-      "FILE_TYPE": "Nur CSV- und XLSX-Dateien werden akzeptiert.",
       "MIN_VALUE": "Muss mindestens {{ min }} sein.",
       "MAX_VALUE": "Darf höchstens {{ max }} sein."
     },
@@ -2443,6 +2606,8 @@
         },
         "change": {
           "deferred": "Änderung auf das nächste Verfahren verschoben",
+          "deferral_carried": "Verschiebung einer Änderung nach einer Datumsänderung beibehalten",
+          "deferral_lost": "Verschiebung einer Änderung verloren: Die Änderung steht wieder im Entwurf",
           "excluded": "Änderung von den Verfahren ausgeschlossen"
         }
       },
@@ -3081,7 +3246,8 @@
           "YES": "Ja",
           "NO": "Nein"
         },
-        "MARK_SENT_HINT": "Erzeugen Sie die endgültigen Fassungen, bevor Sie das Verfahren als versendet markieren."
+        "MARK_SENT_HINT": "Erzeugen Sie die endgültigen Fassungen, bevor Sie das Verfahren als versendet markieren.",
+        "BASELINE_PENDING": "Die Ausgangslage ist noch nicht bestätigt. Bestätigen Sie sie nach Möglichkeit zuerst: Ein Schritt, den Sie vor dieser Bestätigung als gesendet markieren, trifft zuerst beim Empfänger ein, und diese Reihenfolge lässt sich nicht mehr korrigieren."
       },
       "RESPONSE": {
         "TITLE": "Antwort hinzufügen",
@@ -3449,9 +3615,9 @@
       "INVITATION": "Sie sind eingeladen, „{{community}}“ beizutreten",
       "MANAGER_INVITATION": "Sie sind eingeladen, „{{community}}“ zu verwalten",
       "INVITATION_ACTION": "Einladung ansehen",
-      "RECORD_ONE": "{{field}} fehlt in Ihrem Datensatz von „{{community}}“",
-      "RECORD_MANY": "{{field}} und {{others}} weitere Angabe(n) fehlen in Ihrem Datensatz von „{{community}}“",
-      "RECORD_ACTION": "Vervollständigen",
+      "RECORD_ONE": "{{field}} fehlt in Ihrem Datensatz von „{{community}}“. Teilen Sie diese Angabe dem Verwalter der Gemeinschaft mit, der den Datensatz ergänzt.",
+      "RECORD_MANY": "{{field}} und {{others}} weitere Angabe(n) fehlen in Ihrem Datensatz von „{{community}}“. Teilen Sie sie dem Verwalter der Gemeinschaft mit, der den Datensatz ergänzt.",
+      "RECORD_ACTION": "Meinen Datensatz ansehen",
       "SIGNATURE": "Sie haben {{count}} Dokument(e) zu unterschreiben",
       "SIGNATURE_ACTION": "Unterschreiben",
       "UNREAD": "Sie haben {{count}} ungelesene Benachrichtigung(en)",
@@ -3502,6 +3668,7 @@
       "NRN": "Ihre Nationalregisternummer",
       "EMAIL": "Ihre E-Mail-Adresse",
       "VAT_NUMBER": "Ihre USt-IdNr.",
+      "MANAGER": "Ihr Manager",
       "HOME_ADDRESS": "Ihre Adresse",
       "BILLING_ADDRESS": "Ihre Rechnungsadresse",
       "SUB_TYPE_ROW": "Angaben zu Ihrem Datensatz"
@@ -3527,7 +3694,7 @@
   "CRM_DATA_SOURCE": {
     "SOURCE_LEGEND": "Woher stammen die Verbrauchsdaten?",
     "SOURCE_FILE": "Eine Datei importieren",
-    "SOURCE_FILE_HINT": "Die CSV- oder Excel-Datei Ihres Netzbetreibers.",
+    "SOURCE_FILE_HINT": "Die Dateien von RESA oder ORES oder Ihre eigene Tabelle. Danach geben Sie an, was jede Spalte enthält.",
     "SOURCE_CRM": "Die bereits gespeicherten Daten verwenden",
     "SOURCE_CRM_HINT": "Die Messdaten, die bereits in OptimCE vorliegen, für den von Ihnen gewählten Zeitraum.",
     "SOURCE_CRM_SIM_HINT": "Die Messdaten, die bereits in OptimCE vorliegen. Die Teilnehmer des Schlüssels müssen den EAN-Codes der Zähler entsprechen.",
@@ -3549,6 +3716,102 @@
       "INCOMPLETE_TITLE": "{{count}} Zähler haben für einen Teil des Zeitraums keine Messwerte:",
       "INCOMPLETE_METER": "{{ean}} — {{missing}} von {{expected}} Messwerten fehlen",
       "INCOMPLETE_HINT": "Fehlende Messwerte zählen als Nullverbrauch. Die Berechnung ist weiterhin möglich, das Ergebnis ist für diese Zähler aber weniger aussagekräftig."
+    }
+  },
+  "CONSUMPTION_FILE": {
+    "LABEL": "Verbrauchs- und Produktionsdateien",
+    "DROP_PROMPT": "Dateien hierher ziehen oder durchsuchen",
+    "ADD_PROMPT": "Weitere Datei hinzufügen",
+    "DROP_HINT": "CSV oder Excel, 1 bis 3 Dateien, zusammen höchstens 50 MB.",
+    "REMOVE": "Datei {{name}} entfernen",
+    "READING": "Die Dateien werden gelesen…",
+    "FORMAT": {
+      "resa": "RESA",
+      "ores": "ORES",
+      "table": "Tabelle"
+    },
+    "KIND": {
+      "consumption": "Verbrauch",
+      "injection": "Produktion"
+    },
+    "SUMMARY": {
+      "PERIOD": "vom {{from}} bis {{to}}",
+      "NO_PERIOD": "unbekannter Zeitraum (keine Datumsspalte)",
+      "SERIES": "{{consumption}} Verbrauchsspalte(n) und {{injection}} Produktionsspalte(n)",
+      "SERIES_UNKNOWN": "{{count}} Spalte(n) zuzuordnen",
+      "ROWS": "{{count}} Viertelstunde(n)"
+    },
+    "WARNINGS": {
+      "WITHOUT_EAN": "{{count}} Spalte(n) der RESA-Arbeitsmappe enthalten keinen EAN-Code und wurden ausgelassen: Diese Zähler fehlen in den Daten unten.",
+      "FILLED": "Es fehlen {{count}} Messwerte, {{share}} der Werte. Die Berechnung zählt diese Viertelstunden als 0 kWh: Das Ergebnis ist für die betroffenen Zähler weniger zuverlässig.",
+      "RESTORED": "{{count}} Wert(e) hatten ihr Dezimaltrennzeichen verloren (oft nach dem Speichern in Excel) und wurden korrigiert. Prüfen Sie, ob die kWh-Summen unten plausibel sind."
+    },
+    "ERRORS": {
+      "REQUIRED": "Bitte fügen Sie mindestens eine Datei hinzu.",
+      "TYPE": "Nur CSV- und Excel-Dateien (.csv, .xlsx, .xls) werden akzeptiert.",
+      "EMPTY": "Diese Datei enthält keine Messwerte.",
+      "TOO_LARGE": "Die Dateien sind zu groß: zusammen höchstens 50 MB. Wählen Sie einen kürzeren Zeitraum.",
+      "TOO_MANY": "Höchstens drei Dateien. Entfernen Sie eine, bevor Sie eine weitere hinzufügen.",
+      "UNREADABLE": "Der Inhalt dieser Datei konnte nicht interpretiert werden.",
+      "FAILED": "Die Dateien konnten gerade nicht gelesen werden. Bitte versuchen Sie es gleich noch einmal."
+    },
+    "FORMAT_HELP": {
+      "TITLE": "Welche Dateien können Sie verwenden?",
+      "RESA": "die monatliche Excel-Arbeitsmappe, so wie RESA sie Ihnen schickt.",
+      "ORES": "die Verbrauchsdatei und die Produktionsdatei, als CSV oder Excel, so wie ORES sie Ihnen schickt. Fügen Sie beide hinzu: Die Berechnung braucht die Produktion.",
+      "TEMPLATE_NAME": "OptimCE-Vorlage",
+      "TEMPLATE": "eine Tabelle, die Sie selbst ausfüllen, mit einer Spalte pro Zähler.",
+      "DOWNLOAD_XLSX": "Excel-Vorlage herunterladen",
+      "DOWNLOAD_CSV": "CSV-Vorlage herunterladen",
+      "UNIT": "Alle Werte sind in kWh pro Viertelstunde.",
+      "SIZE": "Sie können höchstens 3 Dateien hinzufügen, zusammen 50 MB.",
+      "EXAMPLE": "Ein Beispiel der Vorlage ansehen",
+      "EXAMPLE_ROWS": "Eine Zeile pro Viertelstunde. Die erste Spalte enthält den Beginn der Viertelstunde: in UTC wie hier oder in belgischer Zeit in der Form 01/03/2025 12:15.",
+      "EXAMPLE_COLUMNS": "Eine Spalte pro Zähler: „consumption:“ gefolgt vom EAN-Code für den Bezug des Zählers, „injection:“ gefolgt vom EAN-Code für die Einspeisung.",
+      "EXAMPLE_OTHER_NAMES": "Eine Tabelle mit anderen Spaltennamen wird ebenfalls akzeptiert: Sie geben danach an, was jede Spalte enthält."
+    },
+    "MAPPING": {
+      "TITLE": "Spalten der Datei zuordnen",
+      "HINT_SIMULATION": "Wählen Sie für jeden Teilnehmer des Schlüssels die Spalte mit seinem Verbrauch. Identische Namen sind bereits zugeordnet.",
+      "HINT_GENERATION": "Wählen Sie die Zähler, die zum Schlüssel gehören, und ihren Namen darin. Behalten Sie möglichst den EAN-Code als Namen: Damit findet jedes Mitglied seinen Anteil.",
+      "PRODUCTION_LABEL": "Zu teilende Produktion",
+      "PRODUCTION_HINT": "Wenn Sie mehrere Spalten wählen, werden sie addiert.",
+      "PRODUCTION_PLACEHOLDER": "Eine oder mehrere Spalten wählen",
+      "PRODUCTION_SELECTED": "{0} Spalten gewählt",
+      "PRODUCTION_ABSENT": "Diese Dateien enthalten keine Produktion. Fügen Sie auch die Produktionsdatei hinzu.",
+      "PARTICIPANTS_LABEL": "Teilnehmer des Schlüssels",
+      "PICK_KEY": "Wählen Sie einen Verteilschlüssel, um seine Teilnehmer den Spalten der Datei zuzuordnen.",
+      "KEY_EMPTY": "Dieser Schlüssel hat keine Teilnehmer.",
+      "COLUMN_OF": "Spalte von {{participant}}",
+      "COLUMN_PLACEHOLDER": "Spalte wählen",
+      "CONSUMERS_LABEL": "Verbraucher des künftigen Schlüssels",
+      "HEAD_PARTICIPANT": "Teilnehmer",
+      "HEAD_COLUMN": "Spalte der Datei",
+      "HEAD_NAME": "Name im Schlüssel",
+      "NAME_OF": "Name im Schlüssel für {{column}}",
+      "NO_PRODUCTION": "Wählen Sie mindestens eine Produktionsspalte.",
+      "UNMATCHED": "{{count}} Teilnehmer haben noch keine Spalte.",
+      "NO_CONSUMER": "Wählen Sie mindestens einen Verbraucher.",
+      "BLANK_NAME": "Jeder gewählte Verbraucher braucht einen Namen.",
+      "REPEATED_NAME": "Mehrfach verwendeter Name: {{names}}",
+      "REPEATED_COLUMN": "Mehrfach verwendete Spalte: {{columns}}",
+      "COMPLETE": "Alles ist zugeordnet, Sie können die Berechnung starten.",
+      "IGNORED": "Nicht verwendete Spalten der Datei: {{count}}"
+    },
+    "RUN_MAPPING": {
+      "TITLE": "Verwendete Spalten der Datei",
+      "PRODUCTION": "Produktion:",
+      "PARTICIPANT": "Teilnehmer",
+      "COLUMN": "Spalte der Datei"
+    },
+    "RUN_ERRORS": {
+      "FILE_UNSUPPORTED_FORMAT": "Dieser Dateityp wird nicht unterstützt. Verwenden Sie eine CSV- oder Excel-Datei (.xlsx).",
+      "FILE_EMPTY": "Die Datei enthält keine Messwerte.",
+      "FILE_INJECTION_COLUMN_NOT_FOUND": "Produktionsspalte nicht in der Datei gefunden: {{columns}}",
+      "FILE_CONSUMER_COLUMNS_MISSING": "Verbraucherspalten nicht in der Datei gefunden: {{columns}}",
+      "PARTICIPANTS_WITHOUT_COLUMN": "Der Schlüssel wurde seit dem Start geändert: Diese Teilnehmer haben keine Spalte: {{participants}}. Starten Sie die Simulation erneut.",
+      "FILE_NON_NUMERIC_VALUE": "Ein Wert ist keine Zahl: Spalte {{column}}, Datenzeile {{row}}.",
+      "FILE_UNREADABLE": "Die Datei konnte nicht gelesen werden."
     }
   },
   "ADDRESS_LOOKUP": {

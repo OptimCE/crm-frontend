@@ -30,6 +30,11 @@
       "MEMBER": "Member",
       "MANAGER": "Manager"
     },
+    "MISSING_FIELDS": {
+      "TITLE": "Incomplete record",
+      "LIST": "Missing: {{ fields }}.",
+      "COMPLETE": "Complete"
+    },
     "ERROR_LOADING": "The page could not be loaded. Please try again later",
     "RETRY": "Retry",
     "LOADING": "Loading…",
@@ -279,6 +284,7 @@
           "METERS_WAITING_MANAGER": "{{count}} meter(s) waiting for your confirmation.",
           "METERS_NOT_IN_OPERATION": "{{count}} meter(s) are not part of any sharing operation.",
           "METERS_WITHOUT_DATA": "{{count}} meter(s) have no active data today.",
+          "METERS_INCOMPLETE": "{{count}} meter record(s) are incomplete.",
           "MEMBERS_INCOMPLETE": "{{count}} member record(s) are incomplete.",
           "MEMBERS_PENDING": "{{count}} member(s) awaiting validation.",
           "COMMUNITY_FIELD_MISSING": "Community information missing: {{field}}."
@@ -576,6 +582,10 @@
         "HOUSE_ADDRESS": "Home address",
         "BILLING_ADDRESS": "Billing address"
       },
+      "ENCODE": {
+        "OPTIONAL_HINT": "Only the fields marked with * are required. Your community's manager can complete the rest later.",
+        "EMPTY_FIELDS_REMINDER": "These details are still empty. You can save anyway: your community's manager can complete them."
+      },
       "PREFILL": {
         "CTA": "Speed this up: fill this form with the data from your profile.",
         "BUTTON": "Use my profile data",
@@ -613,6 +623,7 @@
         "PENDING_REGULATOR": "Awaiting the regulator",
         "AUTHORIZED": "Authorised",
         "AUTHORIZED_FROM": "Authorised, effective {{date}}",
+        "AUTHORIZED_FROM_UNTIL": "Authorised, effective {{date}}, active until {{until}}",
         "ACTIVE": "Active since {{date}}",
         "ACTIVE_UNDATED": "Active",
         "LEAVING": "Exit requested",
@@ -815,6 +826,50 @@
       "BACK": "Back",
       "HELP_LABEL": "Help"
     },
+    "CONFORMITY": {
+      "TITLE": "Compliance",
+      "STATUS": {
+        "STANDARD": "Standard key",
+        "NON_STANDARD": "Non-standard key",
+        "INVALID": "Invalid key",
+        "NOT_EVALUATED": "Compliance not assessed"
+      },
+      "SUMMARY": {
+        "INVALID": "It can be neither saved nor simulated.",
+        "NOT_EVALUATED": "No rules are defined for your community's regulator."
+      },
+      "PENDING": "Checking…",
+      "UNAVAILABLE": "Status unavailable for now.",
+      "EMPTY": "The key's status will appear here once enough of it is filled in.",
+      "UNNAMED": "a participant without a name",
+      "AND_OTHERS": "{{named}} and {{count}} more",
+      "REASONS": {
+        "NO_ITERATION": "The key has no iteration.",
+        "NO_PARTICIPANT": "Iteration {{iteration}}: there is no participant.",
+        "NEGATIVE_SHARE": "Iteration {{iteration}}: the share of {{participant}} is negative ({{share}}).",
+        "FIXED_TOTAL_ABOVE_100": "Iteration {{iteration}}: the shares add up to {{total}}. They cannot exceed 100%.",
+        "INJECTION_OUT_OF_RANGE": "Iteration {{iteration}}: the injection percentage must be between 0 and 100%.",
+        "UNKNOWN": "A rule is not met ({{code}})."
+      },
+      "REGULATORS": {
+        "BE-WAL-CWAPE": {
+          "SUMMARY": {
+            "STANDARD": "It is on CWaPE's list of standard allocation keys.",
+            "NON_STANDARD": "It must be described in an annex to the sharing form, and the network operator must study its feasibility. The operator may refuse it."
+          },
+          "INJECTION_NOTE": "Any value other than 100% makes the key non-standard.",
+          "SPECIFIC_NOTE": "Despite its name, it is a CWaPE standard key, provided that the total is 100% and the percentages stay the same at every iteration.",
+          "REASONS": {
+            "TOO_MANY_ITERATIONS": "The key has {{count}} iterations. CWaPE allows {{max}} at most.",
+            "MIXED_ITERATION": "Iteration {{iteration}}: it mixes fixed shares and pro rata. An iteration uses only one type of key.",
+            "KEY_TYPE_NOT_ALLOWED": "Iteration {{iteration}}: CWaPE does not allow this type of key.",
+            "INJECTION_NOT_FULL": "Iteration {{iteration}}: it shares only {{share}} of the available injection. A standard key shares 100%.",
+            "FIXED_TOTAL_BELOW_100": "Iteration {{iteration}}: the shares add up to {{total}}. Those of a standard key add up to 100%.",
+            "SPECIFIC_SHARES_DIFFER": "Iteration {{iteration}}: the percentages differ from those of iteration {{other}} ({{participants}}). A fixed specific key keeps the same ones at every iteration."
+          }
+        }
+      }
+    },
     "VIEW": {
       "UPDATE": "Update",
       "DELETE": "Delete",
@@ -834,7 +889,7 @@
         "KEY_NAME_PLACEHOLDER": "Key name",
         "KEY_DESCRIPTION_LABEL": "Description",
         "KEY_DESCRIPTION_PLACEHOLDER": "My community's key",
-        "KEY_ADD_ITERATION_BUTTON_LABEL": "Add an iteration",
+        "KEY_ADD_ITERATION_BUTTON_LABEL": "Add an iteration with fixed shares",
         "KEY_ADD_PRORATA_ITERATION_BUTTON_LABEL": "Add a pro rata iteration",
         "KEY_ADD_CONSUMER_BUTTON_LABEL": "Add a consumer",
         "KEY_DATAS_LABEL": "Data",
@@ -847,8 +902,7 @@
       "ERROR": {
         "NO_ITERATION": "There must be at least one iteration",
         "NO_CONSUMERS": "There must be at least one consumer",
-        "SUM_ITERATIONS_ERROR": "The sum of the iterations must equal 1",
-        "SUM_CONSUMERS": "The sum of the consumers must equal 1",
+        "INVALID": "The key is not valid: see the reasons shown below the table",
         "CONSUMER_NAME_REQUIRED": "The consumer name is required",
         "NO_CHANGE": "No changes detected"
       },
@@ -857,13 +911,29 @@
       "CONSUMER_NAME_LABEL": "Consumer name",
       "KEY_TYPE_LABEL": "Key type",
       "PRORATA_LABEL": "Pro rata",
-      "EGALITARIAN_LABEL": "Equal",
-      "INJECTION_PERCENTAGE_LABEL": "Injection percentage",
-      "SUM_MUST_BE_100_LABEL": "The sum of the percentages must equal 100!",
+      "INJECTION_PERCENTAGE_LABEL": "Injection percentage (%)",
       "FINALISATION": "Finalization",
       "STEP_CONSUMERS_COUNT": "Consumers",
       "STEP_CONSUMER_NAMES": "Names",
       "STEP_ITERATIONS": "Iterations",
+      "TYPE": {
+        "PRORATA": "Dynamic pro rata",
+        "PRORATA_HINT": "Each participant receives a share in proportion to their consumption, recalculated every quarter of an hour.",
+        "EGALITARIAN": "Fixed equal",
+        "EGALITARIAN_HINT": "Each participant receives the same share.",
+        "SPECIFIC": "Fixed specific (percentages of your choice)",
+        "SPECIFIC_HINT": "You choose each participant's percentage. A share of 0% is allowed."
+      },
+      "ITERATIONS": {
+        "ITERATION_TITLE": "Iteration {{number}}",
+        "ADD_ITERATION": "Add an iteration",
+        "ADD_ITERATION_HINT": "One more iteration shares what the previous one could not hand out.",
+        "SHARES_LABEL": "Percentage of each participant",
+        "SHARES_TOTAL": "Total: {{total}}",
+        "ADVANCED": "Advanced options",
+        "INJECTION_HINT": "Share of the injection still available that the iteration hands out. The rest goes to the next iteration.",
+        "INJECTION_SETTLED": "A previous iteration already hands out the whole injection: this one receives all the surplus."
+      },
       "PARTICIPANTS_SOURCE": {
         "LEGEND": "How do you want to define the participants?",
         "MANUAL": "Manually",
@@ -899,9 +969,9 @@
       "COLUMNS": {
         "ITERATION_NUMBER_LABEL": "Iteration no.",
         "ITERATION_TOOLTIP": "Number of the iteration in the sequence",
-        "VA_PERCENTAGE_LABEL": "VA Percentage",
+        "VA_PERCENTAGE_LABEL": "Injection percentage",
         "VA_PERCENTAGE_SHORT_LABEL": "% VA",
-        "VA_PERCENTAGE_TOOLTIP": "Injection value allocated to this iteration (in %)",
+        "VA_PERCENTAGE_TOOLTIP": "Share of the injection still available that this iteration hands out (in %). What is not handed out or not consumed goes to the next one.",
         "CONSUMER_LABEL": "Consumers",
         "CONSUMER_NAME_LABEL": "Name",
         "CONSUMER_VAP_LABEL": "VAP",
@@ -930,6 +1000,7 @@
       "ADD_BUTTON_LABEL": "Add",
       "NAME_LABEL": "Name",
       "DESCRIPTION_LABEL": "Description",
+      "CONFORMITY_LABEL": "Compliance",
       "PAGINATED_TEMPLATE_LIST": "Page {{ page }} of {{ total_pages }} ({{ total }} keys)",
       "EMPTY": "No key found"
     },
@@ -1024,6 +1095,17 @@
     }
   },
   "MEMBER": {
+    "FIELDS": {
+      "NAME": "Name",
+      "IBAN": "IBAN",
+      "NRN": "National register number",
+      "EMAIL": "Email address",
+      "VAT_NUMBER": "VAT number",
+      "MANAGER": "Manager",
+      "HOME_ADDRESS": "Home address",
+      "BILLING_ADDRESS": "Billing address",
+      "SUB_TYPE_ROW": "Details of the record"
+    },
     "VIEW": {
       "MEMBER_TITLE": "Member",
       "BACK_TO_LIST": "Back to member list",
@@ -1042,6 +1124,8 @@
       "IDENTIFICATION_TITLE": "Identification",
       "CONTACT_TITLE": "Contact",
       "INVITATIONS": {
+        "NO_EMAIL_HINT": "Add an email address to the record to invite this member.",
+        "NO_MANAGER_HINT": "Add a manager to the record to invite this company.",
         "NO_INVITE_LABEL": "No invitation",
         "PENDING_LABEL": "Pending",
         "ACCEPTED_LABEL": "Accepted",
@@ -1145,6 +1229,12 @@
       "STATUS_LABEL": "Status",
       "FILTER_BY_STATUS_LABEL": "Filter by status",
       "SELECT_A_STATUS_PLACEHOLDER": "Select a status",
+      "RECORD_LABEL": "Record",
+      "SELECT_A_RECORD_PLACEHOLDER": "Complete and incomplete",
+      "RECORD": {
+        "INCOMPLETE_LABEL": "Incomplete",
+        "COMPLETE_LABEL": "Complete"
+      },
       "NO_MEMBER_FOUND_LABEL": "No member found",
       "PAGE_REPORT_TEMPLATE_MEMBER_LABEL": "Page {{ page }} of {{ total_pages }} ({{ total }} members)",
       "INVITE_MEMBER_HEADER": "Invite a member",
@@ -1180,8 +1270,12 @@
       "UPLOAD_DOCUMENT_BUTTON_LABEL": "Upload this document"
     },
     "ADD": {
+      "OPTIONAL_HINT": "Only the fields marked with * are required. The others can be completed later.",
+      "TO_COMPLETE": "(to complete)",
+      "EMPTY_FIELDS_REMINDER": "These details are still empty. You can save now and complete them later:",
       "ADDRESS": {
         "BACK_TO_PERSONAL_INFORMATIONS": "Back to personal information",
+        "OPTIONAL_HINT": "Optional. An address must be complete: street, number, postcode and city.",
         "HOUSE_ADDRESS_TITLE": "Home address",
         "SAME_ADDRESS_FOR_BILLING_CHECKBOX_LABEL": "Same address for billing",
         "BILLING_ADDRESS_TITLE": "Billing address",
@@ -1221,6 +1315,7 @@
         "COMPANY_NAME_LABEL": "Name",
         "VAT_NUMBER_LABEL": "VAT no.",
         "GUARDIAN_TITLE": "Guardian information",
+        "GUARDIAN_HINT": "Optional. A manager must be complete; only the phone number may stay empty.",
         "VALIDATE_INFORMATION_FORM_BUTTON": "Validate",
         "ERROR": {
           "SOCIAL_SECURITY_NUMBER": "The National register number is invalid"
@@ -1267,6 +1362,20 @@
     }
   },
   "METER": {
+    "FIELDS": {
+      "ADDRESS": "Address",
+      "METER_NUMBER": "Meter no.",
+      "GRD": "Network operator",
+      "HOLDER": "Holder",
+      "INJECTION_STATUS": "Injection status",
+      "TOTAL_GENERATING_CAPACITY": "Generating capacity",
+      "PRODUCTION_CHAIN": "Generation type"
+    },
+    "FORM": {
+      "SKIP": "Skip",
+      "TO_COMPLETE": "(to complete)",
+      "EMPTY_REMINDER": "These details are still empty. You can save now and complete them later: {{ fields }}."
+    },
     "METER_LABEL": "Meter",
     "ADDRESS": {
       "STREET_NAME_LABEL": "Street",
@@ -1420,6 +1529,14 @@
     "UPDATE_DATA": {
       "SELECT_STATUS": "Select a status",
       "STATUS_FOLLOWS_PROCEDURE": "This status follows the meter's administrative procedure: it changes as the procedure moves on.",
+      "PLANNED_RECORD": "A record is already planned from {{date}}. A new record can only start after that date, and the form starts from its values. To change the configuration earlier, first edit or delete that record in the \"Future data\" tab.",
+      "PLANNED_RECORDS": "{{count}} records are already planned, the last one from {{date}}. A new record can only start after that date, and the form starts from the values of the last one. To change the configuration earlier, first edit or delete those records in the \"Future data\" tab.",
+      "START_DATE_FROM": "From {{min}}",
+      "START_DATE_BETWEEN": "Between {{min}} and {{max}}",
+      "START_DATE_UNTIL": "Until {{max}}",
+      "NOTIFIED_ENTRY": "This meter's entry into the operation has already been sent to the DSO or the regulator. If you change the date here, a corrective draft is prepared in the administrative space: check it, then send it to pass on the new date.",
+      "NOTIFIED_ENTRY_DATED": "This meter's entry into the operation has already been sent to the DSO or the regulator, for {{date}}. If you change the date here, a corrective draft is prepared in the administrative space: check it, then send it to pass on the new date.",
+      "PENDING_EXIT": "This meter's exit from the operation has an administrative procedure under way. If you change the date here, the procedure follows: still a draft, it takes the new date; already sent to the DSO or the regulator, a corrective draft is prepared in the administrative space, to check and then send.",
       "ENERGY_CHARACTERISTIC_TITLE": "Energy characteristics",
       "FINANCIAL_CHARACTERISTIC_TITLE": "Financial characteristics",
       "START_DATE_METER_LABEL": "Start date",
@@ -1462,6 +1579,8 @@
       "NO_OWNER_FOUND_LABEL": "No assigned holder"
     },
     "FULL": {
+      "COMPLETE_HEADER": "Complete the meter",
+      "COMPLETE_SUCCESS_LABEL": "Meter completed",
       "BACK_TO_LIST": "Back to list",
       "MODIFY_BUTTON_LABEL": "Modify",
       "METER_INFORMATION_TITLE": "Meter information",
@@ -1488,6 +1607,19 @@
       "METER_DATA_UPDATE_SUCCESS_LABEL": "Meter data successfully updated",
       "METER_DEACTIVATE_HEADER": "Meter deactivation",
       "METER_DEACTIVATED_SUCCESS_LABEL": "Meter successfully deactivated",
+      "CORRECT_START_LABEL": "Correct the start date",
+      "CORRECT_START_SUCCESS_LABEL": "Start date corrected successfully",
+      "FUTURE": {
+        "EDIT_BUTTON_LABEL": "Edit",
+        "DELETE_BUTTON_LABEL": "Delete",
+        "EDIT_HEADER": "Edit the upcoming record",
+        "EDIT_SUCCESS_LABEL": "Upcoming record updated successfully",
+        "DELETE_HEADER": "Delete the upcoming record",
+        "DELETE_MESSAGE": "The record starting on {{date}} will be deleted, and the previous one extended to cover its period. Continue?",
+        "DELETE_FIRST_MESSAGE": "The record starting on {{date}} will be deleted. None comes before it: the meter will have no configuration until the next record. Continue?",
+        "DELETE_SUCCESS_LABEL": "Upcoming record deleted successfully",
+        "ONLY_RECORD_HINT": "This is the meter's only record: it can be edited, not deleted."
+      },
       "CONSUMPTION_FILE_PREFIX": "consumption_",
       "CHART": {
         "Y_TITLE_CONSUMPTION": "Consumption (kWh)",
@@ -1499,6 +1631,13 @@
       }
     },
     "LIST": {
+      "RECORD_LABEL": "Record",
+      "SELECT_A_RECORD_PLACEHOLDER": "Complete and incomplete",
+      "RECORD": {
+        "INCOMPLETE_LABEL": "Incomplete",
+        "COMPLETE_LABEL": "Complete"
+      },
+      "NO_ADDRESS": "No address",
       "METERS_TITLE": "Meters",
       "SUBTITLE": "Track and administer the meters connected to your community",
       "ADD_BUTTON_LABEL": "Add",
@@ -1578,6 +1717,35 @@
       "CER": "REC",
       "CEC": "CEC"
     },
+    "TERRITORY": {
+      "HINT_LOCAL": "A sharing within a building is limited to that building, so to a single municipality.",
+      "HINT_CER": "A renewable energy community (REC) acts in a single municipality. It may cover several when the regulation allows it: the ground is then required.",
+      "HINT_CEC": "A citizen energy community (CEC) has no geographic limit: give the municipalities, and if you wish the neighbourhoods, where it acts.",
+      "MUNICIPALITY_LABEL_LOCAL": "Municipality of the building",
+      "ERROR_BUILDING_SINGLE": "A sharing within a building covers a single municipality: remove the others.",
+      "BASIS_LABEL": "Ground for covering several municipalities",
+      "BASIS_PLACEHOLDER": "Choose the ground",
+      "BASIS_SOURCE": "Walloon Government Order of 17 March 2023, art. 24. The community declares the ground; the application does not check it.",
+      "ERROR_BASIS_REQUIRED": "A REC covers a single municipality unless a regulatory ground applies: choose it, or keep only one municipality.",
+      "BASIS": {
+        "HV_SUBSTATION": "Participants and installations downstream of the same high-voltage substation",
+        "INSTALLATION_ACROSS_MUNICIPALITIES": "Production installation spanning several municipalities",
+        "WIND_TURBINE_NEARBY": "Wind turbine within 9 km of a neighbouring municipality"
+      },
+      "DISTRICTS_HINT": "Optional: name the neighbourhoods where the operation acts in each municipality.",
+      "DISTRICTS_LABEL": "Neighbourhoods in {{municipality}}",
+      "DISTRICTS_PLACEHOLDER": "Type a neighbourhood, then Enter",
+      "BUILDING_SECTION": "Building address",
+      "BUILDING_HINT": "Optional. It is never published: the public directory only shows the municipality. It lets the application flag a meter added from somewhere else.",
+      "BUILDING_PARTIAL": "Fill in the street, number, postcode and city, or clear the address.",
+      "ADDRESS": {
+        "STREET": "Street",
+        "NUMBER": "Number",
+        "SUPPLEMENT": "Supplement",
+        "POSTCODE": "Postcode",
+        "CITY": "City"
+      }
+    },
     "ADD": {
       "NAME_LABEL": "Name",
       "TYPE_LABEL": "Type",
@@ -1606,6 +1774,8 @@
       "NO_METERS_FOUND_LABEL": "No meter found",
       "PAGE_REPORT_TEMPLATE_METER_LABEL": "Page {{ page }} of {{ total_pages }} ({{ total }} meters)",
       "START_DATE_METERS_LABEL": "Start date",
+      "ALREADY_AUTHORISED_LABEL": "The DSO already authorises these meters",
+      "ALREADY_AUTHORISED_HINT": "Tick this if the DSO has already been sharing them since this date: they are active from that day and no procedure is prepared. Otherwise, they wait for the DSO's approval.",
       "VALIDATE_BUTTON_LABEL": "Validate",
       "ADDRESS_LABEL": "Address",
       "ADDRESS": {
@@ -1630,6 +1800,12 @@
           "WAITING_FOR_GRD_ACCEPTANCE_LABEL": "Pending DSO approval",
           "WAITING_FOR_MANAGER_ACCEPTANCE_LABEL": "Pending manager approval"
         }
+      },
+      "OUTSIDE_TERRITORY": {
+        "TITLE": "{{count}} selected meter(s) seem to lie outside the operation's territory",
+        "OUTSIDE_BUILDING": "address differs from the building's",
+        "OUTSIDE_MUNICIPALITIES": "postcode of no covered municipality",
+        "HINT": "You can still add them if the recorded address is approximate."
       }
     },
     "VIEW": {
@@ -1686,6 +1862,9 @@
         "DELETE_BUTTON_LABEL": "Delete",
         "HARD_DELETE_BUTTON_LABEL": "Delete completely",
         "HARD_DELETE_CONFIRM_LABEL": "This meter has not started yet. Delete it completely from this sharing operation?",
+        "CHANGE_DATE_BUTTON_LABEL": "Change the date",
+        "CHANGE_DATE_HEADER": "Change the start date",
+        "CHANGE_DATE_LABEL": "New start date of meter {{ean}}",
         "FILTER_PAST_FROM_LABEL": "From",
         "FILTER_PAST_TO_LABEL": "To",
         "FILTER_FUTURE_AT_LABEL": "On date",
@@ -1719,6 +1898,7 @@
         "SELECT_FILE_DRAG_N_DROP_LABEL": "Drag and drop a file here or click to select a file",
         "SELECTED_FILE_LABEL": "Selected file",
         "UPLOAD_BUTTON_LABEL": "Upload",
+        "UPLOAD_FORMATS_HINT": "RESA: the monthly .xlsx workbook. ORES: the two monthly files (consumption and production), one after the other in any order, preferably as the .csv files you received.",
         "UPLOAD_SUCCESS_LABEL": "File successfully received",
         "UPLOAD_TITLE": "Upload Consumption Data",
         "SELECT_DATES_HINT": "Select a date range and click Search to view consumption data",
@@ -1757,7 +1937,9 @@
       "REGULATORY": {
         "UNNOTIFIED": "{{count}} change(s) not yet notified to the DSO or the regulator.",
         "OPEN_DRAFT": "See the procedure"
-      }
+      },
+      "PROXIMITY_BASIS_LABEL": "Ground",
+      "BUILDING_LABEL": "Building"
     },
     "LIST": {
       "SHARING_OPERATION_TITLE": "Sharing operation",
@@ -2139,13 +2321,6 @@
     "KEY_NONE": "No allocation key exists yet. Create one first.",
     "SIMULATION_NAME_LABEL": "Run name",
     "SIMULATION_NAME_PLACEHOLDER": "Q2 2026 stress test",
-    "INJECTION_NAME_LABEL": "Injection column name",
-    "INJECTION_NAME_PLACEHOLDER": "production",
-    "INJECTION_NAME_HELP": "Name of the column in the file that holds the produced (injected) energy values.",
-    "FILE_LABEL": "Consumption / production file",
-    "FILE_DROP_PROMPT": "Drop your data file or browse",
-    "FILE_HINT": "CSV or XLSX, up to 25 MB. One column per consumer, named as in the key.",
-    "FILE_CLEAR": "Remove file",
     "SUBMIT": "Run simulation",
     "RUNS_TITLE": "Simulation runs",
     "EMPTY_STATE": "No simulation yet. Launch your first run above.",
@@ -2167,10 +2342,6 @@
       "KEYS_FAILED": "Could not load the allocation keys.",
       "KEY_REQUIRED": "Please pick an allocation key.",
       "NAME_REQUIRED": "Please provide a name for this run.",
-      "FILE_REQUIRED": "Please pick a CSV or XLSX file.",
-      "FILE_EMPTY": "The selected file is empty.",
-      "FILE_TOO_LARGE": "File is too large (max 25 MB).",
-      "FILE_TYPE": "Only CSV and XLSX files are accepted.",
       "TIMESERIES_FAILED": "Could not load the time-series data."
     },
     "RESULTS": {
@@ -2185,10 +2356,12 @@
       },
       "PENDING_TITLE": "This simulation is still running. Results will appear shortly.",
       "FAILED_TITLE": "This simulation failed.",
+      "OUTDATED_TITLE": "These figures come from the former calculation method.",
+      "OUTDATED_DETAIL": "Pro rata at iterations 2 and 3 is now based on the remaining consumption. The surplus and the sharing rate now cover the whole injection. Run the simulation again to get up-to-date values.",
       "ITERATIONS_TITLE": "Per-iteration breakdown",
       "ITERATION_LABEL": "Iteration {{number}}",
       "METRICS": {
-        "ALLOCATION": "Allocation",
+        "INJECTION": "Injection shared",
         "SELF_CONSUMPTION": "Self-consumption",
         "SURPLUS": "Surplus",
         "SELF_SUFFICIENCY": "Self-sufficiency",
@@ -2225,19 +2398,13 @@
     "TIMEOUT_PREFIX": "Up to",
     "GENERATION_NAME_LABEL": "Generation name",
     "GENERATION_NAME_PLACEHOLDER": "Q2 2026 run",
-    "INJECTION_NAME_LABEL": "Injection column name",
-    "INJECTION_NAME_PLACEHOLDER": "production",
-    "INJECTION_NAME_HELP": "Name of the column in the file that holds the injected (production) energy values.",
-    "FILE_LABEL": "Source file",
-    "FILE_DROP_PROMPT": "Drop your input file or browse",
-    "FILE_HINT": "CSV or XLSX, up to 25 MB.",
-    "FILE_CLEAR": "Remove file",
     "INPUTS_TITLE": "Algorithm inputs",
     "ADVANCED_OPTIONS": "Advanced options",
     "SUBMIT": "Start generation",
     "GENERATIONS_TITLE": "Generations",
     "EMPTY_STATE": "No generations yet. Start your first run above.",
     "NO_KEYS_YET": "No keys produced yet. The worker may still be running.",
+    "FAILED_TITLE": "This generation failed.",
     "KEY_DETAIL_UNAVAILABLE": "Detail is unavailable for this key.",
     "SURPLUS_LABEL": "Surplus",
     "SAVE_KEY": "Save key to /keys",
@@ -2265,10 +2432,6 @@
     "ERRORS": {
       "ALGORITHMS_FAILED": "Could not load the algorithm list.",
       "GENERATION_NAME_REQUIRED": "Please provide a name for this generation.",
-      "FILE_REQUIRED": "Please pick a CSV or XLSX file.",
-      "FILE_EMPTY": "The selected file is empty.",
-      "FILE_TOO_LARGE": "File is too large (max 25 MB).",
-      "FILE_TYPE": "Only CSV and XLSX files are accepted.",
       "MIN_VALUE": "Must be at least {{ min }}.",
       "MAX_VALUE": "Must be at most {{ max }}."
     },
@@ -2443,6 +2606,8 @@
         },
         "change": {
           "deferred": "Change deferred to the next procedure",
+          "deferral_carried": "Change deferral kept after a date change",
+          "deferral_lost": "Change deferral lost: the change is back in the draft",
           "excluded": "Change excluded from the procedures"
         }
       },
@@ -3081,7 +3246,8 @@
           "YES": "Yes",
           "NO": "No"
         },
-        "MARK_SENT_HINT": "Generate the final versions before marking the procedure as sent."
+        "MARK_SENT_HINT": "Generate the final versions before marking the procedure as sent.",
+        "BASELINE_PENDING": "The starting state is not confirmed yet. Confirm it first if you can: a step you mark as sent beforehand reaches its recipient first, and that order can no longer be corrected."
       },
       "RESPONSE": {
         "TITLE": "Add a response",
@@ -3449,9 +3615,9 @@
       "INVITATION": "You are invited to join “{{community}}”",
       "MANAGER_INVITATION": "You are invited to manage “{{community}}”",
       "INVITATION_ACTION": "View invitation",
-      "RECORD_ONE": "{{field}} is missing from your record in “{{community}}”",
-      "RECORD_MANY": "{{field}} and {{others}} more detail(s) are missing from your record in “{{community}}”",
-      "RECORD_ACTION": "Complete",
+      "RECORD_ONE": "{{field}} is missing from your record in “{{community}}”. Send it to the community's manager, who completes the record.",
+      "RECORD_MANY": "{{field}} and {{others}} more detail(s) are missing from your record in “{{community}}”. Send them to the community's manager, who completes the record.",
+      "RECORD_ACTION": "View my record",
       "SIGNATURE": "You have {{count}} document(s) to sign",
       "SIGNATURE_ACTION": "Sign",
       "UNREAD": "You have {{count}} unread notification(s)",
@@ -3502,6 +3668,7 @@
       "NRN": "your national register number",
       "EMAIL": "your email address",
       "VAT_NUMBER": "your VAT number",
+      "MANAGER": "your manager",
       "HOME_ADDRESS": "your address",
       "BILLING_ADDRESS": "your billing address",
       "SUB_TYPE_ROW": "details of your record"
@@ -3527,7 +3694,7 @@
   "CRM_DATA_SOURCE": {
     "SOURCE_LEGEND": "Where does the consumption data come from?",
     "SOURCE_FILE": "Upload a file",
-    "SOURCE_FILE_HINT": "The CSV or Excel file supplied by your grid operator.",
+    "SOURCE_FILE_HINT": "RESA's or ORES's files, or a table of your own. You then say what each column contains.",
     "SOURCE_CRM": "Use the data already recorded",
     "SOURCE_CRM_HINT": "The meter readings already held in OptimCE, for the period you choose.",
     "SOURCE_CRM_SIM_HINT": "The meter readings already held in OptimCE. The key's participants must match the meters' EAN codes.",
@@ -3549,6 +3716,102 @@
       "INCOMPLETE_TITLE": "{{count}} meter(s) have no readings for part of the period:",
       "INCOMPLETE_METER": "{{ean}} — {{missing}} reading(s) missing out of {{expected}}",
       "INCOMPLETE_HINT": "Missing readings will count as zero consumption. The calculation can still run, but the result will be less representative for those meters."
+    }
+  },
+  "CONSUMPTION_FILE": {
+    "LABEL": "Consumption and production files",
+    "DROP_PROMPT": "Drop your files or browse",
+    "ADD_PROMPT": "Add another file",
+    "DROP_HINT": "CSV or Excel, 1 to 3 files, up to 50 MB in total.",
+    "REMOVE": "Remove the file {{name}}",
+    "READING": "Reading the files…",
+    "FORMAT": {
+      "resa": "RESA",
+      "ores": "ORES",
+      "table": "Table"
+    },
+    "KIND": {
+      "consumption": "consumption",
+      "injection": "production"
+    },
+    "SUMMARY": {
+      "PERIOD": "{{from}} to {{to}}",
+      "NO_PERIOD": "unknown period (no date column)",
+      "SERIES": "{{consumption}} consumption column(s) and {{injection}} production column(s)",
+      "SERIES_UNKNOWN": "{{count}} column(s) to identify",
+      "ROWS": "{{count}} quarter-hour(s)"
+    },
+    "WARNINGS": {
+      "WITHOUT_EAN": "{{count}} column(s) of the RESA workbook name no EAN code and were left out: those meters are not in the data below.",
+      "FILLED": "{{count}} reading(s) are missing, {{share}} of the values. The calculation will count those quarter-hours as 0 kWh: the result will be less reliable for the meters concerned.",
+      "RESTORED": "{{count}} value(s) had lost their decimal separator (often after being saved in Excel) and were corrected. Check that the kWh totals below are plausible."
+    },
+    "ERRORS": {
+      "REQUIRED": "Please add at least one file.",
+      "TYPE": "Only CSV and Excel files (.csv, .xlsx, .xls) are accepted.",
+      "EMPTY": "This file contains no readings.",
+      "TOO_LARGE": "Files are too large: 50 MB maximum in total. Use a shorter period.",
+      "TOO_MANY": "Three files at most. Remove one before adding another.",
+      "UNREADABLE": "The content of this file could not be understood.",
+      "FAILED": "The files could not be read right now. Please try again in a moment."
+    },
+    "FORMAT_HELP": {
+      "TITLE": "Which files can you use?",
+      "RESA": "the monthly Excel workbook, as RESA sends it to you.",
+      "ORES": "the consumption file and the production file, in CSV or Excel, as ORES sends them to you. Add both: the calculation needs the production.",
+      "TEMPLATE_NAME": "OptimCE template",
+      "TEMPLATE": "a table you fill in yourself, with one column per meter.",
+      "DOWNLOAD_XLSX": "Download the Excel template",
+      "DOWNLOAD_CSV": "Download the CSV template",
+      "UNIT": "All values are in kWh per quarter-hour.",
+      "SIZE": "You can add up to 3 files, 50 MB in total.",
+      "EXAMPLE": "See an example of the template",
+      "EXAMPLE_ROWS": "One row per quarter-hour. The first column gives the start of the quarter-hour: in UTC as here, or in Belgian time written as 01/03/2025 12:15.",
+      "EXAMPLE_COLUMNS": "One column per meter: \"consumption:\" followed by the EAN code for what the meter draws, \"injection:\" followed by the EAN code for what it injects.",
+      "EXAMPLE_OTHER_NAMES": "A table with other column names is accepted too: you then say what each column contains."
+    },
+    "MAPPING": {
+      "TITLE": "Match the file's columns",
+      "HINT_SIMULATION": "For each participant of the key, choose the column that holds its consumption. Identical names are already matched.",
+      "HINT_GENERATION": "Choose the meters that will be part of the key and the name they will carry in it. Preferably keep the EAN code as the name: it is what lets each member find their share.",
+      "PRODUCTION_LABEL": "Production to share",
+      "PRODUCTION_HINT": "If you choose several columns, they are added together.",
+      "PRODUCTION_PLACEHOLDER": "Choose one or more columns",
+      "PRODUCTION_SELECTED": "{0} columns chosen",
+      "PRODUCTION_ABSENT": "These files contain no production. Add the production file as well.",
+      "PARTICIPANTS_LABEL": "Participants of the key",
+      "PICK_KEY": "Pick an allocation key to match its participants with the file's columns.",
+      "KEY_EMPTY": "This key has no participants.",
+      "COLUMN_OF": "Column of {{participant}}",
+      "COLUMN_PLACEHOLDER": "Choose a column",
+      "CONSUMERS_LABEL": "Consumers of the future key",
+      "HEAD_PARTICIPANT": "Participant",
+      "HEAD_COLUMN": "Column of the file",
+      "HEAD_NAME": "Name in the key",
+      "NAME_OF": "Name in the key for {{column}}",
+      "NO_PRODUCTION": "Choose at least one production column.",
+      "UNMATCHED": "{{count}} participant(s) have no column yet.",
+      "NO_CONSUMER": "Choose at least one consumer.",
+      "BLANK_NAME": "Every chosen consumer must have a name.",
+      "REPEATED_NAME": "Name used more than once: {{names}}",
+      "REPEATED_COLUMN": "Column used more than once: {{columns}}",
+      "COMPLETE": "Everything is matched, you can start the calculation.",
+      "IGNORED": "Unused columns of the file: {{count}}"
+    },
+    "RUN_MAPPING": {
+      "TITLE": "Columns used from the file",
+      "PRODUCTION": "Production:",
+      "PARTICIPANT": "Participant",
+      "COLUMN": "Column of the file"
+    },
+    "RUN_ERRORS": {
+      "FILE_UNSUPPORTED_FORMAT": "This type of file is not supported. Use a CSV or Excel (.xlsx) file.",
+      "FILE_EMPTY": "The file contains no readings.",
+      "FILE_INJECTION_COLUMN_NOT_FOUND": "Production column not found in the file: {{columns}}",
+      "FILE_CONSUMER_COLUMNS_MISSING": "Consumer columns not found in the file: {{columns}}",
+      "PARTICIPANTS_WITHOUT_COLUMN": "The key has changed since the launch: these participants have no column: {{participants}}. Start the simulation again.",
+      "FILE_NON_NUMERIC_VALUE": "A value is not a number: column {{column}}, data row {{row}}.",
+      "FILE_UNREADABLE": "The file could not be read."
     }
   },
   "ADDRESS_LOOKUP": {

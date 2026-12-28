@@ -72,3 +72,20 @@
     min-width: 600px;
   }
 }
+
+.advanced-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  background: none;
+  padding: 0.25rem 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--p-primary-700);
+  cursor: pointer;
+}
+
+.advanced-toggle:hover {
+  text-decoration: underline;
+}

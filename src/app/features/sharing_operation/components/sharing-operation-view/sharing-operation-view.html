@@ -333,7 +333,12 @@
             <div class="md:col-span-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="field-label">
-                  {{ 'SHARING_OPERATION.VIEW.MUNICIPALITIES_LABEL' | translate }}
+                  {{
+                    (op.type === SharingOperationType.LOCAL
+                      ? 'SHARING_OPERATION.TERRITORY.MUNICIPALITY_LABEL_LOCAL'
+                      : 'SHARING_OPERATION.VIEW.MUNICIPALITIES_LABEL'
+                    ) | translate
+                  }}
                 </span>
                 <p-button
                   [text]="true"
@@ -346,15 +351,36 @@
                 />
               </div>
               @if (op.municipalities && op.municipalities.length > 0) {
-                <div class="flex flex-wrap gap-1 mt-1">
+                <div class="flex flex-wrap gap-1 mt-1" data-testid="op-view__list--municipalities">
                   @for (m of op.municipalities; track m.nis_code) {
-                    <p-tag [value]="m.fr_name" severity="info" />
+                    <p-tag [value]="municipalityWithDistricts(m)" severity="info" />
                   }
                 </div>
               } @else {
                 <span class="field-empty">--</span>
               }
+              @if (op.proximity_basis) {
+                <span
+                  class="text-xs text-surface-500 block mt-2"
+                  data-testid="op-view__text--proximity-basis"
+                >
+                  {{ 'SHARING_OPERATION.VIEW.PROXIMITY_BASIS_LABEL' | translate }} :
+                  {{ proximityBasisKey(op.proximity_basis) | translate }}
+                </span>
+              }
             </div>
+            @if (op.type === SharingOperationType.LOCAL) {
+              <div class="md:col-span-2" data-testid="op-view__field--building">
+                <span class="field-label">
+                  {{ 'SHARING_OPERATION.VIEW.BUILDING_LABEL' | translate }}
+                </span>
+                @if (op.building_address) {
+                  <span class="field-value" [innerHTML]="op.building_address | address"></span>
+                } @else {
+                  <span class="field-empty">--</span>
+                }
+              </div>
+            }
           </div>
         </p-card>
 

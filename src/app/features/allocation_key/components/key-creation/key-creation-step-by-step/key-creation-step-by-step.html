@@ -227,7 +227,7 @@
                     <div class="flex items-center gap-2.5">
                       <i class="pi pi-sliders-h text-primary-500 text-lg"></i>
                       <h3 class="font-semibold text-base text-surface-800 m-0">
-                        Iteration {{ i + 1 }}
+                        {{ 'KEY.CREATE.ITERATIONS.ITERATION_TITLE' | translate: { number: i + 1 } }}
                       </h3>
                     </div>
                     @if (formIterations().length > 1) {
@@ -243,66 +243,153 @@
                   </div>
 
                   <form [formGroup]="iterForm" class="form-section">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <!-- Key type -->
-                      <div class="flex flex-col gap-2">
-                        <span class="field-label">
-                          {{ 'KEY.CREATE.KEY_TYPE_LABEL' | translate }} *
-                        </span>
-                        <div class="flex gap-4">
-                          <div class="flex items-center gap-2">
+                    <!-- Key type -->
+                    <fieldset class="source-picker">
+                      <legend class="field-label mb-2 block">
+                        {{ 'KEY.CREATE.KEY_TYPE_LABEL' | translate }} *
+                      </legend>
+                      <div class="source-picker__options key-types">
+                        @for (option of typeOptions(); track option.value) {
+                          <div
+                            class="source-option"
+                            [class.source-option--active]="iterForm.value.type === option.value"
+                          >
                             <p-radioButton
-                              [inputId]="'type_' + i + '_1'"
-                              value="1"
+                              [inputId]="'type_' + i + '_' + option.value"
+                              [value]="option.value"
                               formControlName="type"
-                              [attr.data-testid]="'key-creation__radio--type-prorata--' + i"
-                            ></p-radioButton>
-                            <label [for]="'type_' + i + '_1'" class="text-sm text-surface-700">
-                              {{ 'KEY.CREATE.PRORATA_LABEL' | translate }}
+                              (onClick)="onTypeChange(i)"
+                              [attr.data-testid]="
+                                'key-creation__radio--type-' + option.testId + '--' + i
+                              "
+                            />
+                            <label [for]="'type_' + i + '_' + option.value">
+                              <span class="source-option__title">
+                                {{ 'KEY.CREATE.TYPE.' + option.type | translate }}
+                              </span>
+                              <span class="source-option__hint">
+                                {{ 'KEY.CREATE.TYPE.' + option.type + '_HINT' | translate }}
+                                @if (option.type === 'SPECIFIC') {
+                                  {{ specificNote() }}
+                                }
+                              </span>
                             </label>
                           </div>
-                          <div class="flex items-center gap-2">
-                            <p-radioButton
-                              [inputId]="'type_' + i + '_2'"
-                              value="2"
-                              formControlName="type"
-                              [attr.data-testid]="'key-creation__radio--type-egalitarian--' + i"
-                            ></p-radioButton>
-                            <label [for]="'type_' + i + '_2'" class="text-sm text-surface-700">
-                              {{ 'KEY.CREATE.EGALITARIAN_LABEL' | translate }}
-                            </label>
-                          </div>
-                        </div>
-                        <app-error-handler controlName="type"></app-error-handler>
+                        }
                       </div>
+                      <app-error-handler controlName="type"></app-error-handler>
+                    </fieldset>
 
-                      <!-- Injection percentage -->
-                      <div class="flex flex-col gap-1">
-                        <label for="injection_percentage_{{ i }}" class="field-label">
+                    <!-- The participants' percentages, for a fixed specific key -->
+                    @if (isSpecific(iterForm)) {
+                      <div class="mt-4" formArrayName="shares">
+                        <div class="flex items-center justify-between gap-3 mb-2">
+                          <span class="field-label">
+                            {{ 'KEY.CREATE.ITERATIONS.SHARES_LABEL' | translate }}
+                          </span>
+                          <span
+                            class="text-sm font-semibold text-surface-700"
+                            [attr.data-testid]="'key-creation__text--shares-total--' + i"
+                          >
+                            {{
+                              'KEY.CREATE.ITERATIONS.SHARES_TOTAL'
+                                | translate: { total: sharesTotal(iterForm) }
+                            }}
+                          </span>
+                        </div>
+                        <div class="shares-list">
+                          @for (_ of sharesOf(iterForm).controls; track $index) {
+                            <div class="flex flex-col gap-1 min-w-0">
+                              <label
+                                [for]="'share_' + i + '_' + $index"
+                                class="text-sm text-surface-700 truncate"
+                                [title]="consumers[$index].name"
+                              >
+                                {{ consumers[$index].name }}
+                              </label>
+                              <p-inputNumber
+                                [inputId]="'share_' + i + '_' + $index"
+                                class="w-full"
+                                [formControlName]="$index"
+                                [minFractionDigits]="0"
+                                [maxFractionDigits]="4"
+                                suffix=" %"
+                                placeholder="0 %"
+                                [attr.data-testid]="
+                                  'key-creation__input--share--' + i + '--' + $index
+                                "
+                              ></p-inputNumber>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Injection percentage -->
+                    @if (showAdvanced()) {
+                      <div class="flex flex-col gap-1 mt-4 max-w-md">
+                        <label [for]="'injection_percentage_' + i" class="field-label">
                           {{ 'KEY.CREATE.INJECTION_PERCENTAGE_LABEL' | translate }} *
                         </label>
                         <p-inputNumber
-                          id="injection_percentage_{{ i }}"
+                          [inputId]="'injection_percentage_' + i"
                           class="w-full"
                           formControlName="inj_percentage"
+                          [minFractionDigits]="0"
+                          [maxFractionDigits]="4"
                           [attr.data-testid]="'key-creation__input--inj-percentage--' + i"
                         ></p-inputNumber>
+                        <small class="text-surface-600">
+                          @if (isSettled(iterForm)) {
+                            {{ 'KEY.CREATE.ITERATIONS.INJECTION_SETTLED' | translate }}
+                          } @else {
+                            {{ 'KEY.CREATE.ITERATIONS.INJECTION_HINT' | translate }}
+                            {{ injectionNote() }}
+                          }
+                        </small>
                         <app-error-handler controlName="inj_percentage"></app-error-handler>
                       </div>
-                    </div>
+                    }
                   </form>
                 </div>
               }
 
-              @if (displayErrorInj()) {
-                <div
-                  class="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-                  data-testid="key-creation__error--inj-sum"
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                @if (canAddIteration()) {
+                  <p-button
+                    [outlined]="true"
+                    icon="pi pi-plus"
+                    severity="primary"
+                    label="{{ 'KEY.CREATE.ITERATIONS.ADD_ITERATION' | translate }}"
+                    (click)="addIteration()"
+                    data-testid="key-creation__btn--add-iteration"
+                  ></p-button>
+                  <span class="text-sm text-surface-600 flex-1 min-w-48">
+                    {{ 'KEY.CREATE.ITERATIONS.ADD_ITERATION_HINT' | translate }}
+                  </span>
+                }
+                <button
+                  type="button"
+                  class="advanced-toggle"
+                  (click)="toggleAdvanced()"
+                  [attr.aria-expanded]="showAdvanced()"
+                  data-testid="key-creation__btn--advanced"
                 >
-                  <i class="pi pi-exclamation-triangle"></i>
-                  {{ 'KEY.CREATE.SUM_MUST_BE_100_LABEL' | translate }}
-                </div>
-              }
+                  <i
+                    class="pi"
+                    [class.pi-chevron-down]="showAdvanced()"
+                    [class.pi-chevron-right]="!showAdvanced()"
+                    aria-hidden="true"
+                  ></i>
+                  {{ 'KEY.CREATE.ITERATIONS.ADVANCED' | translate }}
+                </button>
+              </div>
+
+              <app-key-conformity
+                [conformity]="live().conformity"
+                [pending]="live().pending"
+                [unavailable]="live().unavailable"
+              />
             </div>
 
             <div class="flex justify-between mt-4">

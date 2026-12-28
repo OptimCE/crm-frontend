@@ -434,6 +434,68 @@ describe('MeterCreation', () => {
     });
   });
 
+  // ── 3b. The core only ─────────────────────────────────────────────
+
+  describe('a meter recorded with its core only', () => {
+    function fillCore(): void {
+      component.metersForm.patchValue({
+        EAN: '541448200000000001',
+        tarifGroup: { id: 1, name: 'Low Voltage' },
+        readingFrequency: { id: 1, name: 'Monthly' },
+        rate: { id: 1, name: 'Simple' },
+        clientType: { id: 1, name: 'Residential' },
+        dateStart: new Date(2026, 0, 15),
+      });
+    }
+
+    it('is valid with the core alone', () => {
+      fillCore();
+      expect(component.metersForm.valid).toBe(true);
+    });
+
+    it('sends no address, meter number, phases, operator or power, never a 0 or ""', () => {
+      fillCore();
+      component.onSubmit();
+
+      const dto = meterServiceSpy.addMeter.mock.calls[0][0] as CreateMeterDTO;
+      expect(dto.address).toBeUndefined();
+      expect(dto.meter_number).toBeUndefined();
+      expect(dto.phases_number).toBeUndefined();
+      expect(dto.initial_data.grd).toBeUndefined();
+      expect(dto.initial_data.grd_source).toBeUndefined();
+      expect(dto.initial_data.sampling_power).toBeUndefined();
+      expect(dto.initial_data.amperage).toBeUndefined();
+      expect(dto.initial_data.total_generating_capacity).toBeUndefined();
+      expect(dto.initial_data.injection_status).toBeUndefined();
+      expect(dto.initial_data.production_chain).toBeUndefined();
+    });
+
+    it('reminds what the meter page will report missing, without blocking the save', () => {
+      fillCore();
+
+      expect(component.emptyExpectedFields()).toEqual(['address', 'meter_number', 'grd', 'holder']);
+      expect(component.metersForm.valid).toBe(true);
+    });
+
+    it('asks a producer for its injection status and power in the reminder', () => {
+      fillCore();
+      component.metersForm.patchValue({ productionChain: { id: 1, name: 'PV' } });
+
+      expect(component.emptyExpectedFields()).toEqual(
+        expect.arrayContaining(['injection_status', 'total_generating_capacity']),
+      );
+      expect(component.emptyExpectedFields()).not.toContain('production_chain');
+    });
+
+    it('refuses an address given in part', () => {
+      fillCore();
+      component.metersForm.patchValue({ address_postcode: '4000' });
+
+      expect(component.metersForm.get('address_street')?.hasError('required')).toBe(true);
+      expect(component.metersForm.valid).toBe(false);
+    });
+  });
+
   // ── 4. validateStep1 ──────────────────────────────────────────────
 
   describe('validateStep1', () => {
@@ -496,10 +558,10 @@ describe('MeterCreation', () => {
       const dto = meterServiceSpy.addMeter.mock.calls[0][0] as CreateMeterDTO;
       expect(dto.EAN).toBe('541448200000000001');
       expect(dto.meter_number).toBe('MTR-001');
-      expect(dto.address.street).toBe('Rue de la Loi');
-      expect(dto.address.number).toBe('16');
-      expect(dto.address.postcode).toBe('1000');
-      expect(dto.address.city).toBe('Brussels');
+      expect(dto.address?.street).toBe('Rue de la Loi');
+      expect(dto.address?.number).toBe('16');
+      expect(dto.address?.postcode).toBe('1000');
+      expect(dto.address?.city).toBe('Brussels');
       expect(dto.initial_data.status).toBe(MeterDataStatus.INACTIVE);
       expect(dto.initial_data.member_id).toBe(1);
       // Calendar dates must travel as YYYY-MM-DD using the user's local components,
@@ -516,7 +578,7 @@ describe('MeterCreation', () => {
       component.onSubmit();
 
       const dto = meterServiceSpy.addMeter.mock.calls[0][0] as CreateMeterDTO;
-      expect(dto.address.supplement).toBe('B12');
+      expect(dto.address?.supplement).toBe('B12');
     });
 
     it('sends the chosen production chain and injection status', () => {
@@ -1233,13 +1295,29 @@ describe('MeterCreation', () => {
     });
 
     it('opens when step 1 fails on an address control', () => {
-      // The trap this exists to prevent: four of the five inputs are
-      // `Validators.required` and live inside the collapsed block, so marking
-      // them touched while hidden paints the step as invalid with nothing on
-      // screen to fix.
+      // The trap this exists to prevent: once an address is started, its other
+      // parts are required and live inside the collapsed block, so marking them
+      // touched while hidden paints the step as invalid with nothing on screen
+      // to fix.
+      component.metersForm.patchValue({ address_street: 'Rue Test' });
+
       component.validateStep1(vi.fn());
 
       expect(detailsOpen(component)).toBe(true);
+    });
+
+    it('stays collapsed, and lets step 1 pass, without any address: it is optional', () => {
+      component.metersForm.patchValue({
+        EAN: '541448200000000001',
+        tarifGroup: { id: 1, name: 'Low Voltage' },
+        readingFrequency: { id: 1, name: 'Monthly' },
+      });
+      const next = vi.fn();
+
+      component.validateStep1(next);
+
+      expect(detailsOpen(component)).toBe(false);
+      expect(next).toHaveBeenCalledWith(1);
     });
 
     it('stays collapsed when step 1 fails on something that is NOT the address', () => {
@@ -1375,25 +1453,43 @@ describe('MeterCreation rendered', () => {
 
   it('opens the collapsed address block WITH its messages', async () => {
     // The block opens during the submit; handlers created only then would
-    // have missed it and left the four fields blank.
+    // have missed it and left the fields blank. An address is whole or absent:
+    // a street alone asks for the rest.
     fillIdentity();
+    component.metersForm.patchValue({ address_street: 'Rue de la Loi' });
+    await settle();
     expect(detailsOpen(component)).toBe(false);
 
     await pressNext();
 
     expect(detailsOpen(component)).toBe(true);
     expect(byTestId(POSTCODE).closest('[hidden]')).toBeNull();
-    for (const field of [STREET, NUMBER, POSTCODE, CITY]) {
+    expect(fieldError(STREET)).toBe('');
+    for (const field of [NUMBER, POSTCODE, CITY]) {
       expect(fieldError(field)).toBe(REQUIRED);
     }
     expect(onStep2()).toBe(false);
   });
 
-  it('shows the messages of the other step-1 fields too', async () => {
+  it('moves on to step 2 without an address, a meter number or phases', async () => {
+    component.metersForm.patchValue({
+      EAN: '541448200000000001',
+      tarifGroup: { id: 1, name: 'Low Voltage' },
+      readingFrequency: { id: 1, name: 'Monthly' },
+    });
+    await settle();
+
+    await pressNext();
+
+    expect(onStep2()).toBe(true);
+  });
+
+  it('shows the messages of the other step-1 fields too, the core only', async () => {
     await pressNext();
 
     expect(fieldError('meter-creation__input--ean')).toBe(REQUIRED);
-    expect(fieldError('meter-creation__input--meter-number')).toBe(REQUIRED);
+    // Optional since the core-only meter: an empty number is a reminder, not an error.
+    expect(fieldError('meter-creation__input--meter-number')).toBe('');
   });
 
   it('moves on to step 2 when step 1 is complete, without a message', async () => {

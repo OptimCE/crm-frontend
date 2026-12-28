@@ -53,38 +53,100 @@
     </div>
 
     <div class="mb-5">
-      <label for="municipalities" class="field-label mb-2 block">
-        {{ 'SHARING_OPERATION.ADD.MUNICIPALITIES_LABEL' | translate }}
-      </label>
-      <p-autoComplete
-        inputId="municipalities"
-        formControlName="municipalities"
-        [suggestions]="municipalitySuggestions()"
-        (completeMethod)="searchMunicipalities($event)"
-        [multiple]="true"
-        [forceSelection]="true"
-        [delay]="250"
-        dataKey="nis_code"
-        optionLabel="fr_name"
-        styleClass="w-full"
-        appendTo="body"
-        [placeholder]="'SHARING_OPERATION.ADD.MUNICIPALITIES_PLACEHOLDER' | translate"
-        data-testid="op-creation__autocomplete--municipalities"
-      >
-        <ng-template let-m #item>
-          <div class="flex flex-col">
-            <span class="text-sm">{{ m.fr_name }}</span>
-            @if (m.postal_codes && m.postal_codes.length > 0) {
-              <span class="text-xs text-surface-500">{{ m.postal_codes.join(', ') }}</span>
-            }
-          </div>
-        </ng-template>
-        <ng-template let-m #selectedItem>
-          <span>{{ municipalityLabel(m) }}</span>
-        </ng-template>
-      </p-autoComplete>
-      <app-error-handler controlName="municipalities"></app-error-handler>
+      <app-sharing-operation-territory-fields
+        [municipalitiesControl]="municipalitiesControl"
+        [proximityBasisControl]="proximityBasisControl"
+        [districtsControl]="districtsControl"
+        [type]="selectedType()"
+        testIdPrefix="op-creation"
+      />
     </div>
+
+    @if (showBuildingAddress()) {
+      <fieldset class="mb-5 border-0 p-0 m-0" data-testid="op-creation__section--building">
+        <legend class="field-label mb-1 block p-0">
+          {{ 'SHARING_OPERATION.TERRITORY.BUILDING_SECTION' | translate }}
+        </legend>
+        <small class="text-surface-500 block mb-3">
+          {{ 'SHARING_OPERATION.TERRITORY.BUILDING_HINT' | translate }}
+        </small>
+        <app-address-autocomplete
+          class="block mb-3"
+          [source]="addressSource()"
+          [probe]="probeAddress()"
+          testId="op-creation__autocomplete--building-address"
+          (addressPicked)="onAddressPicked($event)"
+          (geoChange)="addressPick.observe($event)"
+        />
+        <div formGroupName="building_address" class="grid grid-cols-12 gap-x-4 gap-y-3">
+          <div class="col-span-12 md:col-span-6">
+            <label for="building-street" class="field-label">{{
+              'SHARING_OPERATION.TERRITORY.ADDRESS.STREET' | translate
+            }}</label>
+            <input
+              id="building-street"
+              pInputText
+              formControlName="street"
+              class="w-full"
+              data-testid="op-creation__input--building-street"
+            />
+          </div>
+          <div class="col-span-6 md:col-span-3">
+            <label for="building-number" class="field-label">{{
+              'SHARING_OPERATION.TERRITORY.ADDRESS.NUMBER' | translate
+            }}</label>
+            <input
+              id="building-number"
+              pInputText
+              formControlName="number"
+              class="w-full"
+              data-testid="op-creation__input--building-number"
+            />
+          </div>
+          <div class="col-span-6 md:col-span-3">
+            <label for="building-supplement" class="field-label">{{
+              'SHARING_OPERATION.TERRITORY.ADDRESS.SUPPLEMENT' | translate
+            }}</label>
+            <input
+              id="building-supplement"
+              pInputText
+              formControlName="supplement"
+              class="w-full"
+              data-testid="op-creation__input--building-supplement"
+            />
+          </div>
+          <div class="col-span-4 md:col-span-3">
+            <label for="building-postcode" class="field-label">{{
+              'SHARING_OPERATION.TERRITORY.ADDRESS.POSTCODE' | translate
+            }}</label>
+            <input
+              id="building-postcode"
+              pInputText
+              formControlName="postcode"
+              class="w-full"
+              data-testid="op-creation__input--building-postcode"
+            />
+          </div>
+          <div class="col-span-8 md:col-span-9">
+            <label for="building-city" class="field-label">{{
+              'SHARING_OPERATION.TERRITORY.ADDRESS.CITY' | translate
+            }}</label>
+            <input
+              id="building-city"
+              pInputText
+              formControlName="city"
+              class="w-full"
+              data-testid="op-creation__input--building-city"
+            />
+          </div>
+          @if (hasPartialAddressError()) {
+            <small class="col-span-12 text-red-600" role="alert">{{
+              'SHARING_OPERATION.TERRITORY.BUILDING_PARTIAL' | translate
+            }}</small>
+          }
+        </div>
+      </fieldset>
+    }
 
     <div class="flex justify-end pt-2">
       <p-button

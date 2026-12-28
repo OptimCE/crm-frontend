@@ -98,6 +98,8 @@ export const AUDIT_ACTIONS: readonly string[] = [
   'administrative_document.regulatory_effect.applied',
   'administrative_document.baseline.confirmed',
   'administrative_document.change.deferred',
+  'administrative_document.change.deferral_carried',
+  'administrative_document.change.deferral_lost',
   'administrative_document.change.excluded',
   // billing service
   'billing.run.created',

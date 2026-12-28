@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/meters"
   },
@@ -97,7 +97,7 @@
       },
       "id": "meter-data-update__select--grd",
       "target": "meter-data-update__select--grd",
-      "text": "Selecteer in het veld “Netbeheerder” de distributienetbeheerder waarop de meter is aangesloten. Dit veld is verplicht om de nieuwe configuratie te bevestigen.",
+      "text": "Selecteer in het veld “Netbeheerder” de distributienetbeheerder waarop de meter is aangesloten. Blijft het leeg, dan wordt het op de meterfiche als aan te vullen gemeld.",
       "title": "De netbeheerder kiezen"
     },
     {

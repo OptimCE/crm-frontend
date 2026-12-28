@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/annexes-services/simulation"
   },
@@ -37,15 +37,6 @@
       "target": "simulation-hub__input--name",
       "text": "Geef de simulatie een naam om ze in de historiek terug te vinden.",
       "title": "De simulatie benoemen"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
-      "id": "simulation-hub__input--injection-name",
-      "target": "simulation-hub__input--injection-name",
-      "text": "Voer de naam in van de kolom in uw gegevensbestand die de geproduceerde energie bevat.",
-      "title": "Naam van de injectie"
     },
     {
       "advance": {

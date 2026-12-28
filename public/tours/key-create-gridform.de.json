@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/keys"
   },
@@ -52,7 +52,7 @@
       },
       "id": "key-update__btn--add-iteration",
       "target": "key-update__btn--add-iteration",
-      "text": "Klicken Sie auf „Iteration hinzufügen“: Die Tabelle legt einen neuen Block mit einem ersten Verbraucher an, der bereit zur Bearbeitung ist.",
+      "text": "Klicken Sie auf „Iteration mit festen Anteilen hinzufügen“: Die Tabelle legt einen neuen Block mit einem ersten Verbraucher an, der bereit zur Bearbeitung ist.",
       "title": "Eine Iteration hinzufügen"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "key-update__grid--data",
       "target": "key-update__grid--data",
-      "text": "Geben Sie 70% der Energie für diese Iteration ein, benennen Sie die drei Verbraucher (Cons1, Cons2, Cons3) und legen Sie die Aufteilung 40/40/20 manuell fest.",
+      "text": "Benennen Sie die drei Verbraucher (Cons1, Cons2, Cons3) und legen Sie die Aufteilung 40/40/20 fest. Dies ist ein fester spezifischer Schlüssel: Er ist ein Standardschlüssel, solange die Summe 100 % beträgt.",
       "title": "Die Iteration konfigurieren"
     },
     {
@@ -88,32 +88,33 @@
       },
       "id": "key-update__btn--add-prorata-iteration",
       "target": "key-update__btn--add-prorata-iteration",
-      "text": "Klicken Sie auf „Pro-rata-Iteration hinzufügen“: Die Namen der Verbraucher werden automatisch übernommen, und die Prozentsätze werden nach dem tatsächlichen Verbrauch berechnet.",
+      "text": "Klicken Sie auf „Pro-rata-Iteration hinzufügen“: Die Namen der Verbraucher werden automatisch übernommen, und die nach der ersten Iteration übrige Energie wird nach dem tatsächlichen Verbrauch verteilt.",
       "title": "Eine Pro-rata-Iteration hinzufügen"
     },
     {
       "advance": {
-        "on": "input"
+        "on": "manual"
+      },
+      "id": "key-conformity",
+      "target": "key-conformity",
+      "targetClick": "next",
+      "text": "Unter der Tabelle gibt OptimCE an, ob der Schlüssel ein Standardschlüssel, kein Standardschlüssel oder ungültig ist, mit allen Gründen. Ein Nicht-Standardschlüssel kann gespeichert werden, muss aber in einem Anhang des Teilungsformulars beschrieben werden, und der Netzbetreiber kann ihn ablehnen. Ein ungültiger Schlüssel kann nicht gespeichert werden.",
+      "title": "Den Status des Schlüssels lesen"
+    },
+    {
+      "advance": {
+        "on": "click"
+      },
+      "id": "key-update__btn--advanced",
+      "target": "key-update__btn--advanced",
+      "text": "Die erweiterten Optionen zeigen den Anteil der noch verfügbaren Energie, den jede Iteration verteilt. Lassen Sie ihn auf 100 %: Jeder andere Wert macht den Schlüssel zu einem Nicht-Standardschlüssel.",
+      "title": "Einspeiseprozentsatz"
+    },
+    {
+      "advance": {
+        "on": "manual"
       },
       "id": "key-update__grid--data-2",
-      "target": "key-update__grid--data",
-      "text": "Geben Sie 30% als Gewichtung der zweiten Iteration ein, damit die beiden Iterationen zusammen 100% der Energie ergeben.",
-      "title": "Die Gewichtung festlegen"
-    },
-    {
-      "advance": {
-        "on": "manual"
-      },
-      "id": "iteration-2-is-recalculated",
-      "target": null,
-      "text": "Sobald die Gewichtung bestätigt ist (Eingabetaste oder Klick an eine andere Stelle), wird die gesamte zweite Iteration automatisch im Pro-rata-Modus neu berechnet.",
-      "title": "Iteration neu berechnet"
-    },
-    {
-      "advance": {
-        "on": "manual"
-      },
-      "id": "key-update__grid--data-3",
       "target": "key-update__grid--data",
       "targetClick": "next",
       "text": "Gehen Sie die vollständige Tabelle durch, um die Iterationen, die Namen und die Prozentsätze zu prüfen, bevor Sie den Schlüssel speichern.",

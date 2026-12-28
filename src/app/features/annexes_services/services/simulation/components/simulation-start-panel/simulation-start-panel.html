@@ -36,11 +36,14 @@
         data-testid="simulation-hub__select--key"
       >
         <ng-template #item let-option>
-          <div class="flex flex-col">
-            <span class="text-sm font-medium text-surface-800">{{ option.label }}</span>
-            @if (option.description) {
-              <span class="text-xs text-surface-500 truncate">{{ option.description }}</span>
-            }
+          <div class="flex w-full items-center justify-between gap-3">
+            <div class="flex min-w-0 flex-col">
+              <span class="text-sm font-medium text-surface-800">{{ option.label }}</span>
+              @if (option.description) {
+                <span class="text-xs text-surface-500 truncate">{{ option.description }}</span>
+              }
+            </div>
+            <app-key-conformity-badge [conformity]="option.conformity" />
           </div>
         </ng-template>
       </p-select>
@@ -54,6 +57,13 @@
         <small class="text-xs text-surface-500">{{ 'SIMULATION_HUB.KEY_HINT' | translate }}</small>
       }
       <app-error-handler controlName="idKey" />
+      @if (keyConformity(); as conformity) {
+        <app-key-conformity
+          class="mt-2"
+          [conformity]="conformity"
+          data-testid="simulation-hub__conformity"
+        />
+      }
     </div>
 
     <!-- Step 2 — where the data comes from -->
@@ -117,81 +127,21 @@
         />
         <app-error-handler controlName="simulationName" />
       </label>
-
-      @if (!usingCrmSource()) {
-        <label class="flex flex-col gap-1.5">
-          <span class="field-label-text text-sm font-medium text-surface-800">
-            {{ 'SIMULATION_HUB.INJECTION_NAME_LABEL' | translate }}
-            <span class="text-danger-500" aria-hidden="true">*</span>
-          </span>
-          <input
-            pInputText
-            type="text"
-            formControlName="injectionName"
-            [placeholder]="'SIMULATION_HUB.INJECTION_NAME_PLACEHOLDER' | translate"
-            data-testid="simulation-hub__input--injection-name"
-          />
-          <small class="text-xs text-surface-500">
-            {{ 'SIMULATION_HUB.INJECTION_NAME_HELP' | translate }}
-          </small>
-          <app-error-handler controlName="injectionName" />
-        </label>
-      }
     </div>
 
     <!-- Step 4 — the source itself: a file, or a period of stored readings -->
-    @if (!usingCrmSource()) {
-      <div>
-        <span class="field-label-text text-sm font-medium text-surface-800 block mb-1.5">
-          {{ 'SIMULATION_HUB.FILE_LABEL' | translate }}
-          <span class="text-danger-500" aria-hidden="true">*</span>
-        </span>
-
-        <label
-          class="dropzone block"
-          [class.dropzone--filled]="!!file()"
-          [class.dropzone--error]="form.controls.file.touched && form.controls.file.invalid"
-          (dragover)="onDragOver($event)"
-          (drop)="onFileDropped($event)"
-          data-testid="simulation-hub__dropzone"
-        >
-          <input
-            type="file"
-            accept=".csv,.xlsx,.xls"
-            class="dropzone__input"
-            (change)="onFileSelected($event)"
-            data-testid="simulation-hub__input--file"
-          />
-          @if (!file()) {
-            <div class="dropzone__empty">
-              <i class="pi pi-file-excel text-2xl text-primary-500 mb-1"></i>
-              <span class="dropzone__title">{{
-                'SIMULATION_HUB.FILE_DROP_PROMPT' | translate
-              }}</span>
-              <span class="dropzone__hint">{{ 'SIMULATION_HUB.FILE_HINT' | translate }}</span>
-            </div>
-          } @else {
-            <div class="dropzone__filled">
-              <i class="pi pi-check-circle text-2xl text-primary-600"></i>
-              <div class="dropzone__file flex-1 min-w-0">
-                <span class="dropzone__filename truncate">{{ file()!.name }}</span>
-                <span class="dropzone__filesize">{{ formatFileSize(file()!.size) }}</span>
-              </div>
-              <button
-                type="button"
-                class="dropzone__clear"
-                (click)="$event.preventDefault(); clearFile()"
-                [attr.aria-label]="'SIMULATION_HUB.FILE_CLEAR' | translate"
-                data-testid="simulation-hub__btn--clear-file"
-              >
-                <i class="pi pi-times"></i>
-              </button>
-            </div>
-          }
-        </label>
-        <app-error-handler controlName="file" [errorsAdd]="fileErrors" />
-      </div>
-    } @else {
+    <!-- Hidden rather than removed: a look at the other source must not lose the matching. -->
+    <div [class.hidden]="usingCrmSource()">
+      <app-consumption-file-source
+        mode="simulation"
+        testId="simulation-hub"
+        [participants]="participants()"
+        [missing]="form.controls.file.touched && !hasFiles()"
+        (selectionChange)="onFileSelection($event)"
+        (hasFilesChange)="hasFiles.set($event)"
+      />
+    </div>
+    @if (usingCrmSource()) {
       <div class="crm-source">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="flex flex-col gap-1.5">
@@ -274,7 +224,9 @@
         [label]="'SIMULATION_HUB.SUBMIT' | translate"
         severity="primary"
         [loading]="submitting()"
-        [disabled]="submitting() || (usingCrmSource() && !crmReady())"
+        [disabled]="
+          submitting() || keyInvalid() || (usingCrmSource() ? !crmReady() : filePending())
+        "
         data-testid="simulation-hub__btn--submit"
       />
     </div>

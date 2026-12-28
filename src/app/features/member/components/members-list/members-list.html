@@ -123,6 +123,22 @@
         </p-select>
       </div>
 
+      <!-- Completeness filter -->
+      <div>
+        <span class="field-label">{{ 'MEMBER.LIST.RECORD_LABEL' | translate }}</span>
+        <p-select
+          [options]="recordOptions()"
+          [ngModel]="incompleteFilter()"
+          (onChange)="onIncompleteFilterChange($event.value)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="{{ 'MEMBER.LIST.SELECT_A_RECORD_PLACEHOLDER' | translate }}"
+          [showClear]="true"
+          class="w-full"
+          data-testid="members-list__select--record"
+        />
+      </div>
+
       <!-- Clear filters -->
       <div class="flex items-end">
         <p-button
@@ -182,7 +198,20 @@
             </div>
           }
         </td>
-        <td class="text-sm">{{ member.name }}</td>
+        <td class="text-sm">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span>{{ member.name }}</span>
+            @if (isIncomplete(member)) {
+              <p-tag
+                severity="warn"
+                icon="pi pi-exclamation-triangle"
+                value="{{ 'MEMBER.LIST.RECORD.INCOMPLETE_LABEL' | translate }}"
+                class="text-xs"
+                [attr.data-testid]="'members-list__tag--incomplete-desktop--' + rowIndex"
+              />
+            }
+          </div>
+        </td>
         <td>
           @switch (member.status) {
             @case (MemberStatus.ACTIVE) {
@@ -244,20 +273,31 @@
                 }
               }
             </div>
-            <!-- Card body: type -->
-            <div>
-              <span class="field-label">{{ 'MEMBER.LIST.TYPE_LABEL' | translate }}</span>
-              @if (member.member_type === MemberType.INDIVIDUAL) {
-                <span class="field-value">
-                  <i class="pi pi-user mr-1 text-primary-600"></i>
-                  {{ 'MEMBER.LIST.TYPE.INDIVIDUAL_LABEL' | translate }}
-                </span>
-              }
-              @if (member.member_type === MemberType.COMPANY) {
-                <span class="field-value">
-                  <i class="pi pi-building mr-1 text-primary-600"></i>
-                  {{ 'MEMBER.LIST.TYPE.COMPANY_LABEL' | translate }}
-                </span>
+            <!-- Card body: type, and what the record lacks -->
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <span class="field-label">{{ 'MEMBER.LIST.TYPE_LABEL' | translate }}</span>
+                @if (member.member_type === MemberType.INDIVIDUAL) {
+                  <span class="field-value">
+                    <i class="pi pi-user mr-1 text-primary-600"></i>
+                    {{ 'MEMBER.LIST.TYPE.INDIVIDUAL_LABEL' | translate }}
+                  </span>
+                }
+                @if (member.member_type === MemberType.COMPANY) {
+                  <span class="field-value">
+                    <i class="pi pi-building mr-1 text-primary-600"></i>
+                    {{ 'MEMBER.LIST.TYPE.COMPANY_LABEL' | translate }}
+                  </span>
+                }
+              </div>
+              @if (isIncomplete(member)) {
+                <p-tag
+                  severity="warn"
+                  icon="pi pi-exclamation-triangle"
+                  value="{{ 'MEMBER.LIST.RECORD.INCOMPLETE_LABEL' | translate }}"
+                  class="text-xs"
+                  [attr.data-testid]="'members-list__tag--incomplete-mobile--' + rowIndex"
+                />
               }
             </div>
           </div>

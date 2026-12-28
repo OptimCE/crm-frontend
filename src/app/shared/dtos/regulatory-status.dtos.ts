@@ -21,7 +21,7 @@ export enum RegulatorySubjectType {
   KEY = 2,
 }
 
-/** One subject's latest episode (crm-backend `GET /regulatory/status`). */
+/** One subject's episode on the day asked for, else its newest (crm-backend `GET /regulatory/status`). */
 export interface RegulatoryStatusDTO {
   id: string;
   id_sharing_operation: number;
@@ -43,6 +43,6 @@ export interface RegulatoryStatusQuery {
   subject_type?: RegulatorySubjectType;
   /** One or several EANs (or key ids), at most 200. */
   subject_ref?: string | string[];
-  /** `YYYY-MM-DD`: prefer the episode whose authorised period covers it. */
+  /** `YYYY-MM-DD`: prefer the episode whose period covers it. Today, in Belgium, when omitted. */
   date?: string;
 }

@@ -1,5 +1,17 @@
 <div class="px-4 py-2">
   <p-confirmDialog />
+  @if (planned) {
+    <p-message severity="info" styleClass="mb-4" data-testid="meter-data-update__message--planned">
+      {{
+        (planned.count > 1
+          ? 'METER.UPDATE_DATA.PLANNED_RECORDS'
+          : 'METER.UPDATE_DATA.PLANNED_RECORD'
+        )
+          | translate
+            : { count: planned.count, date: (planned.date | localeDate: 'dd/MM/yyyy') ?? '' }
+      }}
+    </p-message>
+  }
   <form [formGroup]="metersForm" (ngSubmit)="onSubmit()">
     <!-- Section: Description -->
     <div class="flex flex-col">
@@ -25,7 +37,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3">
         <div class="flex flex-col">
           <label for="samplingPower" class="field-label">
-            {{ 'METER.INFORMATIONS.WITHDRAWAL_POWER_LABEL' | translate }} *
+            {{ 'METER.INFORMATIONS.WITHDRAWAL_POWER_LABEL' | translate }}
           </label>
           <input
             id="samplingPower"
@@ -39,7 +51,10 @@
         </div>
         <div class="flex flex-col">
           <label for="totalGeneratingCapacity" class="field-label">
-            {{ 'METER.INFORMATIONS.TOTAL_GENERATING_CAPACITY_LABEL' | translate }} *
+            {{ 'METER.INFORMATIONS.TOTAL_GENERATING_CAPACITY_LABEL' | translate }}
+            @if (missing('totalGeneratingCapacity')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             id="totalGeneratingCapacity"
@@ -47,13 +62,14 @@
             pInputText
             formControlName="totalGeneratingCapacity"
             [min]="0"
+            [class.missing-field]="missing('totalGeneratingCapacity')"
             data-testid="meter-data-update__input--total-generating-capacity"
           />
           <app-error-handler controlName="totalGeneratingCapacity" />
         </div>
         <div class="flex flex-col">
           <label for="amperage" class="field-label">
-            {{ 'METER.INFORMATIONS.AMPERAGE_LABEL' | translate }} *
+            {{ 'METER.INFORMATIONS.AMPERAGE_LABEL' | translate }}
           </label>
           <input
             id="amperage"
@@ -71,7 +87,10 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3 mt-4">
         <div class="flex flex-col">
           <label class="field-label" for="selectProductionChainCategory">
-            {{ 'METER.INFORMATIONS.PRODUCTION_CHAIN_LABEL' | translate }} *
+            {{ 'METER.INFORMATIONS.PRODUCTION_CHAIN_LABEL' | translate }}
+            @if (missing('productionChain')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <p-select
             id="selectProductionChainCategory"
@@ -81,13 +100,17 @@
             placeholder="{{ 'METER.INFORMATIONS.PRODUCTION_CHAIN_LABEL' | translate }}"
             appendTo="body"
             (onChange)="onChangeProductionChain()"
+            [class.missing-field]="missing('productionChain')"
             data-testid="meter-data-update__select--production-chain"
           />
           <app-error-handler controlName="productionChain" />
         </div>
         <div class="flex flex-col">
           <label class="field-label" for="selectInjectionStatusCategory">
-            {{ 'METER.INFORMATIONS.INJECTION_STATUS_LABEL' | translate }} *
+            {{ 'METER.INFORMATIONS.INJECTION_STATUS_LABEL' | translate }}
+            @if (missing('injectionStatus')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <p-select
             id="selectInjectionStatusCategory"
@@ -96,13 +119,17 @@
             optionLabel="name"
             placeholder="{{ 'METER.INFORMATIONS.INJECTION_STATUS_LABEL' | translate }}"
             appendTo="body"
+            [class.missing-field]="missing('injectionStatus')"
             data-testid="meter-data-update__select--injection-status"
           />
           <app-error-handler controlName="injectionStatus" />
         </div>
         <div class="flex flex-col">
           <label class="field-label" for="selectGrd">
-            {{ 'METER.INFORMATIONS.GRD_LABEL' | translate }} *
+            {{ 'METER.INFORMATIONS.GRD_LABEL' | translate }}
+            @if (missing('grd')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <p-select
             id="selectGrd"
@@ -114,6 +141,7 @@
             filterBy="name"
             placeholder="{{ 'METER.INFORMATIONS.GRD_LABEL' | translate }}"
             appendTo="body"
+            [class.missing-field]="missing('grd')"
             data-testid="meter-data-update__select--grd"
           />
           <app-error-handler controlName="grd" />
@@ -141,7 +169,7 @@
               [class.border-primary-500]="metersForm.get('rate')?.value?.id === rate.id"
               [class.bg-primary-50]="metersForm.get('rate')?.value?.id === rate.id"
               [class.border-surface-200]="metersForm.get('rate')?.value?.id !== rate.id"
-              (click)="metersForm.get('rate')?.setValue(rate)"
+              (click)="pick('rate', rate)"
               [attr.data-testid]="'meter-data-update__radio-card--rate--' + rate.id"
             >
               <div class="flex items-center gap-3">
@@ -175,7 +203,7 @@
               [class.border-primary-500]="metersForm.get('clientType')?.value?.id === client.id"
               [class.bg-primary-50]="metersForm.get('clientType')?.value?.id === client.id"
               [class.border-surface-200]="metersForm.get('clientType')?.value?.id !== client.id"
-              (click)="metersForm.get('clientType')?.setValue(client)"
+              (click)="pick('clientType', client)"
               [attr.data-testid]="'meter-data-update__radio-card--client-type--' + client.id"
             >
               <div class="flex items-center gap-3">
@@ -200,6 +228,9 @@
         <div class="flex flex-col">
           <label class="field-label" for="selectMember">
             {{ 'METER.INFORMATIONS.OWNER_LABEL' | translate }}
+            @if (missing('member')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <p-select
             id="selectMember"
@@ -210,6 +241,7 @@
             [editable]="true"
             placeholder="{{ 'METER.UPDATE_DATA.PLACEHOLDER.SELECT_OWNER_LABEL' | translate }}"
             appendTo="body"
+            [class.missing-field]="missing('member')"
             data-testid="meter-data-update__select--member"
           />
           <app-error-handler controlName="member" [errorsAdd]="errorMemberAdded()" />
@@ -252,17 +284,52 @@
             formControlName="dateStart"
             [showIcon]="true"
             [showOnFocus]="true"
+            [minDate]="startRange.min"
+            [maxDate]="startRange.max"
             dateFormat="dd/mm/yy"
             appendTo="body"
             data-testid="meter-data-update__datepicker--start-date"
           />
+          @if (startRangeKey) {
+            <small class="text-surface-500" data-testid="meter-data-update__hint--start-range">
+              {{
+                startRangeKey
+                  | translate
+                    : {
+                        min: startRange.min | localeDate: 'dd/MM/yyyy',
+                        max: startRange.max | localeDate: 'dd/MM/yyyy',
+                      }
+              }}
+            </small>
+          }
           <app-error-handler controlName="dateStart" />
         </div>
       </div>
+      @for (notice of notices; track notice.key) {
+        <p-message
+          severity="warn"
+          styleClass="mt-3"
+          data-testid="meter-data-update__message--notice"
+        >
+          {{ notice.key | translate: { date: (notice.date | localeDate: 'dd/MM/yyyy') ?? '' } }}
+        </p-message>
+      }
     </div>
 
     <!-- Footer: Error summary + Submit -->
     <div class="border-t border-surface-200 mt-5 pt-4">
+      <!-- A reminder, never a refusal: the meter's page then says what is left to complete. -->
+      @if (!completing && emptyExpectedLabels().length > 0) {
+        <p-message
+          severity="info"
+          styleClass="mb-3"
+          data-testid="meter-data-update__message--empty-fields"
+        >
+          {{
+            'METER.FORM.EMPTY_REMINDER' | translate: { fields: emptyExpectedLabels().join(', ') }
+          }}
+        </p-message>
+      }
       <app-summary-error
         [errorsAdd]="errorsSummaryAdded()"
         [controlLabels]="{
@@ -281,8 +348,15 @@
       ></app-summary-error>
       <div class="flex justify-end mt-4">
         <p-button
-          icon="pi pi-check"
-          label="{{ 'METER.UPDATE_DATA.VALIDATE_BUTTON_FORM_LABEL' | translate }}"
+          [icon]="completing && !completionFilled() ? 'pi pi-forward' : 'pi pi-check'"
+          [label]="
+            (completing
+              ? completionFilled()
+                ? 'COMMON.MISSING_FIELDS.COMPLETE'
+                : 'METER.FORM.SKIP'
+              : 'METER.UPDATE_DATA.VALIDATE_BUTTON_FORM_LABEL'
+            ) | translate
+          "
           type="submit"
           data-testid="meter-data-update__btn--submit"
         ></p-button>

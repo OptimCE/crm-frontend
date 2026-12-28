@@ -121,11 +121,11 @@ export class UnlocatedMeters {
     const meter = this.meters()[index];
     this.addressPick.clear();
     this.addressForm.reset({
-      address_street: meter?.address.street ?? '',
-      address_number: meter?.address.number ?? '',
-      address_supplement: meter?.address.supplement ?? '',
-      address_postcode: meter?.address.postcode ?? '',
-      address_city: meter?.address.city ?? '',
+      address_street: meter?.address?.street ?? '',
+      address_number: meter?.address?.number ?? '',
+      address_supplement: meter?.address?.supplement ?? '',
+      address_postcode: meter?.address?.postcode ?? '',
+      address_city: meter?.address?.city ?? '',
     });
   }
 

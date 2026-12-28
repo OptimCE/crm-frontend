@@ -33,6 +33,7 @@ function dashboard(overrides: Partial<CommunityDashboardDTO> = {}): CommunityDas
       waiting_manager: 0,
       without_active_data: 0,
       not_in_sharing_operation: 0,
+      incomplete: 0,
     },
     sharing_operations: {
       total: 0,
@@ -127,11 +128,30 @@ describe('readinessItems', () => {
     ]);
   });
 
+  it('opens the members list filtered on the records it counts as incomplete', () => {
+    const [item] = readinessItems(
+      dashboard({ members: { ...dashboard().members, incomplete: 2 } }),
+    );
+
+    expect(item.key).toBe('MEMBERS_INCOMPLETE');
+    expect(item.link).toBe('/members');
+    expect(item.queryParams).toEqual({ incomplete: 'true' });
+  });
+
+  it('opens the meters list filtered on the meters it counts as incomplete', () => {
+    const [item] = readinessItems(dashboard({ meters: { ...dashboard().meters, incomplete: 3 } }));
+
+    expect(item.key).toBe('METERS_INCOMPLETE');
+    expect(item.count).toBe(3);
+    expect(item.link).toBe('/meters');
+    expect(item.queryParams).toEqual({ incomplete: 'true' });
+  });
+
   it('never links a readiness row into a gated annexe', () => {
     const items = readinessItems(
       dashboard({
         members: { ...dashboard().members, incomplete: 1, pending: 1 },
-        meters: { ...dashboard().meters, waiting_grd: 1, without_active_data: 1 },
+        meters: { ...dashboard().meters, waiting_grd: 1, without_active_data: 1, incomplete: 1 },
         sharing_operations: {
           ...dashboard().sharing_operations,
           without_valid_key: 1,

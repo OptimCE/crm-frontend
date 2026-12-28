@@ -1,10 +1,13 @@
 import { formatNumber, formatPercent as ngFormatPercent } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from 'primeng/skeleton';
+import { map } from 'rxjs';
 
+import { KeyConformity } from '../../../../../../shared/components/key-conformity/key-conformity';
 import { extractApiErrorMessage } from '../../../../../../shared/utils/api-error.utils';
+import { injectionShares } from '../../../../../../shared/utils/injection-share.utils';
 import { LocaleService } from '../../../../../../core/services/language/locale.service';
 import {
   SimulationConsumerResultDTO,
@@ -12,14 +15,27 @@ import {
   SimulationStatus,
   SimulationTimeseriesDTO,
 } from '../../../../../../shared/dtos/simulation.dtos';
+import {
+  KeyConformityService,
+  NO_CONFORMITY,
+} from '../../../../../../shared/services/key-conformity.service';
 import { SimulationService } from '../../../../../../shared/services/simulation.service';
 import { ErrorMessageHandler } from '../../../../../../shared/services-ui/error.message.handler';
+import { RunError } from '../../../../components/run-error/run-error';
+import { RunFileMapping } from '../../../../components/run-file-mapping/run-file-mapping';
 import { SimulationTimeseriesChart } from '../simulation-timeseries-chart/simulation-timeseries-chart';
 
 @Component({
   selector: 'app-simulation-results',
   standalone: true,
-  imports: [TranslatePipe, Skeleton, SimulationTimeseriesChart],
+  imports: [
+    TranslatePipe,
+    KeyConformity,
+    RunError,
+    RunFileMapping,
+    Skeleton,
+    SimulationTimeseriesChart,
+  ],
   templateUrl: './simulation-results.html',
   styleUrl: './simulation-results.css',
 })
@@ -41,6 +57,24 @@ export class SimulationResults {
   private iterationsInitForId: number | null = null;
 
   readonly keyResult = computed(() => this.detail().key_result);
+
+  // A result never changes: its run's id says when another one is shown.
+  private readonly resultId = computed(() => (this.keyResult() ? this.detail().id : null));
+
+  /** Of the key as it was simulated: it may have been changed, or deleted, since. */
+  readonly conformity = toSignal(
+    inject(KeyConformityService).live(
+      toObservable(this.resultId).pipe(map(() => this.keyResult())),
+    ),
+    { initialValue: NO_CONFORMITY },
+  );
+
+  /** The injection percentage of each iteration, as people read it (`injectionShares`). */
+  readonly injectionPercentages = computed(() =>
+    injectionShares(
+      (this.keyResult()?.iterations ?? []).map((it) => it.energy_allocated_percentage),
+    ),
+  );
 
   protected readonly SimulationStatus = SimulationStatus;
 

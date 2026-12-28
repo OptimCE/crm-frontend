@@ -13,24 +13,37 @@ import {
   Pagination,
 } from '../../../../../../core/dtos/api.response';
 import { VALIDATION_TYPE } from '../../../../../../core/dtos/notification';
-import { KeyPartialDTO } from '../../../../../../shared/dtos/key.dtos';
 import {
+  ConformityStatus,
+  KeyConformityDTO,
+  KeyDTO,
+  KeyPartialDTO,
+} from '../../../../../../shared/dtos/key.dtos';
+import {
+  CreateSimulationPayload,
   CreateSimulationResponse,
   CrmSimulationPreviewDTO,
   SimulationStatus,
 } from '../../../../../../shared/dtos/simulation.dtos';
 import { SharingOperationPartialDTO } from '../../../../../../shared/dtos/sharing_operation.dtos';
+import { ConsumptionFileService } from '../../../../../../shared/services/consumption-file.service';
 import { KeyService } from '../../../../../../shared/services/key.service';
+import { MeterService } from '../../../../../../shared/services/meter.service';
 import { SharingOperationService } from '../../../../../../shared/services/sharing_operation.service';
 import { SimulationService } from '../../../../../../shared/services/simulation.service';
 import { ErrorMessageHandler } from '../../../../../../shared/services-ui/error.message.handler';
 import { SnackbarNotification } from '../../../../../../shared/services-ui/snackbar.notifcation.service';
+import { ConsumptionFileSelection } from '../../../../components/consumption-file-source/consumption-file-source';
 import { SimulationStartPanel } from './simulation-start-panel';
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
 function buildKey(overrides: Partial<KeyPartialDTO> = {}): KeyPartialDTO {
   return { id: 1, name: 'key-1', description: 'first key', ...overrides };
+}
+
+function conformity(status: ConformityStatus): KeyConformityDTO {
+  return { status, regulator: 'BE-WAL-CWAPE', reasons: [], iterations: [] };
 }
 
 function keysResponse(keys: KeyPartialDTO[]): ApiResponsePaginated<KeyPartialDTO[]> {
@@ -72,31 +85,29 @@ function previewResponse(
   });
 }
 
-function makeFile(name: string, size: number): File {
-  const blob = new Blob([new Uint8Array(Math.min(size, 8))], { type: 'text/csv' });
-  const file = new File([blob], name, { type: 'text/csv' });
-  Object.defineProperty(file, 'size', { value: size });
-  return file;
+/** A key whose iterations name the same participants, as every key does. */
+function keyResponse(id: number, names: string[]): ApiResponse<KeyDTO> {
+  const consumers = names.map((name, i) => ({ id: i, name, energy_allocated_percentage: 0.5 }));
+  return new ApiResponse({
+    ...buildKey({ id }),
+    iterations: [1, 2].map((number) => ({
+      id: number,
+      number,
+      energy_allocated_percentage: 0.5,
+      consumers,
+    })),
+  });
 }
 
-function fileInputEvent(file: File | null): {
-  event: Event;
-  input: { files: File[]; value: string };
-} {
-  const input = { files: file ? [file] : [], value: 'x' };
-  return { event: { target: input } as unknown as Event, input };
-}
-
-function dropEvent(file: File | null): {
-  event: DragEvent;
-  preventDefault: ReturnType<typeof vi.fn>;
-} {
-  const preventDefault = vi.fn();
-  const event = {
-    preventDefault,
-    dataTransfer: { files: file ? [file] : [] },
-  } as unknown as DragEvent;
-  return { event, preventDefault };
+/** What the file source emits once the file is read and its columns matched. */
+function buildSelection(): ConsumptionFileSelection {
+  return {
+    file: new File(['#optimce-consumption-v1;format=resa'], 'mars.csv', { type: 'text/csv' }),
+    mapping: {
+      consumers: { '541448000000000001': 'consumption:541448000000000001' },
+      injection: ['injection:541448000000000003'],
+    },
+  };
 }
 
 // ── Test Suite ───────────────────────────────────────────────────────
@@ -111,7 +122,10 @@ describe('SimulationStartPanel', () => {
     previewCrmData: ReturnType<typeof vi.fn>;
   };
   let sharingOperationServiceSpy: { getSharingOperationList: ReturnType<typeof vi.fn> };
-  let keyServiceSpy: { getKeysList: ReturnType<typeof vi.fn> };
+  let keyServiceSpy: {
+    getKeysList: ReturnType<typeof vi.fn>;
+    getKey: ReturnType<typeof vi.fn>;
+  };
   let snackbarSpy: { openSnackBar: ReturnType<typeof vi.fn> };
   let errorHandlerSpy: { handleError: ReturnType<typeof vi.fn> };
 
@@ -124,16 +138,13 @@ describe('SimulationStartPanel', () => {
     await fixture.whenStable();
   }
 
-  /** Fill every required field with a valid value (uses a valid CSV file). */
-  function fillValidForm(): File {
-    const file = makeFile('data.csv', 2048);
-    component.onFileSelected(fileInputEvent(file).event);
-    component.form.patchValue({
-      idKey: 5,
-      simulationName: 'My simulation',
-      injectionName: 'Injection A',
-    });
-    return file;
+  /** Fill every required field, the file source included. */
+  function fillValidForm(): ConsumptionFileSelection {
+    const selection = buildSelection();
+    component.hasFiles.set(true);
+    component.onFileSelection(selection);
+    component.form.patchValue({ idKey: 5, simulationName: 'My simulation' });
+    return selection;
   }
 
   beforeEach(async () => {
@@ -145,7 +156,10 @@ describe('SimulationStartPanel', () => {
     sharingOperationServiceSpy = {
       getSharingOperationList: vi.fn().mockReturnValue(of(operationsResponse([buildOperation()]))),
     };
-    keyServiceSpy = { getKeysList: vi.fn().mockReturnValue(of(keysResponse([buildKey()]))) };
+    keyServiceSpy = {
+      getKeysList: vi.fn().mockReturnValue(of(keysResponse([buildKey()]))),
+      getKey: vi.fn((id: number) => of(keyResponse(id, ['541448000000000001', 'Anne']))),
+    };
     snackbarSpy = { openSnackBar: vi.fn() };
     errorHandlerSpy = { handleError: vi.fn() };
 
@@ -176,7 +190,8 @@ describe('SimulationStartPanel', () => {
       expect(component.keys()).toEqual([]);
       expect(component.keysLoading()).toBe(true);
       expect(component.keysError()).toBe(false);
-      expect(component.file()).toBeNull();
+      expect(component.hasFiles()).toBe(false);
+      expect(component.participants()).toBeNull();
       expect(component.submitting()).toBe(false);
     });
   });
@@ -242,101 +257,62 @@ describe('SimulationStartPanel', () => {
         of(keysResponse([buildKey({ id: 3, name: 'Alpha', description: 'desc' })])),
       );
       await createComponent();
-      expect(component.keyOptions()).toEqual([{ label: 'Alpha', value: 3, description: 'desc' }]);
+      expect(component.keyOptions()).toEqual([
+        { label: 'Alpha', value: 3, description: 'desc', conformity: undefined },
+      ]);
     });
   });
 
-  // ── 4. File handling & validation ──────────────────────────────────
+  // ── 4. File source ─────────────────────────────────────────────────
 
-  describe('file handling', () => {
+  describe('file source', () => {
     beforeEach(async () => {
       await createComponent();
     });
 
-    it('should accept a valid csv and reset the input value', () => {
-      const file = makeFile('data.csv', 1024);
-      const { event, input } = fileInputEvent(file);
-      component.onFileSelected(event);
-      expect(component.file()).toBe(file);
-      expect(component.form.controls.file.value).toBe(file);
+    it("should give the file source the selected key's participants, each once", async () => {
+      component.form.controls.idKey.setValue(5);
+      await fixture.whenStable();
+      expect(keyServiceSpy.getKey).toHaveBeenCalledWith(5);
+      expect(component.participants()).toEqual(['541448000000000001', 'Anne']);
+    });
+
+    it('should drop the previous participants while another key is loading', async () => {
+      component.form.controls.idKey.setValue(5);
+      await fixture.whenStable();
+      keyServiceSpy.getKey.mockReturnValue(new Subject());
+      component.form.controls.idKey.setValue(6);
+      await fixture.whenStable();
+      expect(component.participants()).toBeNull();
+    });
+
+    it('should report a key that cannot be loaded and accept another one', async () => {
+      keyServiceSpy.getKey.mockReturnValueOnce(throwError(() => new Error('offline')));
+      component.form.controls.idKey.setValue(5);
+      await fixture.whenStable();
+      expect(errorHandlerSpy.handleError).toHaveBeenCalled();
+      expect(component.participants()).toBeNull();
+
+      component.form.controls.idKey.setValue(6);
+      await fixture.whenStable();
+      expect(component.participants()).toEqual(['541448000000000001', 'Anne']);
+    });
+
+    it('should hold the launch between the first file and the last matched column', () => {
+      expect(component.filePending()).toBe(false);
+      component.hasFiles.set(true);
+      expect(component.filePending()).toBe(true);
+      component.onFileSelection(buildSelection());
+      expect(component.filePending()).toBe(false);
       expect(component.form.controls.file.valid).toBe(true);
-      expect(input.value).toBe('');
-    });
 
-    it('should accept xlsx and xls extensions', () => {
-      component.onFileSelected(fileInputEvent(makeFile('data.xlsx', 1024)).event);
-      expect(component.file()?.name).toBe('data.xlsx');
-      component.onFileSelected(fileInputEvent(makeFile('data.xls', 1024)).event);
-      expect(component.file()?.name).toBe('data.xls');
-    });
-
-    it('should reject an empty file', () => {
-      component.onFileSelected(fileInputEvent(makeFile('empty.csv', 0)).event);
-      expect(component.file()).toBeNull();
-      expect(component.form.controls.file.errors?.['fileEmpty']).toBe(true);
-    });
-
-    it('should reject a file larger than 25 MB', () => {
-      component.onFileSelected(fileInputEvent(makeFile('big.csv', 26 * 1024 * 1024)).event);
-      expect(component.file()).toBeNull();
-      expect(component.form.controls.file.errors?.['fileTooLarge']).toBe(true);
-    });
-
-    it('should reject an unsupported extension', () => {
-      component.onFileSelected(fileInputEvent(makeFile('notes.txt', 1024)).event);
-      expect(component.file()).toBeNull();
-      expect(component.form.controls.file.errors?.['fileType']).toBe(true);
-    });
-
-    it('should clear the file when no file is selected', () => {
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 1024)).event);
-      component.onFileSelected(fileInputEvent(null).event);
-      expect(component.file()).toBeNull();
-      expect(component.form.controls.file.value).toBeNull();
-    });
-
-    it('onFileDropped should apply the dropped file and preventDefault', () => {
-      const { event, preventDefault } = dropEvent(makeFile('drop.csv', 1024));
-      component.onFileDropped(event);
-      expect(preventDefault).toHaveBeenCalled();
-      expect(component.file()?.name).toBe('drop.csv');
-    });
-
-    it('onDragOver should preventDefault', () => {
-      const { event, preventDefault } = dropEvent(null);
-      component.onDragOver(event);
-      expect(preventDefault).toHaveBeenCalled();
-    });
-
-    it('clearFile should null the file and the control', () => {
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 1024)).event);
-      component.clearFile();
-      expect(component.file()).toBeNull();
-      expect(component.form.controls.file.value).toBeNull();
+      component.onFileSelection(null);
+      expect(component.filePending()).toBe(true);
+      expect(component.form.controls.file.valid).toBe(false);
     });
   });
 
-  // ── 5. formatFileSize ──────────────────────────────────────────────
-
-  describe('formatFileSize', () => {
-    beforeEach(async () => {
-      await createComponent();
-    });
-
-    it('should format bytes', () => {
-      expect(component.formatFileSize(512)).toBe('512 B');
-    });
-
-    it('should format kilobytes', () => {
-      expect(component.formatFileSize(2048)).toBe('2.0 KB');
-    });
-
-    it('should format megabytes', () => {
-      expect(component.formatFileSize(5 * 1024 * 1024)).toBe('5.00 MB');
-    });
-  });
-
-  // ── 6. submit ──────────────────────────────────────────────────────
+  // ── 5. submit ──────────────────────────────────────────────────────
 
   describe('submit', () => {
     beforeEach(async () => {
@@ -349,10 +325,36 @@ describe('SimulationStartPanel', () => {
       expect(component.form.touched).toBe(true);
     });
 
+    it('should not launch an invalid key', async () => {
+      keyServiceSpy.getKeysList.mockReturnValue(
+        of(keysResponse([buildKey({ id: 5, conformity: conformity('INVALID') })])),
+      );
+      await createComponent();
+      fillValidForm();
+      expect(component.keyInvalid()).toBe(true);
+
+      component.submit();
+
+      expect(simulationServiceSpy.startSimulation).not.toHaveBeenCalled();
+    });
+
+    it.each(['STANDARD', 'NON_STANDARD', 'NOT_EVALUATED'] as const)(
+      'should launch a key whose status is %s',
+      async (status) => {
+        keyServiceSpy.getKeysList.mockReturnValue(
+          of(keysResponse([buildKey({ id: 5, conformity: conformity(status) })])),
+        );
+        await createComponent();
+        fillValidForm();
+        component.submit();
+        expect(simulationServiceSpy.startSimulation).toHaveBeenCalledTimes(1);
+      },
+    );
+
     it('should start the simulation with the form payload on a valid submit', () => {
       const launched = vi.fn();
       component.launched.subscribe(launched);
-      const file = fillValidForm();
+      const { file, mapping } = fillValidForm();
 
       component.submit();
 
@@ -361,16 +363,33 @@ describe('SimulationStartPanel', () => {
         file,
         name: 'My simulation',
         idKey: 5,
-        injectionName: 'Injection A',
+        columnMapping: mapping,
       });
       expect(component.submitting()).toBe(false);
       expect(snackbarSpy.openSnackBar).toHaveBeenCalledWith(
         'SIMULATION_HUB.SUCCESS.SIMULATION_STARTED',
         VALIDATION_TYPE,
       );
-      expect(component.file()).toBeNull();
+      expect(component.form.controls.file.value).toBeNull();
       expect(component.form.controls.simulationName.value).toBe('');
+      // Untouched: the emptied fields must not turn red after a success.
+      const { idKey, simulationName, file: fileControl } = component.form.controls;
+      expect([idKey, simulationName, fileControl].some(({ touched }) => touched)).toBe(false);
       expect(launched).toHaveBeenCalledTimes(1);
+    });
+
+    // The form is cleared silently after a launch: picking the same key again
+    // must load its participants all the same.
+    it('should match the same key again after a launch', async () => {
+      fillValidForm();
+      await fixture.whenStable();
+      component.submit();
+      await fixture.whenStable();
+      expect(component.participants()).toBeNull();
+
+      component.form.controls.idKey.setValue(5);
+      await fixture.whenStable();
+      expect(component.participants()).toEqual(['541448000000000001', 'Anne']);
     });
 
     it('should surface an error and not emit launched on failure', () => {
@@ -437,7 +456,6 @@ describe('SimulationStartPanel', () => {
       await createComponent();
       selectCrmSource();
       expect(component.form.controls.file.valid).toBe(true);
-      expect(component.form.controls.injectionName.valid).toBe(true);
       expect(component.form.valid).toBe(true);
     });
 
@@ -461,9 +479,20 @@ describe('SimulationStartPanel', () => {
       selectCrmSource();
       component.onSourceChange('file');
       expect(component.form.controls.file.valid).toBe(false);
-      component.form.patchValue({ injectionName: 'Injection A' });
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 2048)).event);
+      component.onFileSelection(buildSelection());
       expect(component.form.valid).toBe(true);
+    });
+
+    // Only a file is matched with the key's participants.
+    it("should not load the key's participants for a CRM run", async () => {
+      await createComponent();
+      selectCrmSource();
+      await fixture.whenStable();
+      expect(keyServiceSpy.getKey).not.toHaveBeenCalled();
+
+      component.onSourceChange('file');
+      await fixture.whenStable();
+      expect(keyServiceSpy.getKey).toHaveBeenCalledWith(5);
     });
 
     it('should load the sharing operations and auto-select a lone one', async () => {
@@ -667,5 +696,175 @@ describe('SimulationStartPanel key picker (rendered)', () => {
       span.textContent?.trim(),
     );
     expect(lines).toEqual(['Alpha', 'Solar split']);
+  });
+
+  it("should show the selected key's status and reasons", async () => {
+    stubMatchMedia();
+    const key = buildKey({ id: 3, conformity: conformity('NON_STANDARD') });
+    vi.spyOn(TestBed.inject(KeyService), 'getKeysList').mockReturnValue(of(keysResponse([key])));
+    const fixture = TestBed.createComponent(SimulationStartPanel);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const panel = '[data-testid="simulation-hub__conformity"] [data-status="NON_STANDARD"]';
+    expect(element.querySelector(panel)).toBeNull();
+
+    // The file source reads the key too; its own tests cover that.
+    fixture.componentInstance.onSourceChange('crm');
+    fixture.componentInstance.form.controls.idKey.setValue(3);
+    await fixture.whenStable();
+    expect(element.querySelector(panel)).not.toBeNull();
+  });
+});
+
+// ── Rendered: from the dropped file to the request ───────────────────
+
+/** The canonical CSV the server answers: two consumers and a producer. */
+const CANONICAL = [
+  '#optimce-consumption-v1;format=resa;restored_cells=0',
+  'timestamp,consumption:541448000000000001,consumption:541448000000000002,injection:541448000000000003',
+  '2025-03-01T11:00:00Z,0.125,0.310,1.250',
+].join('\n');
+
+describe('SimulationStartPanel file source (rendered)', () => {
+  let fixture: ComponentFixture<SimulationStartPanel>;
+  let startSimulation: ReturnType<typeof vi.fn>;
+
+  beforeEach(async () => {
+    startSimulation = vi.fn().mockReturnValue(of(startResponse()));
+    await TestBed.configureTestingModule({
+      imports: [SimulationStartPanel, TranslateModule.forRoot()],
+      providers: [
+        {
+          provide: SimulationService,
+          useValue: {
+            startSimulation,
+            previewCrmData: vi.fn().mockReturnValue(of(previewResponse())),
+          },
+        },
+        {
+          provide: KeyService,
+          useValue: {
+            getKeysList: vi.fn().mockReturnValue(of(keysResponse([buildKey({ id: 5 })]))),
+            getKey: vi.fn((id: number) =>
+              of(keyResponse(id, ['541448000000000001', 'Boulangerie'])),
+            ),
+          },
+        },
+        {
+          provide: SharingOperationService,
+          useValue: {
+            getSharingOperationList: vi.fn().mockReturnValue(of(operationsResponse([]))),
+          },
+        },
+        {
+          provide: ConsumptionFileService,
+          useValue: { normalize: vi.fn().mockReturnValue(of(CANONICAL)) },
+        },
+        {
+          provide: MeterService,
+          useValue: {
+            getMetersList: vi
+              .fn()
+              .mockReturnValue(of(new ApiResponsePaginated([], new Pagination()))),
+          },
+        },
+        { provide: SnackbarNotification, useValue: { openSnackBar: vi.fn() } },
+        { provide: ErrorMessageHandler, useValue: { handleError: vi.fn() } },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(SimulationStartPanel);
+    await fixture.whenStable();
+  });
+
+  function query<T extends HTMLElement>(testId: string): T | null {
+    return (fixture.nativeElement as HTMLElement).querySelector<T>(`[data-testid="${testId}"]`);
+  }
+
+  async function drop(prefix: string): Promise<void> {
+    const input = query<HTMLInputElement>(`${prefix}__input--file`);
+    if (!input) throw new Error('no file input');
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'mars.xlsx')] });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+
+  function submitButton(prefix: string): HTMLButtonElement | null {
+    return query(`${prefix}__btn--submit`)?.querySelector('button') ?? null;
+  }
+
+  it('should launch once every participant has a column, with the CSV as it was read', async () => {
+    const component = fixture.componentInstance;
+    component.form.patchValue({ idKey: 5, simulationName: 'Mars' });
+    await drop('simulation-hub');
+
+    // The EAN is matched by itself; the other name is not in the file.
+    expect(query('consumption-mapping__problems')?.textContent).toContain('UNMATCHED');
+    expect(submitButton('simulation-hub')?.disabled).toBe(true);
+
+    const selects = fixture.debugElement.query(
+      By.css('[data-testid="consumption-mapping__select--participant--1"]'),
+    ).componentInstance as Select;
+    selects.updateModel('consumption:541448000000000002');
+    await fixture.whenStable();
+    expect(submitButton('simulation-hub')?.disabled).toBe(false);
+    // Answered later, as a request is: the fields are cleared after the submit event.
+    const answer = new Subject<ApiResponse<CreateSimulationResponse>>();
+    startSimulation.mockReturnValue(answer);
+    submitButton('simulation-hub')?.click();
+    answer.next(startResponse());
+    await fixture.whenStable();
+
+    expect(startSimulation).toHaveBeenCalledTimes(1);
+    const payload = startSimulation.mock.calls[0][0] as CreateSimulationPayload;
+    expect(payload.file.size).toBe(CANONICAL.length);
+    expect(payload).toMatchObject({
+      name: 'Mars',
+      idKey: 5,
+      columnMapping: {
+        consumers: {
+          '541448000000000001': 'consumption:541448000000000001',
+          Boulangerie: 'consumption:541448000000000002',
+        },
+        injection: ['injection:541448000000000003'],
+      },
+    });
+
+    // Ready for another run, without complaining that its fields are empty.
+    expect(query('simulation-hub__files')).toBeNull();
+    expect(query('simulation-hub__file-missing')).toBeNull();
+    expect(query('consumption-mapping')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('FORM_ERROR');
+  });
+
+  it('should ask for a file when the form is submitted without one', async () => {
+    fixture.componentInstance.form.patchValue({ idKey: 5, simulationName: 'Mars' });
+    submitButton('simulation-hub')?.click();
+    await fixture.whenStable();
+    expect(startSimulation).not.toHaveBeenCalled();
+    expect(query('simulation-hub__file-missing')).not.toBeNull();
+  });
+
+  it('should keep the matched file while the manager looks at the other source', async () => {
+    const component = fixture.componentInstance;
+    component.form.patchValue({ idKey: 5, simulationName: 'Mars' });
+    await drop('simulation-hub');
+    const select = fixture.debugElement.query(
+      By.css('[data-testid="consumption-mapping__select--participant--1"]'),
+    ).componentInstance as Select;
+    select.updateModel('consumption:541448000000000002');
+    await fixture.whenStable();
+
+    component.onSourceChange('crm');
+    await fixture.whenStable();
+    expect(query('simulation-hub__select--operation')).not.toBeNull();
+    expect(query('simulation-hub__dropzone')?.closest('.hidden')).not.toBeNull();
+
+    component.onSourceChange('file');
+    await fixture.whenStable();
+    expect(query('simulation-hub__select--operation')).toBeNull();
+    expect(query('simulation-hub__files')?.textContent).toContain('mars.xlsx');
+    expect(component.form.controls.file.value?.mapping.consumers['Boulangerie']).toBe(
+      'consumption:541448000000000002',
+    );
   });
 });

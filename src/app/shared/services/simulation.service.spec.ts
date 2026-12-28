@@ -41,4 +41,24 @@ describe('SimulationService', () => {
 
     expect(stride).toBe(24);
   });
+
+  it('sends the mapping as JSON text, and no injection name beside it', () => {
+    const columnMapping = { consumers: { Anne: 'consumption:1' }, injection: ['injection:2'] };
+    service
+      .startSimulation({
+        file: new File(['csv'], 'mars.csv'),
+        name: 'Mars',
+        idKey: 5,
+        columnMapping,
+      })
+      .subscribe();
+
+    const req = httpMock.expectOne(`${base}/`);
+    const body = req.request.body as FormData;
+    expect(JSON.parse(body.get('column_mapping') as string)).toEqual(columnMapping);
+    expect(body.has('injection_name')).toBe(false);
+    expect(body.get('id_key')).toBe('5');
+    expect((body.get('file') as File).name).toBe('mars.csv');
+    req.flush({ data: { id: 1, status: 0 }, error_code: 0 });
+  });
 });

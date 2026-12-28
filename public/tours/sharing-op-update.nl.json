@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/sharing_operations/:operationId"
   },
@@ -36,6 +36,15 @@
       "target": "op-creation__input--name",
       "text": "Wijzig de naam van de operatie. U kunt hier ook haar type en gemeenten aanpassen.",
       "title": "De operatie hernoemen"
+    },
+    {
+      "advance": {
+        "on": "click"
+      },
+      "id": "op-creation__card--type--2",
+      "target": "op-creation__card--type--2",
+      "text": "Het type bepaalt het grondgebied: een gebouw dekt één gemeente, een CER één tenzij de regelgeving een grond biedt, een CEC zoveel als nodig. Kies CEC om een tweede gemeente te dekken.",
+      "title": "Overschakelen naar CEC"
     },
     {
       "advance": {

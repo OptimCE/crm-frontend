@@ -3,7 +3,12 @@
     {{ 'MEMBER.ADD.BANK.BANKING_INFO_TITLE' | translate }}
   </h3>
   <div class="max-w-md">
-    <label for="iban" class="field-label"> {{ 'MEMBER.ADD.BANK.IBAN_LABEL' | translate }} * </label>
+    <label for="iban" class="field-label">
+      {{ 'MEMBER.ADD.BANK.IBAN_LABEL' | translate }}{{ requiredMark('iban') }}
+      @if (isToComplete('iban')) {
+        <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+      }
+    </label>
     <input
       pInputText
       type="text"
@@ -12,10 +17,28 @@
       placeholder="BE68539007547034"
       formControlName="iban"
       class="w-full"
+      [class.missing-field]="isToComplete('iban')"
       data-testid="new-member-banking-info__input--iban"
     />
     <app-error-handler controlName="iban" [errorsAdd]="ibanErrorAdded()" />
   </div>
+
+  <!-- A reminder, not an error: the member is saved all the same. -->
+  @if (emptyFields().length > 0) {
+    <p-message
+      severity="info"
+      icon="pi pi-info-circle"
+      styleClass="mt-4"
+      data-testid="new-member-banking-info__message--empty-fields"
+    >
+      {{ emptyFieldsReminder() | translate }}
+      <ul class="m-0 mt-1 pl-5">
+        @for (field of emptyFields(); track field) {
+          <li>{{ 'MEMBER.FIELDS.' + field.toUpperCase() | translate }}</li>
+        }
+      </ul>
+    </p-message>
+  }
 
   <div class="flex justify-between mt-6 pt-4 border-t border-surface-200">
     <p-button

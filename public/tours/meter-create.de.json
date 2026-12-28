@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/meters"
   },
@@ -34,7 +34,7 @@
       },
       "id": "meter-creation__input--street",
       "target": "meter-creation__input--street",
-      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Diese Felder sind unerlässlich, um das Gerät zu identifizieren.",
+      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Nur der EAN ist unerlässlich: Adresse und Nummer können später ergänzt werden.",
       "title": "Standort beschreiben"
     },
     {
@@ -43,7 +43,7 @@
       },
       "id": "meter-creation__input--address-number",
       "target": "meter-creation__input--address-number",
-      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Diese Felder sind unerlässlich, um das Gerät zu identifizieren.",
+      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Nur der EAN ist unerlässlich: Adresse und Nummer können später ergänzt werden.",
       "title": "Standort beschreiben"
     },
     {
@@ -52,7 +52,7 @@
       },
       "id": "meter-creation__input--box-number",
       "target": "meter-creation__input--box-number",
-      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Diese Felder sind unerlässlich, um das Gerät zu identifizieren.",
+      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Nur der EAN ist unerlässlich: Adresse und Nummer können später ergänzt werden.",
       "title": "Standort beschreiben"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "meter-creation__input--postcode",
       "target": "meter-creation__input--postcode",
-      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Diese Felder sind unerlässlich, um das Gerät zu identifizieren.",
+      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Nur der EAN ist unerlässlich: Adresse und Nummer können später ergänzt werden.",
       "title": "Standort beschreiben"
     },
     {
@@ -70,7 +70,7 @@
       },
       "id": "meter-creation__input--city",
       "target": "meter-creation__input--city",
-      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Diese Felder sind unerlässlich, um das Gerät zu identifizieren.",
+      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Nur der EAN ist unerlässlich: Adresse und Nummer können später ergänzt werden.",
       "title": "Standort beschreiben"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "meter-creation__input--ean",
       "target": "meter-creation__input--ean",
-      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Diese Felder sind unerlässlich, um das Gerät zu identifizieren.",
+      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Nur der EAN ist unerlässlich: Adresse und Nummer können später ergänzt werden.",
       "title": "Standort beschreiben"
     },
     {
@@ -88,7 +88,7 @@
       },
       "id": "meter-creation__input--meter-number",
       "target": "meter-creation__input--meter-number",
-      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Diese Felder sind unerlässlich, um das Gerät zu identifizieren.",
+      "text": "Geben Sie die Installationsadresse, den eindeutigen EAN der Messstelle und die physische Zählernummer ein. Nur der EAN ist unerlässlich: Adresse und Nummer können später ergänzt werden.",
       "title": "Standort beschreiben"
     },
     {

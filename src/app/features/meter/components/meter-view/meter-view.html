@@ -1,4 +1,5 @@
 <div class="container mx-auto my-auto">
+  <p-confirmDialog />
   @if (isLoading()) {
     <!-- Skeleton Loading State -->
     <div class="space-y-4">
@@ -97,9 +98,11 @@
               }
             </app-meter-status>
           </div>
-          <p class="text-sm text-surface-500 m-0 truncate">
-            {{ 'METER.INFORMATIONS.METER_NUMBER_LABEL' | translate }}: {{ meter()!.meter_number }}
-          </p>
+          @if (meter()!.meter_number) {
+            <p class="text-sm text-surface-500 m-0 truncate">
+              {{ 'METER.INFORMATIONS.METER_NUMBER_LABEL' | translate }}: {{ meter()!.meter_number }}
+            </p>
+          }
         </div>
         <div class="flex flex-wrap gap-2">
           @if (currentStatus() === MeterStatus.ACTIVE) {
@@ -130,6 +133,14 @@
           />
         </div>
       </div>
+
+      <!-- What the meter still lacks for the filings, and the way to fill it in. -->
+      <app-missing-fields-banner
+        [fields]="missingFieldLabels()"
+        (complete)="completeRecord()"
+        class="block mb-4"
+        data-testid="meter-view__banner--missing-fields"
+      />
 
       <!-- Information Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -302,6 +313,16 @@
           <!-- Actual Data Tab -->
           <p-tabpanel [value]="0">
             @if (hasMeterData()) {
+              <div class="mb-4">
+                <p-button
+                  [outlined]="true"
+                  size="small"
+                  icon="pi pi-calendar"
+                  label="{{ 'METER.FULL.CORRECT_START_LABEL' | translate }}"
+                  (onClick)="toCorrectStart(meter()!.meter_data)"
+                  data-testid="meter-view__btn--correct-start-current"
+                />
+              </div>
               <app-meter-data-view
                 [meterData]="meter()!.meter_data!"
                 [rateMap]="rateMap()"
@@ -352,6 +373,14 @@
                   </p-select>
                 </div>
                 @if (historySelected()) {
+                  <p-button
+                    [outlined]="true"
+                    size="small"
+                    icon="pi pi-calendar"
+                    label="{{ 'METER.FULL.CORRECT_START_LABEL' | translate }}"
+                    (onClick)="toCorrectStart(historySelected())"
+                    data-testid="meter-view__btn--correct-start-history"
+                  />
                   <app-meter-data-view
                     [meterData]="historySelected()!"
                     [rateMap]="rateMap()"
@@ -404,6 +433,34 @@
                   </p-select>
                 </div>
                 @if (futureSelected()) {
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p-button
+                      [outlined]="true"
+                      size="small"
+                      icon="pi pi-pencil"
+                      label="{{ 'METER.FULL.FUTURE.EDIT_BUTTON_LABEL' | translate }}"
+                      (onClick)="toEditFuture()"
+                      data-testid="meter-view__btn--edit-future"
+                    />
+                    <p-button
+                      [outlined]="true"
+                      size="small"
+                      icon="pi pi-trash"
+                      severity="danger"
+                      label="{{ 'METER.FULL.FUTURE.DELETE_BUTTON_LABEL' | translate }}"
+                      [disabled]="!canDeleteFuture()"
+                      (onClick)="toDeleteFuture()"
+                      data-testid="meter-view__btn--delete-future"
+                    />
+                    @if (!canDeleteFuture()) {
+                      <small
+                        class="text-surface-500"
+                        data-testid="meter-view__hint--only-future-record"
+                      >
+                        {{ 'METER.FULL.FUTURE.ONLY_RECORD_HINT' | translate }}
+                      </small>
+                    }
+                  </div>
                   <app-meter-data-view
                     [meterData]="futureSelected()!"
                     [rateMap]="rateMap()"

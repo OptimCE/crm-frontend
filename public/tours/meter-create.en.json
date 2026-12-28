@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/meters"
   },
@@ -34,7 +34,7 @@
       },
       "id": "meter-creation__input--street",
       "target": "meter-creation__input--street",
-      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. These fields are required to identify the device.",
+      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. Only the EAN is required: the address and the number can be completed later.",
       "title": "Describe the location"
     },
     {
@@ -43,7 +43,7 @@
       },
       "id": "meter-creation__input--address-number",
       "target": "meter-creation__input--address-number",
-      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. These fields are required to identify the device.",
+      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. Only the EAN is required: the address and the number can be completed later.",
       "title": "Describe the location"
     },
     {
@@ -52,7 +52,7 @@
       },
       "id": "meter-creation__input--box-number",
       "target": "meter-creation__input--box-number",
-      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. These fields are required to identify the device.",
+      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. Only the EAN is required: the address and the number can be completed later.",
       "title": "Describe the location"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "meter-creation__input--postcode",
       "target": "meter-creation__input--postcode",
-      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. These fields are required to identify the device.",
+      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. Only the EAN is required: the address and the number can be completed later.",
       "title": "Describe the location"
     },
     {
@@ -70,7 +70,7 @@
       },
       "id": "meter-creation__input--city",
       "target": "meter-creation__input--city",
-      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. These fields are required to identify the device.",
+      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. Only the EAN is required: the address and the number can be completed later.",
       "title": "Describe the location"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "meter-creation__input--ean",
       "target": "meter-creation__input--ean",
-      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. These fields are required to identify the device.",
+      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. Only the EAN is required: the address and the number can be completed later.",
       "title": "Describe the location"
     },
     {
@@ -88,7 +88,7 @@
       },
       "id": "meter-creation__input--meter-number",
       "target": "meter-creation__input--meter-number",
-      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. These fields are required to identify the device.",
+      "text": "Fill in the installation address, the unique EAN of the metering point and the physical meter number. Only the EAN is required: the address and the number can be completed later.",
       "title": "Describe the location"
     },
     {

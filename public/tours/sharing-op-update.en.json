@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/sharing_operations/:operationId"
   },
@@ -36,6 +36,15 @@
       "target": "op-creation__input--name",
       "text": "Change the operation's name. You can also adjust its type and municipalities here.",
       "title": "Rename the operation"
+    },
+    {
+      "advance": {
+        "on": "click"
+      },
+      "id": "op-creation__card--type--2",
+      "target": "op-creation__card--type--2",
+      "text": "The type sets the territory: a building covers one municipality, a REC one unless a regulatory ground applies, a CEC as many as needed. Choose CEC to cover a second municipality.",
+      "title": "Switch to a CEC"
     },
     {
       "advance": {

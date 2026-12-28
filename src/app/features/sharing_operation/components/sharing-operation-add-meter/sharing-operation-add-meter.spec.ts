@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -13,6 +14,12 @@ import { ApiResponse, ApiResponsePaginated, Pagination } from '../../../../core/
 import { PartialMeterDTO } from '../../../../shared/dtos/meter.dtos';
 import { MeterDataStatus } from '../../../../shared/types/meter.types';
 import { AddressDTO } from '../../../../shared/dtos/address.dtos';
+import {
+  AddMeterToSharingOperationDTO,
+  SharingOperationDTO,
+} from '../../../../shared/dtos/sharing_operation.dtos';
+import { belgianToday } from '../../../../shared/utils/meter-timeline.utils';
+import { SharingOperationType } from '../../../../shared/types/sharing_operation.types';
 
 // ── Helpers ────────────────────────────────────────────────────
 
@@ -50,10 +57,11 @@ describe('SharingOperationAddMeter', () => {
   let component: SharingOperationAddMeter;
   let fixture: ComponentFixture<SharingOperationAddMeter>;
 
-  let dialogConfigMock: { data: { id: number } };
+  let dialogConfigMock: { data: { id: number; operation?: SharingOperationDTO } };
   let dialogRefSpy: { close: ReturnType<typeof vi.fn> };
   let sharingOperationServiceSpy: { addMeterToSharing: ReturnType<typeof vi.fn> };
   let meterServiceSpy: { getMetersList: ReturnType<typeof vi.fn> };
+  const errorHandlerSpy = { handleError: vi.fn() };
 
   async function createComponent(): Promise<void> {
     fixture = TestBed.createComponent(SharingOperationAddMeter);
@@ -84,7 +92,7 @@ describe('SharingOperationAddMeter', () => {
     })
       .overrideComponent(SharingOperationAddMeter, {
         remove: { providers: [ErrorMessageHandler] },
-        add: { providers: [{ provide: ErrorMessageHandler, useValue: {} }] },
+        add: { providers: [{ provide: ErrorMessageHandler, useValue: errorHandlerSpy }] },
       })
       .compileComponents();
 
@@ -120,15 +128,6 @@ describe('SharingOperationAddMeter', () => {
       expect(categories[1].value).toBe(MeterDataStatus.INACTIVE);
       expect(categories[2].value).toBe(MeterDataStatus.WAITING_GRD);
       expect(categories[3].value).toBe(MeterDataStatus.WAITING_MANAGER);
-    });
-
-    it('should initialize minDate to today', async () => {
-      await createComponent();
-      const minDate = component.minDate();
-      const today = new Date();
-      expect(minDate.getFullYear()).toBe(today.getFullYear());
-      expect(minDate.getMonth()).toBe(today.getMonth());
-      expect(minDate.getDate()).toBe(today.getDate());
     });
 
     it('should initialize selectedMeters as empty', async () => {
@@ -414,6 +413,73 @@ describe('SharingOperationAddMeter', () => {
     });
   });
 
+  // ── 7b. A date in the past ────────────────────────────────────
+
+  describe('meters the GRD already authorises', () => {
+    const daysAgo = (days: number): Date => {
+      const date = new Date(`${belgianToday()}T00:00:00`);
+      date.setDate(date.getDate() - days);
+      return date;
+    };
+    const checkbox = (): HTMLElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="op-add-meter__checkbox--already-authorised"]',
+      );
+    const sent = (): AddMeterToSharingOperationDTO =>
+      sharingOperationServiceSpy.addMeterToSharing.mock
+        .calls[0][0] as AddMeterToSharingOperationDTO;
+
+    beforeEach(async () => {
+      await createComponent();
+      component.selectedMeters.set([buildPartialMeter()]);
+    });
+
+    it('takes any day, and offers the box for one that has come', () => {
+      expect(checkbox()).toBeNull();
+      for (const [days, offered] of [
+        [400, true],
+        [0, true],
+        [-1, false],
+      ] as const) {
+        component.onDateChange(daysAgo(days));
+        fixture.detectChanges();
+        expect(checkbox() !== null).toBe(offered);
+      }
+    });
+
+    it('says so only when the box is ticked', () => {
+      component.onDateChange(daysAgo(400));
+      component.onValidate();
+      expect(sent()).not.toHaveProperty('already_authorised');
+
+      sharingOperationServiceSpy.addMeterToSharing.mockClear();
+      component.alreadyAuthorised.set(true);
+      component.onValidate();
+      expect(sent().already_authorised).toBe(true);
+    });
+
+    it('forgets the box when the day is changed for one to come', () => {
+      component.onDateChange(daysAgo(400));
+      component.alreadyAuthorised.set(true);
+      component.onDateChange(daysAgo(-1));
+      component.onDateChange(daysAgo(400));
+      expect(component.alreadyAuthorised()).toBe(false);
+    });
+
+    it("shows the server's message and stays open when the date is refused", () => {
+      const message = 'A configuration already exists after this date';
+      sharingOperationServiceSpy.addMeterToSharing.mockReturnValue(
+        throwError(
+          () => new HttpErrorResponse({ status: 400, error: { data: message, error_code: 60006 } }),
+        ),
+      );
+      component.onDateChange(daysAgo(400));
+      component.onValidate();
+      expect(errorHandlerSpy.handleError).toHaveBeenCalledWith(message);
+      expect(dialogRefSpy.close).not.toHaveBeenCalled();
+    });
+  });
+
   // ── 8. Computed signals ────────────────────────────────────────
 
   describe('computed signals', () => {
@@ -439,6 +505,68 @@ describe('SharingOperationAddMeter', () => {
     it('showPaginator should be false when total_pages is 1', () => {
       component.paginationMetersInfo.set(new Pagination(1, 10, 5, 1));
       expect(component.showPaginator()).toBe(false);
+    });
+  });
+
+  describe('meters outside the territory', () => {
+    async function withOperation(operation: Partial<SharingOperationDTO>): Promise<void> {
+      // The provider holds this very object: the component reads `data` when it is built.
+      dialogConfigMock.data = { id: 42, operation: operation as SharingOperationDTO };
+      await createComponent();
+    }
+
+    it('lists the selected meters whose postcode no covered commune has, without blocking', async () => {
+      await withOperation({
+        type: SharingOperationType.CEC,
+        municipalities: [
+          {
+            nis_code: 21004,
+            fr_name: 'Bruxelles',
+            nl_name: null,
+            de_name: null,
+            region_fr: null,
+            postal_codes: ['1000'],
+          },
+        ],
+      });
+      const inside = buildPartialMeter({ EAN: '541449000000000001' });
+      const outside = buildPartialMeter({
+        EAN: '541449000000000002',
+        address: buildAddress({ postcode: '4000', city: 'Liège' }),
+      });
+
+      component.selectedMeters.set([inside, outside]);
+
+      expect(component.metersOutsideTerritory()).toEqual([
+        { meter: outside, issue: 'outside_municipalities' },
+      ]);
+
+      component.dateSelected.set(new Date(2030, 0, 1));
+      component.onValidate();
+      expect(sharingOperationServiceSpy.addMeterToSharing).toHaveBeenCalledWith(
+        expect.objectContaining({ ean_list: ['541449000000000001', '541449000000000002'] }),
+      );
+    });
+
+    it('compares with the building of a sharing within a building', async () => {
+      await withOperation({
+        type: SharingOperationType.LOCAL,
+        municipalities: [],
+        building_address: buildAddress({ number: '18' }),
+      });
+      component.selectedMeters.set([buildPartialMeter()]);
+
+      expect(component.metersOutsideTerritory().map((row) => row.issue)).toEqual([
+        'outside_building',
+      ]);
+    });
+
+    it('reports nothing without the operation', async () => {
+      await createComponent();
+      component.selectedMeters.set([
+        buildPartialMeter({ address: buildAddress({ postcode: '9999' }) }),
+      ]);
+      expect(component.metersOutsideTerritory()).toEqual([]);
     });
   });
 });

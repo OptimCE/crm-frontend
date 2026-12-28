@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/meters"
   },
@@ -97,7 +97,7 @@
       },
       "id": "meter-data-update__select--grd",
       "target": "meter-data-update__select--grd",
-      "text": "In the \"Network operator\" field, select the distribution grid operator the meter is connected to. This field is mandatory to validate the new configuration.",
+      "text": "In the \"Network operator\" field, select the distribution grid operator the meter is connected to. Left empty, it is flagged as to complete on the meter's page.",
       "title": "Pick the network operator"
     },
     {

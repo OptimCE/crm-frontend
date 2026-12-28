@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -17,6 +17,7 @@ import {
   AllocationKeyDetailDTO,
   AllocationKeyPartialDTO,
   CreateGenerationPayload,
+  GenerationDetailDTO,
   GenerationPartialDTO,
   GenerationQuery,
   CrmGenerationPreviewDTO,
@@ -24,10 +25,16 @@ import {
   JsonSchemaObject,
 } from '../../../../../../shared/dtos/allocation_generation.dtos';
 import { SharingOperationPartialDTO } from '../../../../../../shared/dtos/sharing_operation.dtos';
+import { KeyConformityDTO } from '../../../../../../shared/dtos/key.dtos';
 import { AllocationGenerationService } from '../../../../../../shared/services/allocation_generation.service';
+import { KeyConformityService } from '../../../../../../shared/services/key-conformity.service';
+import { KeyService } from '../../../../../../shared/services/key.service';
+import { ConsumptionFileService } from '../../../../../../shared/services/consumption-file.service';
+import { MeterService } from '../../../../../../shared/services/meter.service';
 import { SharingOperationService } from '../../../../../../shared/services/sharing_operation.service';
 import { ErrorMessageHandler } from '../../../../../../shared/services-ui/error.message.handler';
 import { SnackbarNotification } from '../../../../../../shared/services-ui/snackbar.notifcation.service';
+import { ConsumptionFileSelection } from '../../../../components/consumption-file-source/consumption-file-source';
 import { AllocationGenerationHub } from './allocation-generation-hub';
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -69,7 +76,18 @@ function buildKey(id: number): AllocationKeyPartialDTO {
 }
 
 function buildKeyDetail(id: number): AllocationKeyDetailDTO {
-  return { ...buildKey(id), iterations: [] };
+  return {
+    ...buildKey(id),
+    iterations: [
+      {
+        id: 1,
+        number: 1,
+        energy_allocated_percentage: 1,
+        surplus_total: 0,
+        consumers: [{ id: 2, name: 'A', energy_allocated_percentage: -1 }],
+      },
+    ],
+  };
 }
 
 function buildOperation(
@@ -95,29 +113,34 @@ function previewResponse(
   });
 }
 
-function makeFile(name: string, size: number): File {
-  const blob = new Blob([new Uint8Array(Math.min(size, 8))], { type: 'text/csv' });
-  const file = new File([blob], name, { type: 'text/csv' });
-  Object.defineProperty(file, 'size', { value: size });
-  return file;
+function buildDetail(overrides: Partial<GenerationDetailDTO> = {}): GenerationDetailDTO {
+  return {
+    ...buildGeneration(),
+    error_message: null,
+    error_code: null,
+    error_params: null,
+    column_mapping: null,
+    ...overrides,
+  };
 }
 
-function fileInputEvent(file: File | null): Event {
-  const input = { files: file ? [file] : [], value: 'x' } as unknown as HTMLInputElement;
-  return { target: input } as unknown as Event;
+/** What the file source emits once the file is read and its columns matched. */
+function buildSelection(): ConsumptionFileSelection {
+  return {
+    file: new File(['#optimce-consumption-v1;format=resa'], 'mars.csv', { type: 'text/csv' }),
+    mapping: {
+      consumers: { '541448000000000001': 'consumption:541448000000000001' },
+      injection: ['injection:541448000000000003'],
+    },
+  };
 }
 
-function dropEvent(file: File | null): {
-  event: DragEvent;
-  preventDefault: ReturnType<typeof vi.fn>;
-} {
-  const preventDefault = vi.fn();
-  const event = {
-    preventDefault,
-    dataTransfer: { files: file ? [file] : [] },
-  } as unknown as DragEvent;
-  return { event, preventDefault };
-}
+const STANDARD: KeyConformityDTO = {
+  status: 'STANDARD',
+  regulator: 'BE-WAL-CWAPE',
+  reasons: [],
+  iterations: [],
+};
 
 // ── Test Suite ───────────────────────────────────────────────────────
 
@@ -129,16 +152,18 @@ describe('AllocationGenerationHub', () => {
     listAlgorithms: ReturnType<typeof vi.fn>;
     getAlgorithm: ReturnType<typeof vi.fn>;
     listGenerations: ReturnType<typeof vi.fn>;
+    getGeneration: ReturnType<typeof vi.fn>;
     getGenerationKeys: ReturnType<typeof vi.fn>;
     getKey: ReturnType<typeof vi.fn>;
     startGeneration: ReturnType<typeof vi.fn>;
     startGenerationFromCrm: ReturnType<typeof vi.fn>;
     previewCrmData: ReturnType<typeof vi.fn>;
-    saveKey: ReturnType<typeof vi.fn>;
     deleteKey: ReturnType<typeof vi.fn>;
     deleteGeneration: ReturnType<typeof vi.fn>;
     invalidate: ReturnType<typeof vi.fn>;
   };
+  let keyServiceSpy: { addKey: ReturnType<typeof vi.fn> };
+  let keyConformitySpy: { evaluateAll: ReturnType<typeof vi.fn> };
   let sharingOperationServiceSpy: { getSharingOperationList: ReturnType<typeof vi.fn> };
   let snackbarSpy: { openSnackBar: ReturnType<typeof vi.fn> };
   let errorHandlerSpy: { handleError: ReturnType<typeof vi.fn> };
@@ -169,6 +194,7 @@ describe('AllocationGenerationHub', () => {
         .mockReturnValue(
           of(new ApiResponsePaginated([buildGeneration()], new Pagination(1, 20, 1, 1))),
         ),
+      getGeneration: vi.fn((id: number) => of(new ApiResponse(buildDetail({ id })))),
       getGenerationKeys: vi
         .fn()
         .mockReturnValue(of(new ApiResponsePaginated([buildKey(10)], new Pagination(1, 50, 1, 1)))),
@@ -180,11 +206,12 @@ describe('AllocationGenerationHub', () => {
         .fn()
         .mockReturnValue(of(new ApiResponse({ id: 100, status: GenerationStatus.PENDING }))),
       previewCrmData: vi.fn().mockReturnValue(of(previewResponse())),
-      saveKey: vi.fn().mockReturnValue(of(new ApiResponse('ok'))),
       deleteKey: vi.fn().mockReturnValue(of(new ApiResponse('ok'))),
       deleteGeneration: vi.fn().mockReturnValue(of(new ApiResponse('ok'))),
       invalidate: vi.fn(),
     };
+    keyServiceSpy = { addKey: vi.fn().mockReturnValue(of(new ApiResponse('ok'))) };
+    keyConformitySpy = { evaluateAll: vi.fn((keys: unknown[]) => of(keys.map(() => STANDARD))) };
     sharingOperationServiceSpy = {
       getSharingOperationList: vi
         .fn()
@@ -207,6 +234,8 @@ describe('AllocationGenerationHub', () => {
       imports: [AllocationGenerationHub],
       providers: [
         { provide: AllocationGenerationService, useValue: serviceSpy },
+        { provide: KeyService, useValue: keyServiceSpy },
+        { provide: KeyConformityService, useValue: keyConformitySpy },
         { provide: SharingOperationService, useValue: sharingOperationServiceSpy },
         { provide: SnackbarNotification, useValue: snackbarSpy },
         { provide: ErrorMessageHandler, useValue: errorHandlerSpy },
@@ -249,7 +278,7 @@ describe('AllocationGenerationHub', () => {
       expect(component.algorithmsLoading()).toBe(true);
       expect(component.algorithmsError()).toBe(false);
       expect(component.selectedAlgorithm()).toBeUndefined();
-      expect(component.file()).toBeNull();
+      expect(component.hasFiles()).toBe(false);
       expect(component.startForm.controls.file.value).toBeNull();
       expect(component.submitting()).toBe(false);
       expect(component.generations()).toEqual([]);
@@ -342,83 +371,21 @@ describe('AllocationGenerationHub', () => {
     });
   });
 
-  // ── 4. File handling ───────────────────────────────────────────────
+  // ── 4. File source ─────────────────────────────────────────────────
 
-  describe('file handling', () => {
-    beforeEach(async () => {
+  describe('file source', () => {
+    it('should hold the launch between the first file and the last matched column', async () => {
       await createComponent();
-    });
-
-    it('should accept a valid CSV file via onFileSelected', () => {
-      const file = makeFile('data.csv', 1024);
-      component.onFileSelected(fileInputEvent(file));
-      expect(component.file()).toBe(file);
-      expect(component.startForm.controls.file.value).toBe(file);
+      expect(component.filePending()).toBe(false);
+      component.hasFiles.set(true);
+      expect(component.filePending()).toBe(true);
+      component.onFileSelection(buildSelection());
+      expect(component.filePending()).toBe(false);
       expect(component.startForm.controls.file.valid).toBe(true);
-    });
 
-    it('should accept a valid XLSX file', () => {
-      const file = makeFile('Data.XLSX', 2048);
-      component.onFileSelected(fileInputEvent(file));
-      expect(component.file()).toBe(file);
-      expect(component.startForm.controls.file.valid).toBe(true);
-    });
-
-    it('should reject an empty file with fileEmpty error', () => {
-      const file = makeFile('empty.csv', 0);
-      component.onFileSelected(fileInputEvent(file));
-      expect(component.file()).toBeNull();
-      expect(component.startForm.controls.file.errors?.['fileEmpty']).toBeTruthy();
-    });
-
-    it('should reject a too-large file with fileTooLarge error', () => {
-      const file = makeFile('huge.csv', 26 * 1024 * 1024);
-      component.onFileSelected(fileInputEvent(file));
-      expect(component.file()).toBeNull();
-      expect(component.startForm.controls.file.errors?.['fileTooLarge']).toBeTruthy();
-    });
-
-    it('should reject a file with an invalid extension', () => {
-      const file = makeFile('bad.txt', 1024);
-      component.onFileSelected(fileInputEvent(file));
-      expect(component.file()).toBeNull();
-      expect(component.startForm.controls.file.errors?.['fileType']).toBeTruthy();
-    });
-
-    it('should clear file when no file is provided', () => {
-      component.onFileSelected(fileInputEvent(makeFile('x.csv', 1024)));
-      component.onFileSelected(fileInputEvent(null));
-      expect(component.file()).toBeNull();
-      expect(component.startForm.controls.file.value).toBeNull();
-    });
-
-    it('should handle drop events and preventDefault', () => {
-      const file = makeFile('dropped.csv', 1024);
-      const { event, preventDefault } = dropEvent(file);
-      component.onFileDropped(event);
-      expect(preventDefault).toHaveBeenCalled();
-      expect(component.file()).toBe(file);
-      expect(component.startForm.controls.file.value).toBe(file);
-    });
-
-    it('onDragOver should preventDefault', () => {
-      const preventDefault = vi.fn();
-      const event = { preventDefault } as unknown as DragEvent;
-      component.onDragOver(event);
-      expect(preventDefault).toHaveBeenCalled();
-    });
-
-    it('clearFile should reset file signal and control', () => {
-      component.onFileSelected(fileInputEvent(makeFile('x.csv', 1024)));
-      component.clearFile();
-      expect(component.file()).toBeNull();
-      expect(component.startForm.controls.file.value).toBeNull();
-    });
-
-    it('formatFileSize should produce human-readable sizes', () => {
-      expect(component.formatFileSize(512)).toBe('512 B');
-      expect(component.formatFileSize(2048)).toBe('2.0 KB');
-      expect(component.formatFileSize(5 * 1024 * 1024)).toBe('5.00 MB');
+      component.onFileSelection(null);
+      expect(component.filePending()).toBe(true);
+      expect(component.startForm.controls.file.valid).toBe(false);
     });
   });
 
@@ -433,7 +400,6 @@ describe('AllocationGenerationHub', () => {
       component.startForm.patchValue({
         algorithmName: 'algo-1',
         generationName: 'My Gen',
-        injectionName: 'My Inj',
       });
     });
 
@@ -446,32 +412,32 @@ describe('AllocationGenerationHub', () => {
 
     it('should not call startGeneration when the form is invalid', () => {
       component.startForm.patchValue({ generationName: '' });
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 1024)));
+      component.onFileSelection(buildSelection());
       component.submitGeneration();
       expect(serviceSpy.startGeneration).not.toHaveBeenCalled();
       expect(component.submitting()).toBe(false);
     });
 
     it('should call startGeneration on the happy path and reset form/file', () => {
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 1024)));
+      component.onFileSelection(buildSelection());
       component.submitGeneration();
       expect(serviceSpy.startGeneration).toHaveBeenCalledTimes(1);
       const payload = serviceSpy.startGeneration.mock.calls[0][0] as CreateGenerationPayload;
       expect(payload.name).toBe('My Gen');
-      expect(payload.injectionName).toBe('My Inj');
+      expect(payload.columnMapping).toEqual(buildSelection().mapping);
       expect(payload.algorithmName).toBe('algo-1');
-      expect(payload.file.name).toBe('data.csv');
+      expect(payload.file.name).toBe('mars.csv');
       expect(snackbarSpy.openSnackBar).toHaveBeenCalledWith(
         'ALGORITHM_HUB.SUCCESS.GENERATION_STARTED',
         VALIDATION_TYPE,
       );
-      expect(component.file()).toBeNull();
       expect(component.startForm.controls.file.value).toBeNull();
+      expect(component.startForm.controls.file.touched).toBe(false);
       expect(component.submitting()).toBe(false);
     });
 
     it('should refresh generations after a successful submit', () => {
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 1024)));
+      component.onFileSelection(buildSelection());
       serviceSpy.listGenerations.mockClear();
       component.submitGeneration();
       expect(serviceSpy.invalidate).toHaveBeenCalled();
@@ -480,7 +446,7 @@ describe('AllocationGenerationHub', () => {
 
     it('should call errorHandler and clear submitting on submit error', () => {
       serviceSpy.startGeneration.mockReturnValue(throwError(() => new Error('fail')));
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 1024)));
+      component.onFileSelection(buildSelection());
       component.submitGeneration();
       expect(errorHandlerSpy.handleError).toHaveBeenCalled();
       expect(component.submitting()).toBe(false);
@@ -493,14 +459,14 @@ describe('AllocationGenerationHub', () => {
           () =>
             new HttpErrorResponse({
               status: 422,
-              error: { data: "The column 'My Inj' was not found in the file", error_code: 2004 },
+              error: { data: 'A column is used twice: 541448000000000001', error_code: 2026 },
             }),
         ),
       );
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 1024)));
+      component.onFileSelection(buildSelection());
       component.submitGeneration();
       expect(errorHandlerSpy.handleError).toHaveBeenCalledWith(
-        "The column 'My Inj' was not found in the file",
+        'A column is used twice: 541448000000000001',
       );
       expect(component.submitting()).toBe(false);
     });
@@ -508,7 +474,7 @@ describe('AllocationGenerationHub', () => {
     it('should strip empty optional inputs but keep required ones', () => {
       component.startForm.controls.inputs.controls['threshold'].setValue(70);
       component.startForm.controls.inputs.controls['label'].setValue('');
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 1024)));
+      component.onFileSelection(buildSelection());
       component.submitGeneration();
       const payload = serviceSpy.startGeneration.mock.calls[0][0] as CreateGenerationPayload;
       expect(payload.inputs['threshold']).toBe(70);
@@ -605,11 +571,96 @@ describe('AllocationGenerationHub', () => {
       expect(serviceSpy.getGenerationKeys).not.toHaveBeenCalled();
     });
 
+    it('should load why the run failed and which columns it read', () => {
+      const detail = buildDetail({
+        id: 5,
+        status: GenerationStatus.FAILED,
+        error_code: 'FILE_EMPTY',
+      });
+      serviceSpy.getGeneration.mockReturnValue(of(new ApiResponse(detail)));
+      component.toggleGeneration(5);
+      expect(serviceSpy.getGeneration).toHaveBeenCalledWith(5);
+      expect(component.generationDetailById().get(5)).toEqual(detail);
+
+      // Final: there is nothing more to learn about it.
+      component.toggleGeneration(5);
+      component.toggleGeneration(5);
+      expect(serviceSpy.getGeneration).toHaveBeenCalledTimes(1);
+    });
+
+    // An older service has no such route; the row shows its keys without it.
+    it('should stay quiet when the detail cannot be loaded', () => {
+      serviceSpy.getGeneration.mockReturnValue(throwError(() => new Error('404')));
+      component.toggleGeneration(5);
+      expect(component.keysFor(5)).toEqual([buildKey(10)]);
+      expect(errorHandlerSpy.handleError).not.toHaveBeenCalled();
+    });
+
     it('should call errorHandler if loadKeysForGeneration fails', () => {
       serviceSpy.getGenerationKeys.mockReturnValue(throwError(() => new Error('x')));
       component.toggleGeneration(9);
       expect(errorHandlerSpy.handleError).toHaveBeenCalled();
       expect(component.isKeysLoadingFor(9)).toBe(false);
+    });
+  });
+
+  // ── 7b. Whether the generated keys are standard ───────────────────
+
+  describe('conformity of the generated keys', () => {
+    const shares = (id: number): AllocationKeyPartialDTO => ({
+      ...buildKey(id),
+      iterations: buildKeyDetail(id).iterations,
+    });
+
+    function listed(...keys: AllocationKeyPartialDTO[]): void {
+      serviceSpy.getGenerationKeys.mockReturnValue(
+        of(new ApiResponsePaginated(keys, new Pagination(1, 50, keys.length, 1))),
+      );
+    }
+
+    function statuses(): (string | null | undefined)[] {
+      const { conformityById } = component.keyExpandStateFor(1);
+      return [10, 11].map((id) => {
+        const conformity = conformityById.get(id);
+        return conformity ? conformity.status : conformity;
+      });
+    }
+
+    beforeEach(async () => {
+      await createComponent();
+      listed(shares(10), shares(11));
+    });
+
+    it('asks for the status of each key, and shows them as they come', () => {
+      const answers = new Subject<KeyConformityDTO[]>();
+      keyConformitySpy.evaluateAll.mockReturnValue(answers);
+      component.toggleGeneration(1);
+      expect(keyConformitySpy.evaluateAll).toHaveBeenCalledWith([
+        expect.objectContaining({ iterations: shares(10).iterations }),
+        expect.objectContaining({ iterations: shares(11).iterations }),
+      ]);
+      expect(statuses()).toEqual([undefined, undefined]);
+      answers.next([STANDARD]);
+      expect(statuses()).toEqual(['STANDARD', undefined]);
+      answers.next([STANDARD, { ...STANDARD, status: 'NON_STANDARD' }]);
+      expect(statuses()).toEqual(['STANDARD', 'NON_STANDARD']);
+    });
+
+    it('says so when the service stops answering, and keeps what it had said', () => {
+      const answers = new Subject<KeyConformityDTO[]>();
+      keyConformitySpy.evaluateAll.mockReturnValue(answers);
+      component.toggleGeneration(1);
+      answers.next([STANDARD]);
+      answers.error(new Error('down'));
+      expect(statuses()).toEqual(['STANDARD', null]);
+      expect(errorHandlerSpy.handleError).not.toHaveBeenCalled();
+    });
+
+    it('never judges a key it was not given the shares of', () => {
+      listed(buildKey(10), shares(11));
+      component.toggleGeneration(1);
+      expect(keyConformitySpy.evaluateAll.mock.lastCall?.[0]).toHaveLength(1);
+      expect(statuses()).toEqual([null, 'STANDARD']);
     });
   });
 
@@ -662,11 +713,25 @@ describe('AllocationGenerationHub', () => {
       accept();
     }
 
-    it('saveKey should confirm and call service.saveKey on accept', () => {
-      component.saveKey(33);
+    it('saveKey should confirm, then save the key as any other one', () => {
+      component.saveKey(10);
       expect(confirmationSpy.confirm).toHaveBeenCalled();
+      expect(keyServiceSpy.addKey).not.toHaveBeenCalled();
       fireAccept();
-      expect(serviceSpy.saveKey).toHaveBeenCalledWith({ id_key: 33 });
+      const { name, description } = buildKeyDetail(10);
+      expect(serviceSpy.getKey).toHaveBeenCalledWith(10);
+      // No id and no surplus: the CRM refuses a property it does not know.
+      expect(keyServiceSpy.addKey).toHaveBeenCalledWith({
+        name,
+        description,
+        iterations: [
+          {
+            number: 1,
+            energy_allocated_percentage: 1,
+            consumers: [{ name: 'A', energy_allocated_percentage: -1 }],
+          },
+        ],
+      });
       expect(snackbarSpy.openSnackBar).toHaveBeenCalledWith(
         'ALGORITHM_HUB.SUCCESS.KEY_SAVED',
         VALIDATION_TYPE,
@@ -674,7 +739,7 @@ describe('AllocationGenerationHub', () => {
     });
 
     it('saveKey should report errors via errorHandler', () => {
-      serviceSpy.saveKey.mockReturnValue(throwError(() => new Error('fail')));
+      keyServiceSpy.addKey.mockReturnValue(throwError(() => new Error('fail')));
       component.saveKey(33);
       fireAccept();
       expect(errorHandlerSpy.handleError).toHaveBeenCalled();
@@ -790,7 +855,6 @@ describe('AllocationGenerationHub', () => {
       await createComponent();
       selectCrmSource();
       expect(component.startForm.controls.file.valid).toBe(true);
-      expect(component.startForm.controls.injectionName.valid).toBe(true);
       expect(component.startForm.valid).toBe(true);
     });
 
@@ -814,8 +878,7 @@ describe('AllocationGenerationHub', () => {
       selectCrmSource();
       component.onSourceChange('file');
       expect(component.startForm.controls.file.valid).toBe(false);
-      component.startForm.patchValue({ injectionName: 'production' });
-      component.onFileSelected(fileInputEvent(makeFile('data.csv', 2048)));
+      component.onFileSelection(buildSelection());
       expect(component.startForm.valid).toBe(true);
     });
 
@@ -919,5 +982,109 @@ describe('AllocationGenerationHub', () => {
       expect(component.crmPreview()).toBeNull();
       expect(component.crmPreviewFailed()).toBe(false);
     });
+  });
+});
+
+// ── Rendered: from the dropped file to the request ───────────────────
+
+/** The canonical CSV the server answers: two consumers and a producer. */
+const CANONICAL = [
+  '#optimce-consumption-v1;format=resa;restored_cells=0',
+  'timestamp,consumption:541448000000000001,consumption:541448000000000002,injection:541448000000000003',
+  '2025-03-01T11:00:00Z,0.125,0.310,1.250',
+].join('\n');
+
+describe('AllocationGenerationHub file source (rendered)', () => {
+  let fixture: ComponentFixture<AllocationGenerationHub>;
+  let startGeneration: ReturnType<typeof vi.fn>;
+
+  beforeEach(async () => {
+    startGeneration = vi
+      .fn()
+      .mockReturnValue(of(new ApiResponse({ id: 99, status: GenerationStatus.PENDING })));
+    await TestBed.configureTestingModule({
+      imports: [AllocationGenerationHub, TranslateModule.forRoot()],
+      providers: [
+        {
+          provide: AllocationGenerationService,
+          useValue: {
+            listAlgorithms: vi.fn().mockReturnValue(of(new ApiResponse([buildAlgorithm()]))),
+            getAlgorithm: vi.fn().mockReturnValue(of(new ApiResponse(buildAlgorithm()))),
+            listGenerations: vi
+              .fn()
+              .mockReturnValue(of(new ApiResponsePaginated([], new Pagination(1, 20, 0, 0)))),
+            startGeneration,
+            invalidate: vi.fn(),
+          },
+        },
+        { provide: SharingOperationService, useValue: { getSharingOperationList: vi.fn() } },
+        {
+          provide: ConsumptionFileService,
+          useValue: { normalize: vi.fn().mockReturnValue(of(CANONICAL)) },
+        },
+        {
+          provide: MeterService,
+          useValue: {
+            getMetersList: vi
+              .fn()
+              .mockReturnValue(of(new ApiResponsePaginated([], new Pagination()))),
+          },
+        },
+        { provide: SnackbarNotification, useValue: { openSnackBar: vi.fn() } },
+        { provide: ErrorMessageHandler, useValue: { handleError: vi.fn() } },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(AllocationGenerationHub);
+    await fixture.whenStable();
+  });
+
+  function query<T extends HTMLElement>(testId: string): T | null {
+    return (fixture.nativeElement as HTMLElement).querySelector<T>(`[data-testid="${testId}"]`);
+  }
+
+  async function drop(prefix: string): Promise<void> {
+    const input = query<HTMLInputElement>(`${prefix}__input--file`);
+    if (!input) throw new Error('no file input');
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'mars.xlsx')] });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+
+  function submitButton(prefix: string): HTMLButtonElement | null {
+    return query(`${prefix}__btn--submit`)?.querySelector('button') ?? null;
+  }
+
+  it('should launch with the chosen consumers under the names they were given', async () => {
+    const component = fixture.componentInstance;
+    component.onAlgorithmSelected('algo-1');
+    component.startForm.patchValue({ algorithmName: 'algo-1', generationName: 'Mars' });
+    await drop('algorithm-hub');
+    expect(submitButton('algorithm-hub')?.disabled).toBe(false);
+
+    const name = query<HTMLInputElement>('consumption-mapping__name--1');
+    if (!name) throw new Error('no name field');
+    name.value = '';
+    name.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(submitButton('algorithm-hub')?.disabled).toBe(true);
+
+    name.value = 'Boulangerie';
+    name.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    submitButton('algorithm-hub')?.click();
+    await fixture.whenStable();
+
+    expect(startGeneration).toHaveBeenCalledTimes(1);
+    const payload = startGeneration.mock.calls[0][0] as CreateGenerationPayload;
+    expect(payload.file.size).toBe(CANONICAL.length);
+    expect(payload.columnMapping).toEqual({
+      consumers: {
+        '541448000000000001': 'consumption:541448000000000001',
+        Boulangerie: 'consumption:541448000000000002',
+      },
+      injection: ['injection:541448000000000003'],
+    });
+    expect(query('algorithm-hub__files')).toBeNull();
+    expect(query('algorithm-hub__file-missing')).toBeNull();
   });
 });

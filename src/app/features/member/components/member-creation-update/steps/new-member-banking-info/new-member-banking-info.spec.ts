@@ -73,6 +73,35 @@ describe('NewMemberBankingInfo', () => {
     });
   });
 
+  // --- what is left to complete ---
+
+  describe('empty fields reminder', () => {
+    const reminder = (): HTMLElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="new-member-banking-info__message--empty-fields"]',
+      );
+
+    it('says nothing when every expected field is filled in', () => {
+      createComponent(buildIbanForm());
+      expect(reminder()).toBeNull();
+    });
+
+    it('lists the empty ones, and still submits', () => {
+      const form = new FormGroup({ iban: new FormControl('') });
+      createComponent(form);
+      fixture.componentRef.setInput('emptyFields', ['nrn', 'iban']);
+      fixture.detectChanges();
+
+      expect(reminder()?.textContent).toContain('MEMBER.FIELDS.NRN');
+      expect(reminder()?.textContent).toContain('MEMBER.FIELDS.IBAN');
+
+      const emitSpy = vi.fn();
+      component.formSubmitted.subscribe(emitSpy);
+      component.submit();
+      expect(emitSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // --- goBack ---
 
   describe('goBack', () => {

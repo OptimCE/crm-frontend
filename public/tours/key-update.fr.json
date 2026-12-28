@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/keys/:keyId"
   },
@@ -42,7 +42,7 @@
       },
       "id": "key-update__grid--data",
       "target": "key-update__grid--data",
-      "text": "Double-cliquez sur les pourcentages des consommateurs pour les modifier — ici on passe de 50/50 à 60/40. La somme par itération doit toujours faire 100%.",
+      "text": "Double-cliquez sur les pourcentages des consommateurs pour les modifier — ici on passe de 50/50 à 60/40. En dessous de 100 % au total, la clé devient non standard ; au-dessus, elle est invalide.",
       "title": "Rééquilibrer les consommateurs"
     },
     {
@@ -52,7 +52,7 @@
       "id": "key-update__grid--data-2",
       "target": "key-update__grid--data",
       "targetClick": "next",
-      "text": "Relisez la grille complète : nom, description et nouveaux pourcentages doivent correspondre à l'intention avant l'enregistrement.",
+      "text": "Relisez la grille complète : nom, description et nouveaux pourcentages doivent correspondre à l'intention avant l'enregistrement. Le statut de la clé, sous la grille, dit si elle est standard.",
       "title": "Vérifier avant d'enregistrer"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "key-update__btn--submit",
       "target": "key-update__btn--submit",
-      "text": "Cliquez sur le bouton d'enregistrement : l'application valide les pourcentages et renvoie vers la liste des clés.",
+      "text": "Cliquez sur le bouton d'enregistrement : l'application évalue la clé à nouveau et renvoie vers la liste des clés.",
       "title": "Enregistrer les modifications"
     }
   ],

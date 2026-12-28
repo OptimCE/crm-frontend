@@ -157,7 +157,11 @@
           @if (sharingOp.municipalities && sharingOp.municipalities.length > 0) {
             <div class="flex flex-wrap gap-1 items-center">
               @for (m of sharingOp.municipalities.slice(0, 3); track m.nis_code) {
-                <p-tag [value]="m.fr_name" severity="secondary" styleClass="text-xs" />
+                <p-tag
+                  [value]="municipalityWithDistricts(m)"
+                  severity="secondary"
+                  styleClass="text-xs"
+                />
               }
               @if (sharingOp.municipalities.length > 3) {
                 <span class="text-xs text-surface-500">
@@ -240,7 +244,11 @@
                 }}</span>
                 <div class="flex flex-wrap gap-1 mt-1">
                   @for (m of sharingOp.municipalities.slice(0, 3); track m.nis_code) {
-                    <p-tag [value]="m.fr_name" severity="secondary" styleClass="text-xs" />
+                    <p-tag
+                      [value]="municipalityWithDistricts(m)"
+                      severity="secondary"
+                      styleClass="text-xs"
+                    />
                   }
                   @if (sharingOp.municipalities.length > 3) {
                     <span class="text-xs text-surface-500 self-center">

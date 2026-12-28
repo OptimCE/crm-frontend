@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/sharing_operations/:operationId"
   },
@@ -36,6 +36,15 @@
       "target": "op-creation__input--name",
       "text": "Ändern Sie den Namen der Operation. Hier können Sie auch ihren Typ und ihre Gemeinden anpassen.",
       "title": "Operation umbenennen"
+    },
+    {
+      "advance": {
+        "on": "click"
+      },
+      "id": "op-creation__card--type--2",
+      "target": "op-creation__card--type--2",
+      "text": "Der Typ bestimmt das Gebiet: Ein Gebäude umfasst eine Gemeinde, eine CER eine, sofern die Regelung keinen Grund vorsieht, eine CEC so viele wie nötig. Wählen Sie CEC, um eine zweite Gemeinde abzudecken.",
+      "title": "Zu einer CEC wechseln"
     },
     {
       "advance": {

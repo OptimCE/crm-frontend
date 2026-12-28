@@ -16,32 +16,9 @@ export interface MeDocumentPartialQuery extends DocumentQueryDTO {
   community_name?: string;
 }
 
-/** Which fields of a member record must be filled in for it to be usable. */
-export type MemberMissingField =
-  | 'name'
-  | 'iban'
-  | 'nrn'
-  | 'email'
-  | 'vat_number'
-  | 'home_address'
-  | 'billing_address'
-  | 'sub_type_row';
-
+/** `missing_fields` comes with it: a member sees what their own record lacks. */
 export interface MeMembersPartialDTO extends MembersPartialDTO {
   community: CommunityDTO;
-  /**
-   * Which fields of this record are still blank, e.g. `['iban']`.
-   *
-   * **`undefined` means "not evaluated", NOT "complete."** Completeness is only
-   * answerable when the sub-type row and both addresses are loaded, which
-   * `GET /me/members` does and the queries embedding a member as a meter's
-   * `holder` do not. Render nothing rather than a clean bill of health.
-   *
-   * `sub_type_row` is the one value that does not name a form field: the
-   * `individual`/`company` row is missing entirely, which is also what makes
-   * `GET /me/members/:id` fail — so it must not offer an edit link.
-   */
-  missing_fields?: MemberMissingField[];
 }
 
 export interface MeIndividualDTO extends IndividualDTO {

@@ -22,6 +22,7 @@ import {
   PublicCommunityDTO,
 } from '../../../../shared/dtos/community.dtos';
 import {
+  SharingOperationMunicipalityDTO,
   SharingOperationPartialDTO,
   SharingOperationPartialQuery,
 } from '../../../../shared/dtos/sharing_operation.dtos';
@@ -30,6 +31,7 @@ import { CommunityService } from '../../../../shared/services/community.service'
 import { MunicipalityService } from '../../../../shared/services/municipality.service';
 import { RegulatorStore } from '../../../../core/services/regulator.store';
 import { SharingOperationType } from '../../../../shared/types/sharing_operation.types';
+import { withDistricts } from '../../../../shared/utils/sharing-operation-territory';
 import { HeaderPage } from '../../../../layout/header-page/header-page';
 import { CommunityLogo } from '../../../../shared/components/community-logo/community-logo';
 import { ViewToggle } from '../../../../shared/components/view-toggle/view-toggle';
@@ -385,6 +387,11 @@ export class PublicCommunityList {
     if (lang.startsWith('nl') && m.nl_name) return m.nl_name;
     if (lang.startsWith('de') && m.de_name) return m.de_name;
     return m.fr_name || m.nl_name || m.de_name || '—';
+  }
+
+  /** The localized name, with the neighbourhoods the operation names in it. */
+  municipalityWithDistricts(m: SharingOperationMunicipalityDTO): string {
+    return withDistricts(this.municipalityName(m), m.districts);
   }
 
   typeIcon(type: SharingOperationType): string {

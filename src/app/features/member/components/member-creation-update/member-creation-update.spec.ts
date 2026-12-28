@@ -1,13 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { Validators } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { TranslateModule } from '@ngx-translate/core';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 
-import { MemberCreationUpdate } from './member-creation-update';
+import { MemberCreationUpdate, MemberCreationUpdateData } from './member-creation-update';
 import { MemberService } from '../../../../shared/services/member.service';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { SnackbarNotification } from '../../../../shared/services-ui/snackbar.notifcation.service';
@@ -184,7 +183,7 @@ describe('MemberCreationUpdate', () => {
     updateMember: ReturnType<typeof vi.fn>;
   };
   let dialogRefSpy: { close: ReturnType<typeof vi.fn> };
-  let dialogConfigSpy: { data: { member: IndividualDTO | CompanyDTO } | null };
+  let dialogConfigSpy: { data: MemberCreationUpdateData | null };
   let errorHandlerSpy: { handleError: ReturnType<typeof vi.fn> };
   let snackbarSpy: { openSnackBar: ReturnType<typeof vi.fn> };
 
@@ -194,7 +193,7 @@ describe('MemberCreationUpdate', () => {
   // real one and its real step components. `realErrorHandler` keeps the real
   // ErrorMessageHandler, which is what turns an error into the snackbar's text.
   function createTestBed(
-    configData: { member: IndividualDTO | CompanyDTO } | null = null,
+    configData: MemberCreationUpdateData | null = null,
     { rendered = false, realErrorHandler = false } = {},
   ) {
     memberServiceSpy = { addMember: vi.fn(), updateMember: vi.fn() };
@@ -392,11 +391,11 @@ describe('MemberCreationUpdate', () => {
         await press('new-member-type__btn--next');
 
         await press('new-member-informations__btn--next');
-        // NRN, first name, surname, e-mail and phone are required.
-        expect(summaryItems()).toBe(5);
+        // Only the surname and the first name are required.
+        expect(summaryItems()).toBe(2);
 
         await type('new-member-informations__input--surname', 'Dupont');
-        expect(summaryItems()).toBe(4);
+        expect(summaryItems()).toBe(1);
       });
 
       it('keeps the error summary in sync after the member type is switched', async () => {
@@ -405,18 +404,18 @@ describe('MemberCreationUpdate', () => {
         await settle();
         await press('new-member-type__btn--next');
         await press('new-member-informations__btn--next');
-        expect(summaryItems()).toBe(5);
+        expect(summaryItems()).toBe(2);
 
         // A switch rebuilds formData, while step 1 and its summary stay.
         await press('new-member-informations__btn--back');
         byTestId('new-member-type__card--company').click();
         await settle();
         await press('new-member-type__btn--next');
-        // Company number, name and VAT number, plus the manager's five fields.
-        expect(summaryItems()).toBe(8);
+        // The name alone.
+        expect(summaryItems()).toBe(1);
 
         await type('new-member-informations__input--company-name', 'ACME');
-        expect(summaryItems()).toBe(7);
+        expect(summaryItems()).toBe(0);
       });
 
       // The real validator, as the wizard wires it on the member and the guardian.
@@ -469,13 +468,22 @@ describe('MemberCreationUpdate', () => {
           await press('new-member-type__btn--next');
         }
 
+        const MANAGER_SURNAME = 'new-member-informations__input--manager-surname';
+        const MANAGER_EMAIL = 'new-member-informations__input--manager-email';
+
         it('clear their message once filled in', async () => {
           await individualWithGuardian();
+          // A started block has to be whole.
+          await type(MANAGER_SURNAME, 'Dubois');
           await press('new-member-informations__btn--next');
           expect(fieldError(MANAGER_NRN)).toBe(REQUIRED);
 
           await becomeCompany();
-          // The new control is empty too.
+          // The new controls are all empty, which is allowed.
+          expect(fieldError(MANAGER_NRN)).toBe('');
+
+          await type(MANAGER_EMAIL, 'marie@example.com');
+          await press('new-member-informations__btn--next');
           expect(fieldError(MANAGER_NRN)).toBe(REQUIRED);
 
           await type(MANAGER_NRN, '85.07.30-033.28');
@@ -483,7 +491,7 @@ describe('MemberCreationUpdate', () => {
 
           await press('new-member-informations__btn--next');
           expect(fieldError(MANAGER_NRN)).toBe('');
-          expect(fieldError('new-member-informations__input--manager-surname')).toBe(REQUIRED);
+          expect(fieldError(MANAGER_SURNAME)).toBe(REQUIRED);
         });
 
         it('check the new controls when the form is submitted', async () => {
@@ -494,7 +502,7 @@ describe('MemberCreationUpdate', () => {
           await press('new-member-informations__btn--next');
 
           expect(fieldError(MANAGER_NRN)).toBe('');
-          expect(fieldError('new-member-informations__input--manager-surname')).toBe(REQUIRED);
+          expect(fieldError(MANAGER_SURNAME)).toBe(REQUIRED);
         });
       });
     });
@@ -524,13 +532,349 @@ describe('MemberCreationUpdate', () => {
         byTestId('new-member-type__card--company').click();
         await settle();
         await press('new-member-type__btn--next');
-        // Only the name carries over from the individual: company number, VAT
-        // number and the manager's five fields are missing.
-        expect(summaryItems()).toBe(7);
+        // The name carries over from the individual, and nothing else is required.
+        expect(summaryItems()).toBe(0);
 
-        await type('new-member-informations__input--vat-number', 'BE0123456789');
-        expect(summaryItems()).toBe(6);
+        await type('new-member-informations__input--company-name', '');
+        expect(summaryItems()).toBe(1);
       });
+    });
+  });
+
+  // =============================================
+  // 1d. Completing a record ("Compléter" on the member's page)
+  // =============================================
+
+  describe('completing a record', () => {
+    const bare = (overrides: Partial<IndividualDTO> = {}): IndividualDTO =>
+      buildIndividualDTO({
+        iban: null,
+        NRN: null,
+        email: null,
+        phone_number: null,
+        home_address: null,
+        billing_address: null,
+        ...overrides,
+      });
+
+    async function open(data: MemberCreationUpdateData): Promise<void> {
+      await createTestBed(data, { rendered: true });
+      fixture = TestBed.createComponent(MemberCreationUpdate);
+      component = fixture.componentInstance;
+      // Focusing needs an element in the document.
+      document.body.appendChild(fixture.nativeElement as HTMLElement);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    afterEach(() => (fixture.nativeElement as HTMLElement).remove());
+
+    const highlighted = (): (string | undefined)[] =>
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.missing-field'),
+      ).map((el) => el.dataset['testid']);
+    const activeStep = (): string | undefined =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('p-step.p-step-active')
+        ?.dataset['testid'];
+
+    it('opens a record without an address, an IBAN nor an NRN, and leaves them empty', async () => {
+      await open({ member: bare() });
+
+      expect(component.formData.valid).toBe(true);
+      expect(component.addressForm.valid).toBe(true);
+      expect(component.ibanForm.valid).toBe(true);
+      // An ordinary edit points at nothing.
+      expect(highlighted()).toEqual([]);
+      expect(activeStep()).toBe('member-creation-update__step--status');
+    });
+
+    it('opens at the first step that holds a missing field, and focuses that field', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        await open({
+          member: buildIndividualDTO({
+            iban: null,
+            billing_address: null,
+          }),
+          missing_fields: ['iban', 'billing_address'],
+        });
+        vi.runAllTimers();
+      } finally {
+        vi.useRealTimers();
+      }
+
+      expect(activeStep()).toBe('member-creation-update__step--address');
+      // The IBAN waits on its own step: PrimeNG only puts a panel in the page once it is reached.
+      expect(component.toComplete()).toContain('iban');
+      expect(highlighted()).toEqual([
+        'new-member-address__input--billing-street',
+        'new-member-address__input--billing-number',
+        'new-member-address__input--billing-postcode',
+        'new-member-address__input--billing-city',
+      ]);
+      expect((document.activeElement as HTMLElement).dataset['testid']).toBe(
+        'new-member-address__input--billing-street',
+      );
+    });
+
+    it('stops pointing at a field once it is filled in', async () => {
+      await open({ member: bare(), missing_fields: ['nrn', 'email'] });
+      expect(highlighted()).toEqual([
+        'new-member-informations__input--nrn',
+        'new-member-informations__input--email',
+      ]);
+
+      component.formData.patchValue({ id: '85.07.30-033.28' });
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+
+      expect(highlighted()).toEqual(['new-member-informations__input--email']);
+    });
+
+    it('reminds of what stays empty on the last step, without blocking', async () => {
+      await open({ member: bare({ email: 'jean@example.com' }), missing_fields: ['iban'] });
+      const callback = vi.fn();
+      component.submitForm3(callback);
+      expect(callback).toHaveBeenCalledWith(3);
+      expect(component.emptyFields()).toEqual(['nrn', 'home_address', 'billing_address', 'iban']);
+      fixture.detectChanges();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="new-member-banking-info__message--empty-fields"]',
+        )?.textContent,
+      ).toContain('MEMBER.FIELDS.IBAN');
+
+      component.ibanForm.patchValue({ iban: 'BE68539007547034' });
+      expect(component.emptyFields()).toEqual(['nrn', 'home_address', 'billing_address']);
+
+      memberServiceSpy.updateMember.mockReturnValue(of(new ApiResponse('ok')));
+      component.onSubmitEnd();
+      const dto = memberServiceSpy.updateMember.mock.calls[0][0] as UpdateMemberDTO;
+      expect(dto.iban).toBe('BE68539007547034');
+      expect(dto.home_address).toBeUndefined();
+    });
+
+    it('completes an address the record never had', async () => {
+      await open({ member: bare(), missing_fields: ['home_address'] });
+      component.addressForm.patchValue({
+        home_address_street: 'Rue Haute',
+        home_address_number: '12A',
+        home_address_postcode: '1000',
+        home_address_city: 'Bruxelles',
+      });
+      memberServiceSpy.updateMember.mockReturnValue(of(new ApiResponse('ok')));
+
+      component.onSubmitEnd();
+
+      const dto = memberServiceSpy.updateMember.mock.calls[0][0] as UpdateMemberDTO;
+      expect(dto.home_address).toMatchObject({ id: -1, street: 'Rue Haute', number: '12A' });
+      expect(dto.billing_address).toBeUndefined();
+    });
+
+    it('brings the stored billing address back when "same address" is unticked', async () => {
+      await open({ member: buildIndividualDTO() });
+      component.addressForm.patchValue({ same_address: [true] });
+      component.toggleSameAddress({} as CheckboxChangeEvent);
+      component.addressForm.patchValue({ same_address: [] });
+      component.toggleSameAddress({} as CheckboxChangeEvent);
+
+      expect(component.addressForm.get('billing_address_street')?.value).toBe('Rue Billing');
+    });
+  });
+
+  // =============================================
+  // 1e. Emptying a field of an existing record
+  // =============================================
+
+  // `PUT /members`: an absent field is unchanged, `null` clears it.
+  describe('emptying a field of an existing record', () => {
+    async function edit(member: IndividualDTO | CompanyDTO, rendered = false): Promise<void> {
+      await createTestBed({ member }, { rendered });
+      fixture = TestBed.createComponent(MemberCreationUpdate);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      await fixture.whenStable();
+      memberServiceSpy.updateMember.mockReturnValue(of(new ApiResponse('ok')));
+    }
+
+    function submitted(): UpdateMemberDTO {
+      component.onSubmitEnd();
+      // As it travels: JSON drops what is `undefined`.
+      return JSON.parse(
+        JSON.stringify(memberServiceSpy.updateMember.mock.calls[0][0]),
+      ) as UpdateMemberDTO;
+    }
+
+    const emptyAddress = (prefix: string): Record<string, string> =>
+      Object.fromEntries(
+        ['street', 'number', 'postcode', 'city', 'supplement'].map((part) => [
+          `${prefix}_${part}`,
+          '',
+        ]),
+      );
+    const emptyManager = {
+      NRN_manager: '',
+      name_manager: '',
+      surname_manager: '',
+      email_manager: '',
+      phone_manager: '',
+    };
+
+    it.each<[string, (c: MemberCreationUpdate) => void]>([
+      ['NRN', (c) => c.formData.patchValue({ id: '' })],
+      ['email', (c) => c.formData.patchValue({ email: '  ' })],
+      ['phone_number', (c) => c.formData.patchValue({ phone: '' })],
+      ['iban', (c) => c.ibanForm.patchValue({ iban: '' })],
+      ['home_address', (c) => c.addressForm.patchValue(emptyAddress('home_address'))],
+      ['billing_address', (c) => c.addressForm.patchValue(emptyAddress('billing_address'))],
+      ['manager', (c) => c.formData.patchValue(emptyManager)],
+    ])("clears an individual's %s, and nothing else", async (field, empty) => {
+      await edit(buildIndividualDTO({ manager: buildManager() }));
+
+      empty(component);
+
+      expect(component.formData.valid).toBe(true);
+      expect(component.addressForm.valid).toBe(true);
+      expect(component.ibanForm.valid).toBe(true);
+      const dto = submitted() as unknown as Record<string, unknown>;
+      expect(Object.keys(dto).filter((key) => dto[key] === null)).toEqual([field]);
+    });
+
+    it.each<[string, (c: MemberCreationUpdate) => void]>([
+      // The company number opens on the same stored number: it must not bring it back.
+      ['vat_number', (c) => c.formData.patchValue({ vatNumber: '' })],
+      ['manager', (c) => c.formData.patchValue(emptyManager)],
+    ])("clears a company's %s, and nothing else", async (field, empty) => {
+      await edit(buildCompanyDTO());
+
+      empty(component);
+
+      expect(component.formData.valid).toBe(true);
+      const dto = submitted() as unknown as Record<string, unknown>;
+      expect(Object.keys(dto).filter((key) => dto[key] === null)).toEqual([field]);
+    });
+
+    it("clears a manager's phone number", async () => {
+      await edit(buildCompanyDTO());
+
+      component.formData.patchValue({ phone_manager: '' });
+
+      expect(submitted().manager).toEqual(expect.objectContaining({ phone_number: '' }));
+    });
+
+    it('does not empty the core', async () => {
+      await edit(buildIndividualDTO());
+
+      component.formData.patchValue({ name: '', surname: ' ' });
+
+      expect(component.formData.get('name')?.hasError('required')).toBe(true);
+      expect(component.formData.get('surname')?.hasError('required')).toBe(true);
+    });
+
+    it('never sends a blank for a field the record did not hold', async () => {
+      await edit(
+        buildIndividualDTO({
+          iban: null,
+          NRN: null,
+          email: null,
+          phone_number: null,
+          home_address: null,
+          billing_address: null,
+        }),
+      );
+
+      // Typed, then thought better of: there is nothing to clear.
+      component.formData.patchValue({ email: 'jean@example.com' });
+      component.formData.patchValue({ email: '' });
+
+      expect(submitted()).toEqual({
+        id: 1,
+        status: 1,
+        name: 'Dupont',
+        first_name: 'Jean',
+        social_rate: false,
+      });
+    });
+
+    describe('the guardian', () => {
+      const checkbox = (): HTMLInputElement | null =>
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="new-member-informations__checkbox--guardian"] input',
+        );
+
+      async function openInformations(): Promise<void> {
+        (fixture.nativeElement as HTMLElement)
+          .querySelector<HTMLElement>('[data-testid="new-member-type__btn--next"] button')
+          ?.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      }
+
+      // Hidden, an untouched edit could not tell "no guardian" from "not shown".
+      it('shows from the start, and an untouched edit keeps them', async () => {
+        await edit(buildIndividualDTO({ manager: buildManager() }), true);
+        await openInformations();
+
+        expect(checkbox()?.checked).toBe(true);
+        expect(component.formData.get('name_manager')?.value).toBe('Doe');
+        expect(submitted().manager).toEqual(expect.objectContaining({ name: 'Doe' }));
+      });
+
+      it('is removed when the box is unticked', async () => {
+        await edit(buildIndividualDTO({ manager: buildManager() }), true);
+        await openInformations();
+
+        checkbox()?.click();
+        fixture.detectChanges();
+
+        expect(component.gestionnaire()).toBe(false);
+        expect(submitted().manager).toBeNull();
+      });
+
+      it('is not mentioned when there is none', async () => {
+        await edit(buildIndividualDTO(), true);
+        await openInformations();
+
+        expect(checkbox()?.checked).toBe(false);
+        expect(submitted()).not.toHaveProperty('manager');
+      });
+    });
+
+    // A non-binary checkbox on a boolean showed it unticked, and threw when clicked.
+    it('shows the social rate of the record, and lets it be removed', async () => {
+      await edit(buildIndividualDTO({ social_rate: true }), true);
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLElement>('[data-testid="new-member-type__btn--next"] button')
+        ?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const box = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+        '[data-testid="new-member-informations__checkbox--social-rate"] input',
+      );
+      expect(box?.checked).toBe(true);
+
+      box?.click();
+      fixture.detectChanges();
+
+      expect(submitted().social_rate).toBe(false);
+    });
+
+    // The API never changes a type: the other type's fields are not this record's.
+    it('sends no field of the other type after a switch', async () => {
+      await edit(buildIndividualDTO({ manager: buildManager() }));
+
+      component.onTypeClientChange(MemberType.COMPANY);
+      component.formData.patchValue({ name: 'ACME', id: '0123456789' });
+
+      const dto = submitted();
+      expect(dto.name).toBe('ACME');
+      for (const field of ['NRN', 'email', 'phone_number', 'first_name', 'vat_number']) {
+        expect(dto).not.toHaveProperty(field);
+      }
+      expect(dto.manager).toEqual(expect.objectContaining({ name: 'Doe' }));
     });
   });
 
@@ -578,16 +922,16 @@ describe('MemberCreationUpdate', () => {
 
     it('should patch addressForm with existing addresses', () => {
       expect(component.addressForm.get('home_address_street')?.value).toBe(
-        individual.home_address.street,
+        individual.home_address?.street,
       );
       expect(component.addressForm.get('home_address_number')?.value).toBe(
-        individual.home_address.number,
+        individual.home_address?.number,
       );
       expect(component.addressForm.get('home_address_city')?.value).toBe(
-        individual.home_address.city,
+        individual.home_address?.city,
       );
       expect(component.addressForm.get('billing_address_street')?.value).toBe(
-        individual.billing_address.street,
+        individual.billing_address?.street,
       );
     });
 
@@ -629,11 +973,11 @@ describe('MemberCreationUpdate', () => {
     });
 
     it('should patch manager fields from existing company', () => {
-      expect(component.formData.get('NRN_manager')?.value).toBe(company.manager.NRN);
-      expect(component.formData.get('name_manager')?.value).toBe(company.manager.name);
-      expect(component.formData.get('surname_manager')?.value).toBe(company.manager.surname);
-      expect(component.formData.get('email_manager')?.value).toBe(company.manager.email);
-      expect(component.formData.get('phone_manager')?.value).toBe(company.manager.phone_number);
+      expect(component.formData.get('NRN_manager')?.value).toBe(company.manager?.NRN);
+      expect(component.formData.get('name_manager')?.value).toBe(company.manager?.name);
+      expect(component.formData.get('surname_manager')?.value).toBe(company.manager?.surname);
+      expect(component.formData.get('email_manager')?.value).toBe(company.manager?.email);
+      expect(component.formData.get('phone_manager')?.value).toBe(company.manager?.phone_number);
     });
   });
 
@@ -779,8 +1123,14 @@ describe('MemberCreationUpdate', () => {
         expect(callback).toHaveBeenCalledWith(3);
       });
 
-      it('submitForm3 should NOT call activateCallback when addressForm is invalid', () => {
-        // addressForm has required fields that are empty by default
+      it('submitForm3 should call activateCallback(3) without any address', () => {
+        const callback = vi.fn();
+        component.submitForm3(callback);
+        expect(callback).toHaveBeenCalledWith(3);
+      });
+
+      it('submitForm3 should NOT call activateCallback when an address is half filled', () => {
+        component.addressForm.patchValue({ home_address_street: 'Rue Test' });
         const callback = vi.fn();
         component.submitForm3(callback);
         expect(callback).not.toHaveBeenCalled();
@@ -814,28 +1164,26 @@ describe('MemberCreationUpdate', () => {
       });
 
       // Regression: the controls came back WITHOUT their validators, so
-      // tick-then-untick left the whole billing address optional and an empty
-      // one reached the API.
-      it('should re-add billing address controls with their required validators', () => {
+      // tick-then-untick let half a billing address through.
+      it('should re-add billing address controls with their rules', () => {
         component.addressForm.patchValue({ same_address: true });
         component.toggleSameAddress({} as CheckboxChangeEvent);
         component.addressForm.patchValue({ same_address: false });
         component.toggleSameAddress({} as CheckboxChangeEvent);
+        expect(component.addressForm.valid).toBe(true);
+
+        component.addressForm.patchValue({ billing_address_street: 'Rue Billing' });
 
         for (const name of [
-          'billing_address_street',
           'billing_address_number',
           'billing_address_postcode',
           'billing_address_city',
         ]) {
-          expect(component.addressForm.get(name)?.hasValidator(Validators.required)).toBe(true);
+          expect(component.addressForm.get(name)?.hasError('required')).toBe(true);
         }
         // The box number stays optional, as it is on the home address.
-        expect(
-          component.addressForm
-            .get('billing_address_supplement')
-            ?.hasValidator(Validators.required),
-        ).toBe(false);
+        expect(component.addressForm.get('billing_address_supplement')?.valid).toBe(true);
+        expect(component.addressForm.get('home_address_street')?.valid).toBe(true);
       });
 
       it('should handle same_address as array (primeng checkbox behavior)', () => {
@@ -899,7 +1247,7 @@ describe('MemberCreationUpdate', () => {
 
     it('should not submit when ibanForm is invalid', () => {
       fillIndividualForms(component);
-      component.ibanForm.patchValue({ iban: '' });
+      component.ibanForm.patchValue({ iban: 'NOT-AN-IBAN' });
       component.onSubmitEnd();
       expect(memberServiceSpy.addMember).not.toHaveBeenCalled();
     });
@@ -927,8 +1275,8 @@ describe('MemberCreationUpdate', () => {
       expect(dto.member_type).toBe(MemberType.INDIVIDUAL);
       expect(dto.iban).toBe('BE68539007547034');
       expect(dto.social_rate).toBe(false);
-      expect(dto.home_address.street).toBe('Rue Test');
-      expect(dto.billing_address.street).toBe('Rue Billing');
+      expect(dto.home_address?.street).toBe('Rue Test');
+      expect(dto.billing_address?.street).toBe('Rue Billing');
     });
 
     it('should call addMember with correct DTO for company with manager', () => {
@@ -972,30 +1320,54 @@ describe('MemberCreationUpdate', () => {
       expect(dto.manager?.NRN).toBe('90.01.15-123.45');
     });
 
-    it('should not submit company without manager', () => {
-      component.onTypeClientChange(MemberType.COMPANY);
-      // Disable gestionnaire to remove manager
-      component.updateGestionnaire(false);
-      component.formData.patchValue({
-        id: 'BE0123456789',
-        name: 'ACME Corp',
-        vatNumber: 'BE0123456789',
-      });
-      component.addressForm.patchValue({
-        home_address_street: 'Rue Test',
-        home_address_number: '10',
-        home_address_postcode: '1000',
-        home_address_city: 'Brussels',
-        billing_address_street: 'Rue Billing',
-        billing_address_number: '20',
-        billing_address_postcode: '2000',
-        billing_address_city: 'Liege',
-      });
-      component.ibanForm.patchValue({ iban: 'BE68539007547034' });
+    it('sends a member that holds nothing but the core', () => {
+      component.onTypeClientChange(MemberType.INDIVIDUAL);
+      component.formData.patchValue({ name: 'Jean', surname: 'Dupont' });
+      expect(component.formData.valid).toBe(true);
+      expect(component.addressForm.valid).toBe(true);
+      memberServiceSpy.addMember.mockReturnValue(of(new ApiResponse('ok')));
 
       component.onSubmitEnd();
 
-      expect(memberServiceSpy.addMember).not.toHaveBeenCalled();
+      expect(memberServiceSpy.addMember).toHaveBeenCalledExactlyOnceWith({
+        member_type: MemberType.INDIVIDUAL,
+        status: 1,
+        name: 'Dupont',
+        first_name: 'Jean',
+        NRN: '',
+        email: '',
+        phone_number: '',
+        iban: '',
+        vat_number: '',
+        social_rate: false,
+        home_address: undefined,
+        billing_address: undefined,
+        manager: undefined,
+      });
+    });
+
+    it('sends a company without a manager when its block is left empty', () => {
+      component.onTypeClientChange(MemberType.COMPANY);
+      component.formData.patchValue({ name: 'ACME Corp' });
+      expect(component.formData.valid).toBe(true);
+      memberServiceSpy.addMember.mockReturnValue(of(new ApiResponse('ok')));
+
+      component.onSubmitEnd();
+
+      const dto = memberServiceSpy.addMember.mock.calls[0][0] as CreateMemberDTO;
+      expect(dto.name).toBe('ACME Corp');
+      expect(dto.manager).toBeUndefined();
+    });
+
+    it('does not lose a company number typed without a VAT number', () => {
+      component.onTypeClientChange(MemberType.COMPANY);
+      component.formData.patchValue({ name: 'ACME Corp', id: '0123456789' });
+      memberServiceSpy.addMember.mockReturnValue(of(new ApiResponse('ok')));
+
+      component.onSubmitEnd();
+
+      const dto = memberServiceSpy.addMember.mock.calls[0][0] as CreateMemberDTO;
+      expect(dto.vat_number).toBe('0123456789');
     });
 
     it('should close dialog with 1 on successful creation', () => {
@@ -1069,8 +1441,8 @@ describe('MemberCreationUpdate', () => {
       component.onSubmitEnd();
 
       const dto = memberServiceSpy.updateMember.mock.calls[0][0] as UpdateMemberDTO;
-      expect((dto.home_address as AddressDTO).id).toBe(individual.home_address.id);
-      expect((dto.billing_address as AddressDTO).id).toBe(individual.billing_address.id);
+      expect((dto.home_address as AddressDTO).id).toBe(individual.home_address?.id);
+      expect((dto.billing_address as AddressDTO).id).toBe(individual.billing_address?.id);
     });
 
     it('should reset address id when address has changed', () => {
@@ -1207,7 +1579,8 @@ describe('MemberCreationUpdate', () => {
       const dto = memberServiceSpy.updateMember.mock.calls[0][0] as UpdateMemberDTO;
       expect(dto.id).toBe(company.id);
       expect(dto.name).toBe('ACME Corp Renamed');
-      expect(dto.first_name).toBe('');
+      // A company has no first name: nothing to say about it.
+      expect(dto.first_name).toBeUndefined();
     });
   });
 
@@ -1260,9 +1633,9 @@ describe('MemberCreationUpdate', () => {
       component.onSubmitEnd();
 
       const dto = memberServiceSpy.addMember.mock.calls[0][0] as CreateMemberDTO;
-      expect(dto.home_address.street).toBe('Rue Test');
-      expect(dto.billing_address.street).toBe('Rue Test');
-      expect(dto.billing_address.city).toBe('Brussels');
+      expect(dto.home_address?.street).toBe('Rue Test');
+      expect(dto.billing_address?.street).toBe('Rue Test');
+      expect(dto.billing_address?.city).toBe('Brussels');
     });
   });
 

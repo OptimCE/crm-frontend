@@ -12,6 +12,7 @@ import {
   AddressPicked,
 } from '../../../../../../shared/components/address-autocomplete/address-autocomplete';
 import { prefixedAddressNames } from '../../../../../../shared/components/address-autocomplete/address-field-source';
+import { isRequired, isToComplete } from '../../member-form';
 
 @Component({
   selector: 'app-new-member-address',
@@ -37,6 +38,8 @@ import { prefixedAddressNames } from '../../../../../../shared/components/addres
  */
 export class NewMemberAddress {
   readonly addressForm = input.required<FormGroup>();
+  /** The controls to point at while they are empty, when the record was opened to complete it. */
+  readonly toComplete = input<readonly string[]>([]);
   readonly backClicked = output<void>();
   readonly formSubmitted = output<void>();
   readonly toggleSameAddressEvent = output<CheckboxChangeEvent>();
@@ -54,6 +57,16 @@ export class NewMemberAddress {
     group: this.addressForm(),
     names: prefixedAddressNames('billing_address'),
   }));
+
+  /** ` *` beside the label of a field that must be filled in as the form stands. */
+  protected requiredMark(name: string): string {
+    return isRequired(this.addressForm(), name) ? ' *' : '';
+  }
+
+  /** Whether the record was opened to complete this field, which is still empty. */
+  protected isToComplete(name: string): boolean {
+    return isToComplete(this.addressForm(), this.toComplete(), name);
+  }
 
   goBack(): void {
     this.backClicked.emit();

@@ -21,6 +21,8 @@ import { KeyService } from '../../../../shared/services/key.service';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { SharingOperationService } from '../../../../shared/services/sharing_operation.service';
 import { Tooltip } from 'primeng/tooltip';
+import { KeyConformityBadge } from '../../../../shared/components/key-conformity/key-conformity-badge';
+import { KeyConformity } from '../../../../shared/components/key-conformity/key-conformity';
 
 interface SharingOperationAddKeyDialogData {
   id: number;
@@ -43,7 +45,15 @@ export type SharingOperationAddKeyResult = true | { action: 'create' } | undefin
 @Component({
   selector: 'app-sharing-operation-add-key',
   standalone: true,
-  imports: [TableModule, TagModule, Button, TranslatePipe, Tooltip],
+  imports: [
+    TableModule,
+    TagModule,
+    Button,
+    TranslatePipe,
+    Tooltip,
+    KeyConformity,
+    KeyConformityBadge,
+  ],
   templateUrl: './sharing-operation-add-key.html',
   styleUrl: './sharing-operation-add-key.css',
   providers: [ErrorMessageHandler],

@@ -17,7 +17,13 @@ describe('RegulatoryBadgeComponent', () => {
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('fr', {
       REGULATORY: {
-        BADGE: { METER: { ACTIVE: 'Actif depuis le {{date}}' }, OPEN_PROCEDURE: 'Ouvrir' },
+        BADGE: {
+          METER: {
+            ACTIVE: 'Actif depuis le {{date}}',
+            AUTHORIZED_FROM_UNTIL: 'Autorisé du {{date}} au {{until}}',
+          },
+          OPEN_PROCEDURE: 'Ouvrir',
+        },
       },
     });
     translate.use('fr');
@@ -49,6 +55,19 @@ describe('RegulatoryBadgeComponent', () => {
 
     expect(el.querySelector('a')).toBeNull();
     expect(el.textContent).toContain('Actif depuis le 02/11/2026');
+  });
+
+  it.each(['17', null])('gives both days of an entry with its exit planned (link: %s)', (id) => {
+    const el = render(
+      {
+        regulatory_status: RegulatoryStatus.AUTHORIZED,
+        valid_from: '2027-01-15',
+        valid_to: '2027-06-30',
+      },
+      id,
+    );
+
+    expect(el.textContent).toContain('Autorisé du 15/01/2027 au 30/06/2027');
   });
 
   it('renders nothing for a subject nobody tracks', () => {

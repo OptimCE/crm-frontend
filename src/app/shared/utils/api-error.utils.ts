@@ -26,6 +26,12 @@ export function extractApiErrorMessage(error: unknown): string | null {
   return null;
 }
 
+/** What the backend adds to an error its message cannot say, e.g. every reason a key is refused. */
+export function extractApiErrorDetails(error: unknown): unknown {
+  if (!(error instanceof HttpErrorResponse)) return null;
+  return (error.error as { details?: unknown } | null)?.details ?? null;
+}
+
 /** The backend's numeric `error_code`, for branching on a specific failure. */
 export function extractApiErrorCode(error: unknown): number | null {
   if (error instanceof ApiResponse) {

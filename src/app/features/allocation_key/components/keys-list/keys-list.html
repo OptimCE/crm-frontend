@@ -86,6 +86,7 @@
       <tr class="max-lg:hidden">
         <th class="text-base px-3">{{ 'KEY.LIST.NAME_LABEL' | translate }}</th>
         <th class="text-base px-3">{{ 'KEY.LIST.DESCRIPTION_LABEL' | translate }}</th>
+        <th class="text-base px-3">{{ 'KEY.LIST.CONFORMITY_LABEL' | translate }}</th>
       </tr>
     </ng-template>
 
@@ -98,6 +99,12 @@
       >
         <td class="text-sm">{{ key.name }}</td>
         <td class="text-sm">{{ key.description }}</td>
+        <td class="text-sm">
+          <app-key-conformity-badge
+            [conformity]="key.conformity"
+            [testId]="'keys-list__badge--conformity--' + key.id"
+          />
+        </td>
       </tr>
 
       <!-- Mobile card -->
@@ -106,13 +113,19 @@
         routerLink="/keys/{{ key.id }}"
         [attr.data-testid]="'keys-list__row--mobile--' + key.id"
       >
-        <td colspan="2" class="!p-0 !pb-3">
+        <td colspan="3" class="!p-0 !pb-3">
           <div
             class="key-card bg-surface-0 border border-primary-100 rounded-xl p-4 shadow-sm cursor-pointer hover:border-primary-400 transition-colors"
           >
             <!-- Card header: key name -->
-            <div class="mb-2 pb-2 border-b border-primary-100">
+            <div
+              class="mb-2 pb-2 border-b border-primary-100 flex flex-wrap items-center justify-between gap-2"
+            >
               <span class="font-semibold text-sm text-primary-700">{{ key.name }}</span>
+              <app-key-conformity-badge
+                [conformity]="key.conformity"
+                [testId]="'keys-list__badge--conformity-mobile--' + key.id"
+              />
             </div>
             <!-- Card body: description -->
             <div>
@@ -126,7 +139,7 @@
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="2">
+        <td colspan="3">
           <div class="py-8 text-center" data-testid="keys-list__empty--message">
             <i class="pi pi-key text-3xl text-surface-300 mb-2"></i>
             <p class="text-surface-400 m-0">{{ 'KEY.LIST.EMPTY' | translate }}</p>

@@ -1,4 +1,6 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Checkbox } from 'primeng/checkbox';
@@ -11,7 +13,11 @@ import {
   JsonSchemaProperty,
   UiSection,
 } from '../../../../../../shared/dtos/allocation_generation.dtos';
+import { KeyConformityService } from '../../../../../../shared/services/key-conformity.service';
 import { ErrorAdded } from '../../../../../../shared/types/error.types';
+
+/** The option both algorithms share: only keys the community's regulator calls standard. */
+const STANDARD_ONLY = 'standard_only';
 
 interface RenderedField {
   key: string;
@@ -23,6 +29,7 @@ interface RenderedField {
   selector: 'app-start-panel',
   standalone: true,
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     TranslatePipe,
     InputNumber,
@@ -40,6 +47,8 @@ export class StartPanel {
   readonly inputsForm = input.required<FormGroup>();
 
   readonly advancedOpen = signal(false);
+
+  private readonly rules = toSignal(inject(KeyConformityService).rules());
 
   // Min/max are the only non-required validators applied to schema inputs;
   // the error-handler's defaults already cover `required`.
@@ -60,7 +69,10 @@ export class StartPanel {
   private fieldsForSection(section: UiSection): RenderedField[] {
     const schema = this.schema();
     const required = new Set(schema.required ?? []);
+    // Without rules no key is standard or not: the option would do nothing.
+    const withoutRules = this.rules()?.evaluated === false;
     return Object.entries(schema.properties)
+      .filter(([key]) => !(withoutRules && key === STANDARD_ONLY))
       .filter(([, prop]) => (prop['ui:section'] ?? 'main') === section)
       .map(([key, prop]) => ({ key, prop, required: required.has(key) }));
   }

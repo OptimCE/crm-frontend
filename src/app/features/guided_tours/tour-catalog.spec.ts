@@ -23,6 +23,7 @@ import {
   ENTRY_ROUTES,
   filterSelection,
   HIDDEN_TOURS,
+  isTourHidden,
   matchEntryRoute,
   NEEDS_DATA,
   PAGE_ONLY,
@@ -243,6 +244,17 @@ describe('selectTours', () => {
     expect(ids(selectTours(FIXTURE, all, 'fr', regenerated)).here).toContain('key-create-wizard');
   });
 
+  // A tour broken in its steps keeps its entry route once fixed: its files tell.
+  it('should show a tour hidden by the hash of its file again once that file changes', () => {
+    const hidden = { 'key-delete': { entry: '/keys', integrity: 'sha384-old', reason: 'test' } };
+    const broken = {
+      ...tour('key-delete', 'admin', '/keys'),
+      integrity: { fr: 'sha384-old', en: 'sha384-old-en' },
+    };
+    expect(isTourHidden(broken, hidden)).toBe(true);
+    expect(isTourHidden({ ...broken, integrity: { fr: 'sha384-new' } }, hidden)).toBe(false);
+  });
+
   it('should hide a tour whose entry route is not in the table', () => {
     const { here, elsewhere } = ids(
       selectTours(FIXTURE, ctx({ role: Role.ADMIN, activeFeatures: ALL_FEATURES }), 'fr'),
@@ -339,13 +351,13 @@ describe('the shipped tours.manifest.json', () => {
   });
 
   it('should list in HIDDEN_TOURS only tours still compiled with the broken entry (remove regenerated ones)', () => {
-    const entries = new Map(manifest.tours.map((t) => [t.id, t.entry.route]));
+    const entries = new Map(manifest.tours.map((t) => [t.id, t]));
     const stale = Object.entries(HIDDEN_TOURS)
-      .filter(([id, hidden]) => entries.get(id) !== hidden.entry)
-      .map(
-        ([id, hidden]) =>
-          `${id}: hidden for ${hidden.entry}, manifest has ${entries.get(id) ?? 'no such tour'}`,
-      );
+      .filter(([id]) => {
+        const entry = entries.get(id);
+        return !entry || !isTourHidden(entry);
+      })
+      .map(([id, { reason }]) => `${id}: no longer the tour hidden because: ${reason}`);
     expect(stale).toEqual([]);
   });
 
@@ -424,9 +436,8 @@ describe('the shipped tours.manifest.json', () => {
       (t) => t.id,
     );
     const pageBound = (t: TourManifestEntry) => t.entry.route.includes(':') || !!PAGE_ONLY[t.id];
-    const hidden = (t: TourManifestEntry) => HIDDEN_TOURS[t.id]?.entry === t.entry.route;
     const expected = catalogueTours
-      .filter((t) => t.role === 'admin' && !pageBound(t) && !hidden(t))
+      .filter((t) => t.role === 'admin' && !pageBound(t) && !isTourHidden(t))
       .map((t) => t.id);
     expect([...offered].sort()).toEqual(expected.sort());
     expect(offered).not.toContain('member-document-upload');
@@ -443,7 +454,7 @@ describe('the shipped tours.manifest.json', () => {
     const offered = [...selection.onThisPage, ...selection.byArea.flatMap((g) => g.tours)].map(
       (t) => t.id,
     );
-    const stillBroken = manifest.tours.filter((t) => HIDDEN_TOURS[t.id]?.entry === t.entry.route);
+    const stillBroken = manifest.tours.filter((t) => isTourHidden(t));
     expect(offered.filter((id) => stillBroken.some((t) => t.id === id))).toEqual([]);
   });
 

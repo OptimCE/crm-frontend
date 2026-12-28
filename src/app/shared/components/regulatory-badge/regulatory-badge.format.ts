@@ -14,9 +14,11 @@ import { RegulatoryStatus, RegulatorySubjectType } from '../../dtos/regulatory-s
 export type BadgeSeverity = 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast';
 
 export interface RegulatoryBadge {
-  /** Translate with `{ date }`. */
+  /** Translate with `{ date, until }`. */
   labelKey: string;
   date: string;
+  /** The last day, for the label that gives two: a meter authorised with its exit planned. */
+  until?: string;
   severity: BadgeSeverity;
 }
 
@@ -76,9 +78,16 @@ export function regulatoryBadge(
   const subject = meter ? 'METER' : 'KEY';
   let leaf = RegulatoryStatus[status];
   let date = '';
+  let until: string | undefined;
   if (status === RegulatoryStatus.AUTHORIZED && row?.valid_from) {
     leaf = 'AUTHORIZED_FROM';
     date = row.valid_from;
+    if (meter && row.valid_to) {
+      // Not leaving yet: it reads authorised until its first day, and only `valid_to` says that
+      // its exit is planned.
+      leaf = 'AUTHORIZED_FROM_UNTIL';
+      until = formatApiDate(row.valid_to);
+    }
   } else if (status === RegulatoryStatus.ACTIVE) {
     date = row?.valid_from ?? '';
     if (!date) leaf = 'ACTIVE_UNDATED';
@@ -92,6 +101,7 @@ export function regulatoryBadge(
   return {
     labelKey: `${PREFIX}.${subject}.${leaf}`,
     date: formatApiDate(date),
+    ...(until === undefined ? {} : { until }),
     severity: SEVERITY[status],
   };
 }

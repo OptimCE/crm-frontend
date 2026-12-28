@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/annexes-services/algorithm"
   },
@@ -43,18 +43,9 @@
       "advance": {
         "on": "input"
       },
-      "id": "algorithm-hub__input--injection-name",
-      "target": "algorithm-hub__input--injection-name",
-      "text": "Geben Sie den Namen der Spalte in Ihrer Datendatei ein, die die erzeugte Energie enthält.",
-      "title": "Name der Einspeisung"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
       "id": "algo-form__input--iterations",
       "target": "algo-form__input--iterations",
-      "text": "Geben Sie „3“ in das Feld „Anzahl der Iterationen“ ein. Dieser Parameter legt die Anzahl unabhängiger Lösungen fest, die der genetische Algorithmus OLAGSA berechnet.",
+      "text": "Geben Sie „3“ in das Feld „Anzahl der Iterationen“ ein: Jeder erzeugte Schlüssel verteilt die Energie in drei Iterationen. Die Option „Nur Standardschlüssel“, standardmäßig aktiviert, schließt die Schlüssel aus, deren Machbarkeit der Netzbetreiber prüfen müsste.",
       "title": "Anzahl der Iterationen festlegen"
     },
     {

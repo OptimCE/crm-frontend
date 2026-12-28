@@ -1,11 +1,13 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Button } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
 import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
@@ -79,11 +81,25 @@ interface SelectOption<T> {
  * own snapshots), then offers them as one archive, and the fiche de saisie of a
  * form piece, field by field. Marking as sent waits for the finals; the annex
  * refuses it otherwise (2385).
+ *
+ * While the starting state is still to confirm, a warning says to do it first:
+ * what is sent before reaches its recipient before what the confirmation finds
+ * left to notify. It keeps nobody from sending.
  */
 @Component({
   selector: 'app-procedure-send-dialog',
   standalone: true,
-  imports: [TranslatePipe, FormsModule, Button, DatePicker, InputText, Select, Tag, Textarea],
+  imports: [
+    TranslatePipe,
+    FormsModule,
+    Button,
+    DatePicker,
+    InputText,
+    Message,
+    Select,
+    Tag,
+    Textarea,
+  ],
   templateUrl: './procedure-send-dialog.html',
   providers: [ErrorMessageHandler],
 })
@@ -97,6 +113,7 @@ export class ProcedureSendDialog implements OnInit {
   private readonly errorHandler = inject(ErrorMessageHandler);
   private readonly destroyRef = inject(DestroyRef);
   private readonly realtime = inject(RealtimeService);
+  private readonly router = inject(Router);
   private readonly lang = inject(LocaleService).locale();
 
   private readonly data = this.config.data as ProcedureDialogData | undefined;
@@ -115,6 +132,8 @@ export class ProcedureSendDialog implements OnInit {
   readonly downloadingIds = signal<ReadonlySet<number>>(new Set());
   readonly file = signal<File | null>(null);
   readonly sheets = signal<EntrySheetOut[]>([]);
+  /** The community's starting state waits for its confirmation. */
+  readonly baselinePending = signal<boolean>(false);
 
   readonly recipient: I18nText | null = this.detail
     ? recipientText(this.detail.recipient, this.detail.grd_ref, this.data?.regulator ?? null)
@@ -155,6 +174,7 @@ export class ProcedureSendDialog implements OnInit {
 
   ngOnInit(): void {
     if (this.detail?.has_entry_sheet) this.loadSheets();
+    this.loadBaseline();
 
     // A final ends in another service: the stream says so, the poll is the net.
     this.realtime
@@ -168,6 +188,23 @@ export class ProcedureSendDialog implements OnInit {
       .subscribe(() => {
         if (this.rendering() && !document.hidden) this.refresh();
       });
+  }
+
+  private loadBaseline(): void {
+    this.service
+      .getStatus()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ data }) => this.baselinePending.set(data.baseline === 'pending'),
+        // Only a warning hangs on it: without the status, the dialog goes on.
+        error: () => undefined,
+      });
+  }
+
+  /** Leaves the sending for the page that confirms the starting state. */
+  openBaseline(): void {
+    this.close();
+    void this.router.navigate(['/administrative-document/baseline']);
   }
 
   pieceLabel(piece: PieceOut): string {

@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/keys/:keyId"
   },
@@ -42,7 +42,7 @@
       },
       "id": "key-update__grid--data",
       "target": "key-update__grid--data",
-      "text": "Dubbelklik op de percentages van de verbruikers om ze te wijzigen — hier gaan we van 50/50 naar 60/40. De som per iteratie moet altijd 100% bedragen.",
+      "text": "Dubbelklik op de percentages van de verbruikers om ze te wijzigen — hier gaan we van 50/50 naar 60/40. Onder een totaal van 100% wordt de sleutel niet-standaard; daarboven is hij ongeldig.",
       "title": "De verbruikers herverdelen"
     },
     {
@@ -52,7 +52,7 @@
       "id": "key-update__grid--data-2",
       "target": "key-update__grid--data",
       "targetClick": "next",
-      "text": "Controleer de volledige tabel: naam, beschrijving en nieuwe percentages moeten overeenkomen met wat u bedoelt, voordat u opslaat.",
+      "text": "Controleer de volledige tabel: naam, beschrijving en nieuwe percentages moeten overeenkomen met wat u bedoelt, voordat u opslaat. De status van de sleutel, onder de tabel, geeft aan of hij standaard is.",
       "title": "Controleren vóór het opslaan"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "key-update__btn--submit",
       "target": "key-update__btn--submit",
-      "text": "Klik op de knop om op te slaan: de applicatie controleert de percentages en brengt u terug naar de lijst met sleutels.",
+      "text": "Klik op de knop om op te slaan: de applicatie beoordeelt de sleutel opnieuw en brengt u terug naar de lijst met sleutels.",
       "title": "De wijzigingen opslaan"
     }
   ],

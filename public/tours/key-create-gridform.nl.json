@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/keys"
   },
@@ -52,7 +52,7 @@
       },
       "id": "key-update__btn--add-iteration",
       "target": "key-update__btn--add-iteration",
-      "text": "Klik op “Iteratie toevoegen”: de tabel maakt een nieuw blok aan met een eerste verbruiker die klaar is om te bewerken.",
+      "text": "Klik op “Iteratie met vaste aandelen toevoegen”: de tabel maakt een nieuw blok aan met een eerste verbruiker die klaar is om te bewerken.",
       "title": "Een iteratie toevoegen"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "key-update__grid--data",
       "target": "key-update__grid--data",
-      "text": "Voer 70% van de energie in voor deze iteratie, geef de drie verbruikers een naam (Cons1, Cons2, Cons3) en stel de verdeling 40/40/20 handmatig in.",
+      "text": "Geef de drie verbruikers een naam (Cons1, Cons2, Cons3) en stel de verdeling 40/40/20 in. Dit is een vaste specifieke sleutel: hij is standaard zolang het totaal 100% bedraagt.",
       "title": "De iteratie instellen"
     },
     {
@@ -88,32 +88,33 @@
       },
       "id": "key-update__btn--add-prorata-iteration",
       "target": "key-update__btn--add-prorata-iteration",
-      "text": "Klik op “Pro-rata iteratie toevoegen”: de namen van de verbruikers worden automatisch overgenomen en de percentages worden berekend op basis van het werkelijke verbruik.",
+      "text": "Klik op “Pro-rata iteratie toevoegen”: de namen van de verbruikers worden automatisch overgenomen en de energie die na de eerste iteratie overblijft, wordt verdeeld volgens het werkelijke verbruik.",
       "title": "Een pro-rata iteratie toevoegen"
     },
     {
       "advance": {
-        "on": "input"
+        "on": "manual"
+      },
+      "id": "key-conformity",
+      "target": "key-conformity",
+      "targetClick": "next",
+      "text": "Onder de tabel geeft OptimCE aan of de sleutel standaard, niet-standaard of ongeldig is, met alle redenen. Een niet-standaardsleutel kan worden opgeslagen, maar moet worden beschreven in een bijlage bij het deelformulier en de netbeheerder kan hem weigeren. Een ongeldige sleutel kan niet worden opgeslagen.",
+      "title": "De status van de sleutel lezen"
+    },
+    {
+      "advance": {
+        "on": "click"
+      },
+      "id": "key-update__btn--advanced",
+      "target": "key-update__btn--advanced",
+      "text": "De geavanceerde opties tonen het aandeel van de nog beschikbare energie dat elke iteratie verdeelt. Laat het op 100% staan: een andere waarde maakt de sleutel niet-standaard.",
+      "title": "Injectiepercentage"
+    },
+    {
+      "advance": {
+        "on": "manual"
       },
       "id": "key-update__grid--data-2",
-      "target": "key-update__grid--data",
-      "text": "Voer 30% in als weging van de tweede iteratie, zodat de twee iteraties samen 100% van de energie bereiken.",
-      "title": "De weging instellen"
-    },
-    {
-      "advance": {
-        "on": "manual"
-      },
-      "id": "iteration-2-is-recalculated",
-      "target": null,
-      "text": "Zodra de weging bevestigd is (Enter-toets of ergens anders klikken), wordt de hele tweede iteratie automatisch herberekend volgens de pro-rata-modus.",
-      "title": "Iteratie herberekend"
-    },
-    {
-      "advance": {
-        "on": "manual"
-      },
-      "id": "key-update__grid--data-3",
       "target": "key-update__grid--data",
       "targetClick": "next",
       "text": "Overloop de volledige tabel om de iteraties, de namen en de percentages te controleren voordat u de sleutel opslaat.",

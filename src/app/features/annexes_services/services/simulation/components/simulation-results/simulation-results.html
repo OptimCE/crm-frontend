@@ -3,9 +3,7 @@
     <i class="pi pi-times-circle"></i>
     <div>
       <p class="result-state__title">{{ 'SIMULATION_HUB.RESULTS.FAILED_TITLE' | translate }}</p>
-      @if (detail().error_message) {
-        <p class="result-state__detail">{{ detail().error_message }}</p>
-      }
+      <p class="result-state__detail"><app-run-error [outcome]="detail()" /></p>
     </div>
   </div>
 } @else if (detail().status === SimulationStatus.PENDING) {
@@ -14,6 +12,27 @@
     <p class="result-state__title">{{ 'SIMULATION_HUB.RESULTS.PENDING_TITLE' | translate }}</p>
   </div>
 } @else if (keyResult(); as result) {
+  @if (detail().outdated_calculation) {
+    <div class="result-state result-state--outdated" data-testid="simulation-results__outdated">
+      <i class="pi pi-history" aria-hidden="true"></i>
+      <div>
+        <p class="result-state__title">
+          {{ 'SIMULATION_HUB.RESULTS.OUTDATED_TITLE' | translate }}
+        </p>
+        <p class="result-state__detail">
+          {{ 'SIMULATION_HUB.RESULTS.OUTDATED_DETAIL' | translate }}
+        </p>
+      </div>
+    </div>
+  }
+
+  <app-key-conformity
+    class="mb-4"
+    [conformity]="conformity().conformity"
+    [pending]="conformity().pending"
+    [unavailable]="conformity().unavailable"
+  />
+
   <!-- Headline metric cards -->
   <div class="metrics-grid" data-testid="simulation-results__metrics">
     <article class="metric-card metric-card--primary">
@@ -79,7 +98,7 @@
     <section class="mt-5">
       <h4 class="section-title">{{ 'SIMULATION_HUB.RESULTS.ITERATIONS_TITLE' | translate }}</h4>
       <div class="iteration-panels">
-        @for (iteration of result.iterations; track iteration.number) {
+        @for (iteration of result.iterations; track iteration.number; let index = $index) {
           <article
             class="iteration-panel"
             [class.iteration-panel--open]="isIterationExpanded(iteration.number)"
@@ -99,10 +118,10 @@
               <span class="iteration-panel__kpis">
                 <span class="kpi">
                   <span class="kpi__label">
-                    {{ 'SIMULATION_HUB.RESULTS.METRICS.ALLOCATION' | translate }}
+                    {{ 'SIMULATION_HUB.RESULTS.METRICS.INJECTION' | translate }}
                   </span>
                   <span class="kpi__value">
-                    {{ formatPercent(iteration.energy_allocated_percentage) }}
+                    {{ formatPercent(injectionPercentages()[index]) }}
                   </span>
                 </span>
                 <span class="kpi">
@@ -214,4 +233,8 @@
       }
     </section>
   }
+}
+
+@if (detail().column_mapping; as mapping) {
+  <app-run-file-mapping [mapping]="mapping" />
 }

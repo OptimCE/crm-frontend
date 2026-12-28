@@ -1,6 +1,13 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ConsumerDTO, IterationDTO, KeyDTO } from '../../../../../shared/dtos/key.dtos';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { BehaviorSubject } from 'rxjs';
+import {
+  ConsumerDTO,
+  EvaluatedKeyDTO,
+  IterationDTO,
+  KeyConformityDTO,
+  KeyDTO,
+} from '../../../../../shared/dtos/key.dtos';
 import {
   AbstractControl,
   FormControl,
@@ -34,13 +41,35 @@ import {
   NewValueParams,
 } from 'ag-grid-community';
 import { KeyTableRow } from '../../../../../shared/types/key.types';
-import { extractApiErrorMessage } from '../../../../../shared/utils/api-error.utils';
+import {
+  extractApiErrorCode,
+  extractApiErrorDetails,
+  extractApiErrorMessage,
+} from '../../../../../shared/utils/api-error.utils';
 import { ErrorAdded, ErrorSummaryAdded } from '../../../../../shared/types/error.types';
 import { BackArrow } from '../../../../../layout/back-arrow/back-arrow';
 import { DialogService } from 'primeng/dynamicdialog';
 import { ImportSharingOperationMeters } from '../../../../../shared/components/import-sharing-operation-meters/import-sharing-operation-meters';
 import { sanitizeReturnUrl } from '../../../../../shared/utils/navigation.utils';
-import { formatShare, sumsToOne } from '../../../key-shares';
+import { formatShare, parseShare } from '../../../key-shares';
+import {
+  KeyConformityService,
+  NO_CONFORMITY,
+} from '../../../../../shared/services/key-conformity.service';
+import { KeyConformity } from '../../../../../shared/components/key-conformity/key-conformity';
+import { KeyConformityBadge } from '../../../../../shared/components/key-conformity/key-conformity-badge';
+import { regulatorText } from '../../../../../shared/components/key-conformity/key-conformity.format';
+import { LocaleService } from '../../../../../core/services/language/locale.service';
+import {
+  injectionShares,
+  settledIterations,
+  storedShares,
+} from '../../../../../shared/utils/injection-share.utils';
+
+/** The backend's "this key is not valid"; its `details` hold the key's conformity. */
+const INVALID_KEY_ERROR = 45009;
+/** What the grid stores for a participant served pro rata. */
+const PRORATA_SHARE = -1;
 
 interface ButtonClickParams {
   event: MouseEvent;
@@ -64,6 +93,8 @@ interface KeyForm {
     Textarea,
     FormErrorSummaryComponent,
     BackArrow,
+    KeyConformity,
+    KeyConformityBadge,
   ],
   templateUrl: './key-creation-update.html',
   styleUrl: './key-creation-update.css',
@@ -78,7 +109,27 @@ export class KeyCreationUpdate implements OnInit {
   private errorHandler = inject(ErrorMessageHandler);
   private destroyRef = inject(DestroyRef);
   private dialogService = inject(DialogService);
+  private conformityService = inject(KeyConformityService);
+  private locale = inject(LocaleService).locale;
   private hasPendingConsumers = false;
+
+  /** The key as it stands on screen; null while there is nothing to evaluate. */
+  private readonly drafts = new BehaviorSubject<EvaluatedKeyDTO | null>(null);
+  readonly live = toSignal(this.conformityService.live(this.drafts), {
+    initialValue: NO_CONFORMITY,
+  });
+  /** What the backend answered when it refused to save the key, until the next change. */
+  private readonly refusal = signal<KeyConformityDTO | null>(null);
+  readonly conformity = computed(() => this.refusal() ?? this.live().conformity);
+  readonly rules = toSignal(this.conformityService.rules(), { initialValue: null });
+  readonly maxIterations = computed(() => this.rules()?.max_iterations ?? null);
+
+  /** The injection column is an advanced option: 100 % everywhere is what a standard key does. */
+  readonly showAdvanced = signal(false);
+  readonly injectionNote = computed(() => {
+    this.locale();
+    return regulatorText(this.translate, this.rules()?.regulator, 'INJECTION_NOTE');
+  });
 
   key!: KeyDTO;
   keyInput?: KeyDTO | null;
@@ -102,12 +153,23 @@ export class KeyCreationUpdate implements OnInit {
     editable: true,
     flex: 1,
     minWidth: 120,
+    // The rows are the key's iterations in the order they run, and an edit finds its participant
+    // by the row's position.
+    sortable: false,
   };
   frameworkComponents: Record<string, unknown> = {
     buttonRenderer: ButtonRenderer,
     headerHelperRenderer: HeaderWithHelper,
   };
-  readonly colDefs = signal<(ColDef<KeyTableRow> | ColGroupDef<KeyTableRow>)[]>([]);
+  private readonly allColDefs = signal<(ColDef<KeyTableRow> | ColGroupDef<KeyTableRow>)[]>([]);
+  readonly colDefs = computed(() => {
+    const hide = !this.showAdvanced();
+    return this.allColDefs().map((definition) =>
+      'field' in definition && definition.field === 'va_percentage'
+        ? { ...definition, hide }
+        : definition,
+    );
+  });
   formGroup: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required]),
     description: new FormControl('', [Validators.required]),
@@ -119,8 +181,21 @@ export class KeyCreationUpdate implements OnInit {
     suppressCellFocus: false, // just to reduce masking
   };
   refreshGrid(): void {
+    this.keyChanged();
     this.formGroup.updateValueAndValidity();
     this.gridApi.refreshCells({ force: true });
+  }
+
+  /** Has the key evaluated again. The answer before it stays on screen in the meantime. */
+  private keyChanged(): void {
+    this.refusal.set(null);
+    this.drafts.next(
+      this.key.iterations.length > 0 ? { iterations: structuredClone(this.key.iterations) } : null,
+    );
+  }
+
+  toggleAdvanced(): void {
+    this.showAdvanced.update((shown) => !shown);
   }
 
   initializeWithData(key: KeyDTO): void {
@@ -128,6 +203,9 @@ export class KeyCreationUpdate implements OnInit {
     this.formGroup.get('name')?.setValue(key.name);
     this.formGroup.get('description')?.setValue(key.description);
     this.rowData.set(this.formatData());
+    // A key that holds some injection back: its reader has to see where.
+    if (this.injection().some((share) => share !== 1)) this.showAdvanced.set(true);
+    this.keyChanged();
     this.isLoaded.set(true);
   }
 
@@ -184,6 +262,7 @@ export class KeyCreationUpdate implements OnInit {
             iterations: [],
           };
           this.applyImportedEans(transferredConsumers);
+          this.keyChanged();
           // The grid is not ready yet; onGridReady renders these rows.
           this.hasPendingConsumers = true;
           this.isLoaded.set(true);
@@ -221,7 +300,7 @@ export class KeyCreationUpdate implements OnInit {
           // The help columns' text goes to HeaderWithHelper alone (its title + popover). TooltipModule
           // is registered here, so a headerTooltip on them would show the same text again. The plain
           // delete headers keep theirs: it is their only tooltip.
-          this.colDefs.set([
+          this.allColDefs.set([
             {
               headerName: translations['KEY.TABLE.COLUMNS.ITERATION_NUMBER_LABEL'],
               field: 'number',
@@ -254,7 +333,8 @@ export class KeyCreationUpdate implements OnInit {
               flex: 1,
               field: 'va_percentage',
               cellStyle: this.cellStyleNumber.bind(this),
-              onCellValueChanged: this.onCellValueChanged.bind(this),
+              // Once an iteration hands out everything, the next ones get its whole surplus.
+              editable: ({ data }) => !this.isSettled(data?.number),
               headerComponent: 'headerHelperRenderer',
               headerComponentParams: {
                 label: translations['KEY.TABLE.COLUMNS.VA_PERCENTAGE_LABEL'],
@@ -276,7 +356,6 @@ export class KeyCreationUpdate implements OnInit {
                   headerName: translations['KEY.TABLE.COLUMNS.CONSUMER_VAP_LABEL'],
                   flex: 1,
                   field: 'vp_percentage',
-                  onCellValueChanged: this.onCellValueChanged.bind(this),
                   cellStyle: { 'text-align': 'center' },
                   headerComponent: 'headerHelperRenderer', // ✅ class, not string
                   headerComponentParams: {
@@ -311,8 +390,7 @@ export class KeyCreationUpdate implements OnInit {
       .get([
         'KEY.CREATE.ERROR.NO_ITERATION',
         'KEY.CREATE.ERROR.NO_CONSUMERS',
-        'KEY.CREATE.ERROR.SUM_ITERATIONS_ERROR',
-        'KEY.CREATE.ERROR.SUM_CONSUMERS',
+        'KEY.CREATE.ERROR.INVALID',
         'KEY.CREATE.ERROR.CONSUMER_NAME_REQUIRED',
         'KEY.CREATE.ERROR.NO_CHANGE',
       ])
@@ -321,10 +399,9 @@ export class KeyCreationUpdate implements OnInit {
           this.errorsAdded.set({
             NoIteration: () => translations['KEY.CREATE.ERROR.NO_ITERATION'],
             NoConsumers: () => translations['KEY.CREATE.ERROR.NO_CONSUMERS'],
-            SumIterations: () => translations['KEY.CREATE.ERROR.SUM_ITERATIONS_ERROR'],
-            SumConsumers: () => translations['KEY.CREATE.ERROR.SUM_CONSUMERS'],
+            InvalidKey: () => translations['KEY.CREATE.ERROR.INVALID'],
             ConsumerName: () => translations['KEY.CREATE.ERROR.CONSUMER_NAME_REQUIRED'],
-            NoChange: () => translations['CREATE_ALLOCATION_KEY_NO_CHANGE'],
+            NoChange: () => translations['KEY.CREATE.ERROR.NO_CHANGE'],
           });
 
           this.errorsSummaryAdded.set({
@@ -332,14 +409,12 @@ export class KeyCreationUpdate implements OnInit {
               translations['KEY.CREATE.ERROR.NO_ITERATION'],
             NoConsumers: (_: unknown, _controlName: string) =>
               translations['KEY.CREATE.ERROR.NO_CONSUMERS'],
-            SumIterations: (_: unknown, _controlName: string) =>
-              translations['KEY.CREATE.ERROR.SUM_ITERATIONS_ERROR'],
-            SumConsumers: (_: unknown, _controlName: string) =>
-              translations['KEY.CREATE.ERROR.SUM_CONSUMERS'],
+            InvalidKey: (_: unknown, _controlName: string) =>
+              translations['KEY.CREATE.ERROR.INVALID'],
             ConsumerName: (_: unknown, _controlName: string) =>
               translations['KEY.CREATE.ERROR.CONSUMER_NAME_REQUIRED'],
             NoChange: (_: unknown, _controlName: string) =>
-              translations['CREATE_ALLOCATION_KEY_NO_CHANGE'],
+              translations['KEY.CREATE.ERROR.NO_CHANGE'],
           });
         },
         error: (error) => {
@@ -361,41 +436,20 @@ export class KeyCreationUpdate implements OnInit {
             errors['NoConsumers'] = true;
             return errors;
           }
-          // La somme des itérations doit être égale à 1
-          let sum = 0;
-          this.key.iterations.forEach((iteration) => {
-            sum += iteration.energy_allocated_percentage;
-          });
-          if (!sumsToOne(sum)) {
-            errors['SumIterations'] = true;
+          if (
+            this.key.iterations.some((iteration) =>
+              iteration.consumers.some((consumer) => !consumer.name),
+            )
+          ) {
+            errors['ConsumerName'] = true;
             return errors;
           }
-          // La somme des consommateurs doit être égale à 1 pour chaque itération ou bien être Prorata
-          this.key.iterations.forEach((iteration) => {
-            let sum = 0;
-            iteration.consumers.forEach((consumer) => {
-              sum += consumer.energy_allocated_percentage;
-              if (consumer.name === null || consumer.name === '') {
-                errors['ConsumerName'] = true;
-                return errors;
-              }
-              return;
-            });
-            // Autoriser une approximation (0.9999 doit être acceptée ainsi que 1.0001)
-            if (!sumsToOne(sum)) {
-              let prorata = true;
-              iteration.consumers.forEach((consumer) => {
-                if (consumer.energy_allocated_percentage !== -1) {
-                  prorata = false;
-                }
-              });
-              if (!prorata) {
-                errors['SumConsumers'] = true;
-                return errors;
-              }
-            }
-            return;
-          });
+          // The regulator's rules, as the backend last answered. While an answer is on its way, or
+          // when none came, saving is not blocked here: the backend evaluates the key again.
+          if (!this.live().pending && this.conformity()?.status === 'INVALID') {
+            errors['InvalidKey'] = true;
+            return errors;
+          }
         }
       }
       if (this.keyInput !== null && this.keyInput !== undefined) {
@@ -470,8 +524,10 @@ export class KeyCreationUpdate implements OnInit {
     const formValue = this.formGroup.getRawValue() as KeyForm;
     this.key.name = formValue.name;
     this.key.description = formValue.description;
+    // The status is the backend's to compute: it is never sent back.
+    const { conformity: _conformity, ...key } = this.key;
     if (this.keyInput && this.keyInput.id !== -1) {
-      this.keyService.updateKey(this.key).subscribe({
+      this.keyService.updateKey(key).subscribe({
         next: (response) => {
           if (response) {
             this.snackbarNotification.openSnackBar(
@@ -483,12 +539,10 @@ export class KeyCreationUpdate implements OnInit {
             this.errorHandler.handleError();
           }
         },
-        error: (error: unknown) => {
-          this.errorHandler.handleError(extractApiErrorMessage(error));
-        },
+        error: (error: unknown) => this.onSaveError(error),
       });
     } else {
-      this.keyService.addKey(this.key).subscribe({
+      this.keyService.addKey(key).subscribe({
         next: (response) => {
           if (response) {
             this.snackbarNotification.openSnackBar(
@@ -500,12 +554,19 @@ export class KeyCreationUpdate implements OnInit {
             this.errorHandler.handleError();
           }
         },
-        error: (error: unknown) => {
-          this.errorHandler.handleError(extractApiErrorMessage(error));
-        },
+        error: (error: unknown) => this.onSaveError(error),
       });
     }
   }
+
+  /** A key refused by the backend shows its reasons in place, not only the message. */
+  private onSaveError(error: unknown): void {
+    if (extractApiErrorCode(error) === INVALID_KEY_ERROR) {
+      this.refusal.set(extractApiErrorDetails(error) as KeyConformityDTO | null);
+    }
+    this.errorHandler.handleError(extractApiErrorMessage(error));
+  }
+
   /**
    * After creating a key, go back to whoever sent us here — carrying the key's name so that page
    * can surface the new key (`POST /keys` answers "success", not the new id). Falls back to the
@@ -542,35 +603,55 @@ export class KeyCreationUpdate implements OnInit {
     const formattedData: KeyTableRow[] = [];
 
     if (this.key && this.key.iterations) {
-      this.key.iterations.forEach((iteration) => {
+      const injection = this.injection();
+      this.key.iterations.forEach((iteration, index) => {
         iteration.consumers.forEach((consumer) => {
-          let vp_percentage = formatShare(consumer.energy_allocated_percentage);
-          if (consumer.energy_allocated_percentage === -1) {
-            vp_percentage = this.translate.instant('KEY.CREATE.PRORATA_LABEL') as string;
-          }
           formattedData.push({
             number: iteration.number,
-            va_percentage: formatShare(iteration.energy_allocated_percentage),
+            va_percentage: formatShare(injection[index]),
             name: consumer.name,
-            vp_percentage: vp_percentage,
+            vp_percentage: this.shareText(consumer),
           });
         });
       });
     }
     return formattedData;
   }
+
+  private shareText(consumer: ConsumerDTO): string {
+    return consumer.energy_allocated_percentage === PRORATA_SHARE
+      ? (this.translate.instant('KEY.CREATE.PRORATA_LABEL') as string)
+      : formatShare(consumer.energy_allocated_percentage);
+  }
+
+  /** Each iteration's injection percentage as the grid shows it. */
+  private injection(): number[] {
+    return injectionShares(
+      this.key.iterations.map((iteration) => iteration.energy_allocated_percentage),
+    );
+  }
+
+  /** Stores the injection percentages the grid shows: changing one moves what the others store. */
+  private setInjection(read: number[]): void {
+    storedShares(read).forEach((share, index) => {
+      this.key.iterations[index].energy_allocated_percentage = share;
+    });
+  }
+
+  private isSettled(iterationNumber: number | undefined): boolean {
+    const index = this.key.iterations.findIndex(({ number }) => number === iterationNumber);
+    return settledIterations(this.injection())[index] ?? false;
+  }
+
   newConsumer(): void {
-    const newConsumer: ConsumerDTO = {
-      id: -1,
-      name: '',
-      energy_allocated_percentage: 0,
-    };
     for (const iteration of this.key.iterations) {
-      if (iteration.consumers[0].energy_allocated_percentage === -1) {
-        iteration.consumers.push({ id: -1, name: '', energy_allocated_percentage: -1 });
-      } else {
-        iteration.consumers.push(newConsumer);
-      }
+      const prorata = iteration.consumers[0].energy_allocated_percentage === PRORATA_SHARE;
+      // One object per iteration: a shared one would copy its share to every iteration.
+      iteration.consumers.push({
+        id: -1,
+        name: '',
+        energy_allocated_percentage: prorata ? PRORATA_SHARE : 0,
+      });
     }
     this.rowData.set(this.formatData());
     this.refreshGrid();
@@ -671,7 +752,8 @@ export class KeyCreationUpdate implements OnInit {
     let number = 1;
     if (this.key.iterations.length > 0) {
       number = this.key.iterations[this.key.iterations.length - 1].number + 1;
-      if (number > 3) {
+      const max = this.maxIterations();
+      if (max !== null && number > max) {
         return [-1, undefined];
       }
     }
@@ -679,67 +761,45 @@ export class KeyCreationUpdate implements OnInit {
     return [number, consumers];
   }
 
+  /**
+   * Adds an iteration of fixed shares, those of the last such iteration when there is one: a fixed
+   * specific key usually keeps its percentages.
+   */
   newIteration(): void {
-    try {
-      const [number, initialConsumers] = this.newIterationCheck();
-      let consumers = initialConsumers;
-      if (number === -1 || !consumers) {
-        return;
-      }
-      if (number > 1) {
-        consumers = this.key.iterations[this.key.iterations.length - 1].consumers.map(
-          (consumer) => {
-            return {
-              id: -1,
-              name: consumer.name,
-              energy_allocated_percentage: 0,
-            };
-          },
-        );
-      }
-      const newIteration: IterationDTO = {
-        id: -1,
-        number: number,
-        energy_allocated_percentage: 1,
-        consumers: consumers,
-      };
-      this.key.iterations.push(newIteration);
-      this.rowData.set(this.formatData());
-      this.refreshGrid();
-      // this.gridApi.applyTransaction({add: [newIteration]});
-      // this.gridApi.refresh();
-    } catch (error) {
-      console.error(error);
-    }
+    const model = [...this.key.iterations]
+      .reverse()
+      .find(({ consumers }) =>
+        consumers.every((consumer) => consumer.energy_allocated_percentage !== PRORATA_SHARE),
+      );
+    this.addIteration((index) => model?.consumers[index]?.energy_allocated_percentage ?? 0);
   }
+
   newIterationProrata(): void {
-    const [number, initialConsumer] = this.newIterationCheck();
-    let consumers = initialConsumer;
-    if (number === -1 || !consumers) {
-      return;
-    }
-    if (number > 1) {
-      consumers = this.key.iterations[this.key.iterations.length - 1].consumers.map((consumer) => {
-        return {
-          id: -1,
-          name: consumer.name,
-          energy_allocated_percentage: -1,
-        };
-      });
-    }
-    const newIteration: IterationDTO = {
+    this.addIteration(() => PRORATA_SHARE);
+  }
+
+  /** The new iteration hands out all the injection still in reserve. */
+  private addIteration(shareOf: (index: number) => number): void {
+    const [number, blank] = this.newIterationCheck();
+    if (number === -1 || !blank) return;
+    const participants = this.key.iterations.at(-1)?.consumers ?? blank;
+    const injection = [...this.injection(), 1];
+    const iteration: IterationDTO = {
       id: -1,
-      number: number,
-      energy_allocated_percentage: 1,
-      consumers: consumers,
+      number,
+      energy_allocated_percentage: 0,
+      consumers: participants.map(({ name }, index) => ({
+        id: -1,
+        name,
+        energy_allocated_percentage: shareOf(index),
+      })),
     };
-    newIteration.consumers.forEach((consumer) => (consumer.energy_allocated_percentage = -1));
-    this.key.iterations.push(newIteration);
+    this.key.iterations.push(iteration);
+    this.setInjection(injection);
     this.rowData.set(this.formatData());
     this.refreshGrid();
-    // this.gridApi.applyTransaction({add: [newIteration]});
-    // this.grid
   }
+
   static lastNumberCellStyleNumber = 0;
 
   colorGradient = [
@@ -772,7 +832,9 @@ export class KeyCreationUpdate implements OnInit {
     ) {
       KeyCreationUpdate.lastNumberCellStyleNumber = params.node.data.number;
     }
-    return this.colorGradient[KeyCreationUpdate.lastNumberCellStyleNumber - 1];
+    return this.colorGradient[
+      (KeyCreationUpdate.lastNumberCellStyleNumber - 1) % this.colorGradient.length
+    ];
   }
 
   onCellValueChanged(event: NewValueParams<KeyTableRow, string>): void {
@@ -786,43 +848,31 @@ export class KeyCreationUpdate implements OnInit {
       (iteration) => iteration.number === iterationNumber,
     );
     if (iterationIndex !== -1) {
-      if (colId === 'va_percentage' && data.va_percentage !== undefined) {
-        if (data.va_percentage.includes('%')) {
-          data.va_percentage = data.va_percentage.replace('%', '');
+      if (colId === 'va_percentage') {
+        const share = parseShare(data.va_percentage);
+        if (share !== null) {
+          const injection = this.injection();
+          injection[iterationIndex] = share;
+          this.setInjection(injection);
         }
-        if (data.va_percentage.match('^\\d+(\\.\\d+)*$')) {
-          this.key.iterations[iterationIndex].energy_allocated_percentage =
-            parseFloat(data.va_percentage) / 100;
-          this.rowData.set(this.formatData());
-          this.refreshGrid();
-        } else {
-          data.va_percentage = '';
-          this.refreshGrid();
-        }
+        // What is not a percentage changes nothing: the grid shows the key's own figure again.
+        this.rowData.set(this.formatData());
+        this.refreshGrid();
       } else {
-        //const consumerIndex = this.key.iterations[iterationIndex].consumers.findIndex(consumer => consumer.name === data.name);
         const firstIteration = this.key.iterations[0];
         const rowIndex = event.node?.rowIndex;
         if (firstIteration && rowIndex !== null && rowIndex !== undefined) {
           const consumerIndex = rowIndex % firstIteration.consumers.length;
           if (consumerIndex !== -1) {
-            if (colId === 'vp_percentage' && data.vp_percentage !== undefined) {
-              if (data.vp_percentage.includes('%')) {
-                data.vp_percentage = data.vp_percentage.replace('%', '');
-              }
-              this.key.iterations[iterationIndex].consumers[
-                consumerIndex
-              ].energy_allocated_percentage = parseFloat(data.vp_percentage) / 100;
-              if (data.vp_percentage.match('^\\d+(\\.\\d+)*$')) {
-                this.rowData()[rowIndex].vp_percentage = data.vp_percentage + '%';
-                this.refreshGrid();
-              } else {
-                data.vp_percentage = '';
-                this.refreshGrid();
-              }
+            if (colId === 'vp_percentage') {
+              const consumer = this.key.iterations[iterationIndex].consumers[consumerIndex];
+              const share = this.typedShare(data.vp_percentage);
+              if (share !== null) consumer.energy_allocated_percentage = share;
+              data.vp_percentage = this.shareText(consumer);
+              this.refreshGrid();
             } else if (colId === 'name' && data.name !== undefined) {
               for (const iteration of this.key.iterations) {
-                iteration.consumers[consumerIndex].name = data.name;
+                iteration.consumers[consumerIndex].name = data.name ?? '';
               }
               this.rowData.set(this.formatData()); // A changer
               this.refreshGrid();
@@ -832,6 +882,15 @@ export class KeyCreationUpdate implements OnInit {
       }
     }
     this.formGroup.updateValueAndValidity();
+  }
+
+  /** A share typed in the grid: a percentage, or the prorata label. Null for anything else. */
+  private typedShare(text: string | null | undefined): number | null {
+    const prorata = this.translate.instant('KEY.CREATE.PRORATA_LABEL') as string;
+    if (text?.trim().toLowerCase() === prorata.toLowerCase()) return PRORATA_SHARE;
+    const share = parseShare(text);
+    // -100 % would be stored as the mark of a prorata share.
+    return share === PRORATA_SHARE ? null : share;
   }
 
   deleteIteration(params: ButtonClickParams): void {
@@ -845,7 +904,11 @@ export class KeyCreationUpdate implements OnInit {
       for (let i = start; i < this.key.iterations.length; i++) {
         this.key.iterations[i].number = this.key.iterations[i].number - 1;
       }
+      // The iterations that stay keep the percentages the grid shows for them.
+      const injection = this.injection();
+      injection.splice(index, 1);
       this.key.iterations.splice(index, 1);
+      this.setInjection(injection);
     }
     this.rowData.set(this.formatData());
     this.refreshGrid();
@@ -858,12 +921,6 @@ export class KeyCreationUpdate implements OnInit {
         iteration.consumers.splice(index, 1);
       }
     }
-    // for (let i = 0; i < this.key.iterations.length; i++) {
-    //   const index = this.key.iterations[i].consumers.findIndex((consumer) => consumer.name === name);
-    //   if (index !== -1) {
-    //     this.key.iterations[i].consumers.splice(index, 1);
-    //   }
-    // }
     if (this.key.iterations[0].consumers.length === 0) {
       this.key.iterations = [];
     }

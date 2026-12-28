@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/annexes-services/simulation"
   },
@@ -37,15 +37,6 @@
       "target": "simulation-hub__input--name",
       "text": "Give the simulation a name so you can find it in the history.",
       "title": "Name the simulation"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
-      "id": "simulation-hub__input--injection-name",
-      "target": "simulation-hub__input--injection-name",
-      "text": "Enter the name of the column in your data file that holds the energy produced.",
-      "title": "Injection name"
     },
     {
       "advance": {

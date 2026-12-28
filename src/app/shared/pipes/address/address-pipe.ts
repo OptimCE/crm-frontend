@@ -6,7 +6,9 @@ import { AddressDTO } from '../../dtos/address.dtos';
   standalone: true,
 })
 export class AddressPipe implements PipeTransform {
-  transform(value: AddressDTO): string {
+  /** An address nobody has filled in yet (a member created without one) reads as an empty text. */
+  transform(value: AddressDTO | null | undefined): string {
+    if (!value) return '';
     return value.street + ' ' + value.number + '<br>' + value.postcode + ' ' + value.city;
   }
 }

@@ -2,96 +2,106 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Button } from 'primeng/button';
-import { AutoComplete, AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ErrorHandlerComponent } from '../../../../shared/components/error.handler/error.handler.component';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { extractApiErrorMessage } from '../../../../shared/utils/api-error.utils';
 import { SharingOperationService } from '../../../../shared/services/sharing_operation.service';
-import { MunicipalityService } from '../../../../shared/services/municipality.service';
 import { MunicipalityPartialDTO } from '../../../../shared/dtos/municipality.dtos';
+import { SharingOperationMunicipalityDTO } from '../../../../shared/dtos/sharing_operation.dtos';
+import {
+  ProximityBasis,
+  SharingOperationType,
+} from '../../../../shared/types/sharing_operation.types';
+import { SharingOperationTerritoryFields } from '../sharing-operation-territory-fields/sharing-operation-territory-fields';
+import {
+  DistrictsByMunicipality,
+  districtsPayload,
+  needsProximityBasis,
+  territoryValidator,
+} from '../../../../shared/utils/sharing-operation-territory';
 
 interface SharingOperationMunicipalitiesUpdateData {
   id: number;
-  municipalities: MunicipalityPartialDTO[];
+  /** Fixed here: the type is changed in the operation's main edit dialog. */
+  type: SharingOperationType;
+  municipalities: SharingOperationMunicipalityDTO[];
+  proximity_basis: ProximityBasis | null;
 }
 
 @Component({
   selector: 'app-sharing-operation-municipalities-update',
   standalone: true,
-  imports: [ReactiveFormsModule, AutoComplete, Button, ErrorHandlerComponent, TranslatePipe],
+  imports: [ReactiveFormsModule, Button, TranslatePipe, SharingOperationTerritoryFields],
   templateUrl: './sharing-operation-municipalities-update.html',
   styleUrl: './sharing-operation-municipalities-update.css',
   providers: [ErrorMessageHandler],
 })
 export class SharingOperationMunicipalitiesUpdate implements OnInit {
   private sharingOpService = inject(SharingOperationService);
-  private municipalityService = inject(MunicipalityService);
   private config = inject(DynamicDialogConfig);
   private ref = inject(DynamicDialogRef);
   private errorHandler = inject(ErrorMessageHandler);
   private destroyRef = inject(DestroyRef);
 
   form!: FormGroup;
-  readonly municipalitySuggestions = signal<MunicipalityPartialDTO[]>([]);
-  readonly municipalitySearching = signal<boolean>(false);
   readonly submitting = signal<boolean>(false);
 
-  private readonly data = this.config.data as SharingOperationMunicipalitiesUpdateData;
+  protected readonly data = this.config.data as SharingOperationMunicipalitiesUpdateData;
+  readonly type = this.data?.type ?? null;
   private readonly initialNisSet = new Set(
     (this.data?.municipalities ?? []).map((m) => m.nis_code),
+  );
+  private readonly initialDistricts: DistrictsByMunicipality = Object.fromEntries(
+    (this.data?.municipalities ?? []).map((m) => [m.nis_code, m.districts ?? []]),
   );
 
   private readonly municipalitiesValue = signal<MunicipalityPartialDTO[]>(
     this.data?.municipalities ?? [],
   );
+  /** Neighbourhoods and the proximity basis are edits too, not only the communes. */
+  private readonly otherFieldsChanged = signal<boolean>(false);
 
   readonly selectedCount = computed(() => this.municipalitiesValue().length);
   readonly isDirty = computed(() => {
+    if (this.otherFieldsChanged()) return true;
     const current = this.municipalitiesValue();
     if (current.length !== this.initialNisSet.size) return true;
     return current.some((m) => !this.initialNisSet.has(m.nis_code));
   });
 
   ngOnInit(): void {
-    this.form = new FormGroup({
-      municipalities: new FormControl<MunicipalityPartialDTO[]>(this.data?.municipalities ?? []),
-    });
-    this.form
-      .get('municipalities')
-      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+    this.form = new FormGroup(
+      {
+        municipalities: new FormControl<MunicipalityPartialDTO[]>(this.data?.municipalities ?? []),
+        proximity_basis: new FormControl<ProximityBasis | null>(this.data?.proximity_basis ?? null),
+        districts: new FormControl<DistrictsByMunicipality>({ ...this.initialDistricts }),
+      },
+      { validators: territoryValidator(() => this.type) },
+    );
+    this.municipalitiesControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value: MunicipalityPartialDTO[] | null) => {
         this.municipalitiesValue.set(value ?? []);
       });
-  }
-
-  searchMunicipalities(event: AutoCompleteCompleteEvent): void {
-    const term = (event.query ?? '').trim();
-    this.municipalitySearching.set(true);
-    this.municipalityService
-      .searchMunicipalities({ page: 1, limit: 20, name: term || undefined })
+    this.proximityBasisControl.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          const items = (response?.data as MunicipalityPartialDTO[]) ?? [];
-          const selected: MunicipalityPartialDTO[] =
-            (this.form.get('municipalities')?.value as MunicipalityPartialDTO[]) ?? [];
-          const selectedCodes = new Set(selected.map((m) => m.nis_code));
-          this.municipalitySuggestions.set(items.filter((m) => !selectedCodes.has(m.nis_code)));
-          this.municipalitySearching.set(false);
-        },
-        error: () => {
-          this.municipalitySuggestions.set([]);
-          this.municipalitySearching.set(false);
-        },
-      });
+      .subscribe(() => this.otherFieldsChanged.set(true));
+    this.districtsControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.otherFieldsChanged.set(true));
   }
 
-  municipalityLabel(m: MunicipalityPartialDTO): string {
-    const codes =
-      m.postal_codes && m.postal_codes.length > 0 ? ` (${m.postal_codes.join(', ')})` : '';
-    return `${m.fr_name}${codes}`;
+  get municipalitiesControl(): FormControl<MunicipalityPartialDTO[] | null> {
+    return this.form.get('municipalities') as FormControl<MunicipalityPartialDTO[] | null>;
+  }
+
+  get proximityBasisControl(): FormControl<ProximityBasis | null> {
+    return this.form.get('proximity_basis') as FormControl<ProximityBasis | null>;
+  }
+
+  get districtsControl(): FormControl<DistrictsByMunicipality | null> {
+    return this.form.get('districts') as FormControl<DistrictsByMunicipality | null>;
   }
 
   onCancel(): void {
@@ -100,12 +110,24 @@ export class SharingOperationMunicipalitiesUpdate implements OnInit {
 
   onSubmitForm(): void {
     if (this.submitting()) return;
-    const selected = (this.form.get('municipalities')?.value as MunicipalityPartialDTO[]) ?? [];
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const selected = this.municipalitiesControl.value ?? [];
     this.submitting.set(true);
     this.sharingOpService
       .updateMunicipalities({
         id_sharing: this.data.id,
         municipality_nis_codes: selected.map((m) => m.nis_code),
+        proximity_basis: needsProximityBasis(this.type, selected.length)
+          ? this.proximityBasisControl.value
+          : null,
+        municipality_districts: districtsPayload(
+          selected,
+          this.districtsControl.value ?? {},
+          this.type,
+        ),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

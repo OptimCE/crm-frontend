@@ -44,7 +44,10 @@
             <div class="mt-4 grid grid-cols-12 gap-x-4 gap-y-3" [hidden]="!addressDetailsOpen()">
               <div class="col-span-12 md:col-span-6 flex flex-col">
                 <label for="street_name" class="field-label">
-                  {{ 'METER.ADDRESS.STREET_NAME_LABEL' | translate }} *
+                  {{ 'METER.ADDRESS.STREET_NAME_LABEL' | translate }}
+                  @if (required('address_street')) {
+                    *
+                  }
                 </label>
                 <input
                   id="street_name"
@@ -58,7 +61,10 @@
               </div>
               <div class="col-span-6 md:col-span-3 flex flex-col">
                 <label for="address_number" class="field-label">
-                  {{ 'METER.ADDRESS.NUMBER_LABEL' | translate }} *
+                  {{ 'METER.ADDRESS.NUMBER_LABEL' | translate }}
+                  @if (required('address_number')) {
+                    *
+                  }
                 </label>
                 <input
                   id="address_number"
@@ -86,7 +92,10 @@
               </div>
               <div class="col-span-4 md:col-span-3 flex flex-col">
                 <label for="postcode" class="field-label">
-                  {{ 'METER.ADDRESS.POSTAL_CODE_LABEL' | translate }} *
+                  {{ 'METER.ADDRESS.POSTAL_CODE_LABEL' | translate }}
+                  @if (required('address_postcode')) {
+                    *
+                  }
                 </label>
                 <input
                   id="postcode"
@@ -100,7 +109,10 @@
               </div>
               <div class="col-span-8 md:col-span-9 flex flex-col">
                 <label for="city" class="field-label">
-                  {{ 'METER.ADDRESS.CITY_LABEL' | translate }} *
+                  {{ 'METER.ADDRESS.CITY_LABEL' | translate }}
+                  @if (required('address_city')) {
+                    *
+                  }
                 </label>
                 <input
                   id="city"
@@ -156,7 +168,7 @@
                 </div>
                 <div class="flex flex-col">
                   <label for="meterNumber" class="field-label">
-                    {{ 'METER.INFORMATIONS.METER_NUMBER_LABEL' | translate }} *
+                    {{ 'METER.INFORMATIONS.METER_NUMBER_LABEL' | translate }}
                   </label>
                   <input
                     pInputText
@@ -178,7 +190,7 @@
                   <app-field-label-helper
                     label="{{ 'METER.INFORMATIONS.PHASE_NUMBER_LABEL' | translate }}"
                     tooltip="{{ 'METER.INFORMATIONS.PHASE_NUMBER_TOOLTIP' | translate }}"
-                    [required]="true"
+                    [required]="false"
                     class="mb-2"
                   />
                   <div class="flex flex-col gap-2">
@@ -372,7 +384,7 @@
                       forId="samplingPower"
                       label="{{ 'METER.INFORMATIONS.WITHDRAWAL_POWER_LABEL' | translate }}"
                       tooltip="{{ 'METER.INFORMATIONS.WITHDRAWAL_POWER_TOOLTIP' | translate }}"
-                      [required]="true"
+                      [required]="false"
                       class="md:self-end"
                     />
                     <input
@@ -394,7 +406,7 @@
                       tooltip="{{
                         'METER.INFORMATIONS.TOTAL_GENERATING_CAPACITY_TOOLTIP' | translate
                       }}"
-                      [required]="true"
+                      [required]="false"
                       class="md:self-end"
                     />
                     <input
@@ -414,7 +426,7 @@
                       forId="amperage"
                       label="{{ 'METER.INFORMATIONS.AMPERAGE_LABEL' | translate }}"
                       tooltip="{{ 'METER.INFORMATIONS.AMPERAGE_TOOLTIP' | translate }}"
-                      [required]="true"
+                      [required]="false"
                       class="md:self-end"
                     />
                     <input
@@ -438,7 +450,7 @@
                       forId="selectProductionChainCategory"
                       label="{{ 'METER.INFORMATIONS.PRODUCTION_CHAIN_LABEL' | translate }}"
                       tooltip="{{ 'METER.INFORMATIONS.PRODUCTION_CHAIN_TOOLTIP' | translate }}"
-                      [required]="true"
+                      [required]="false"
                       class="md:self-end"
                     />
                     <p-select
@@ -460,7 +472,7 @@
                       forId="selectInjectionStatusCategory"
                       label="{{ 'METER.INFORMATIONS.INJECTION_STATUS_LABEL' | translate }}"
                       tooltip="{{ 'METER.INFORMATIONS.INJECTION_STATUS_TOOLTIP' | translate }}"
-                      [required]="true"
+                      [required]="false"
                       class="md:self-end"
                     />
                     <p-select
@@ -481,7 +493,7 @@
                       forId="selectGrd"
                       label="{{ 'METER.INFORMATIONS.GRD_LABEL' | translate }}"
                       tooltip="{{ 'METER.INFORMATIONS.GRD_TOOLTIP' | translate }}"
-                      [required]="true"
+                      [required]="false"
                       class="md:self-end"
                     />
                     <p-select
@@ -755,7 +767,6 @@
                       formControlName="dateStart"
                       [showIcon]="true"
                       [showOnFocus]="true"
-                      [minDate]="minDate"
                       dateFormat="dd/mm/yy"
                       appendTo="body"
                       data-testid="meter-creation__datepicker--start-date"
@@ -767,6 +778,22 @@
 
               <!-- Step 2 footer: Back + Submit -->
               <div class="border-t border-surface-200 mt-5 pt-4">
+                <!--
+                  A reminder, never a refusal: the meter is saved with what it has, and
+                  its page then says what is left to complete.
+                -->
+                @if (emptyExpectedLabels().length > 0) {
+                  <p-message
+                    severity="info"
+                    styleClass="mb-3"
+                    data-testid="meter-creation__message--empty-fields"
+                  >
+                    {{
+                      'METER.FORM.EMPTY_REMINDER'
+                        | translate: { fields: emptyExpectedLabels().join(', ') }
+                    }}
+                  </p-message>
+                }
                 <app-summary-error
                   [errorsAdd]="errorsSummaryAdded"
                   [controlLabels]="{

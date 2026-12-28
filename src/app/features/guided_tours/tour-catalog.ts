@@ -172,8 +172,16 @@ export const NEEDS_DATA: Readonly<Record<string, (ctx: TourContext) => boolean>>
 export interface HiddenTour {
   /** The entry route the tour is broken with. */
   entry: string;
+  /**
+   * The hash of one of its files, when the fault is in its steps: regenerating
+   * the tour then changes its files, not its entry route.
+   */
+  integrity?: string;
   reason: string;
 }
+
+const MATCHING_STEP_MISSING =
+  'It goes from the file to the launch, which now waits until the columns of the file are matched.';
 
 /**
  * Tours that cannot work as compiled, hidden until Steppy regenerates them.
@@ -181,7 +189,28 @@ export interface HiddenTour {
  * here, and tour-catalog.spec.ts fails once it differs: a regenerated tour
  * shows up again, and its line has to go.
  */
-export const HIDDEN_TOURS: Readonly<Record<string, HiddenTour>> = {};
+export const HIDDEN_TOURS: Readonly<Record<string, HiddenTour>> = {
+  'algorithm-generate': {
+    entry: '/annexes-services/algorithm',
+    integrity: 'sha384-/he9+w/sha26GUYmvp6/8qKf95a8QC9dlKZXiyioEEaGecK3Y2RaM/pEPdCJx5oa',
+    reason: MATCHING_STEP_MISSING,
+  },
+  'simulation-run': {
+    entry: '/annexes-services/simulation',
+    integrity: 'sha384-26hLYYsZc3sLPOvuFryAkSQYZzEuUJ0eN6xBQVrQv/qN/Uf9uu4XBaHWDO9m9NQb',
+    reason: MATCHING_STEP_MISSING,
+  },
+};
+
+/** Whether the tour is still compiled the way `hidden` records it as broken. */
+export function isTourHidden(
+  entry: TourManifestEntry,
+  hidden: Readonly<Record<string, HiddenTour>> = HIDDEN_TOURS,
+): boolean {
+  const broken = hidden[entry.id];
+  if (broken?.entry !== entry.entry.route) return false;
+  return !broken.integrity || Object.values(entry.integrity ?? {}).includes(broken.integrity);
+}
 
 export interface TourContext {
   /** The highest role in the active community; null when none is active. */
@@ -287,7 +316,7 @@ export function selectTours(
 
   for (const entry of manifest.tours) {
     if (isOnboardingTourId(entry.id)) continue;
-    if (hidden[entry.id]?.entry === entry.entry.route) continue;
+    if (isTourHidden(entry, hidden)) continue;
     const rule = ENTRY_ROUTES[entry.entry.route];
     if (!rule) continue;
     if (!personaMatches(entry.role, ctx.role)) continue;

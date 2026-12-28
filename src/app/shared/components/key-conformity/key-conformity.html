@@ -1,0 +1,44 @@
+<section
+  class="conformity"
+  [class.conformity--pending]="pending()"
+  [attr.data-status]="conformity()?.status"
+  [attr.aria-busy]="pending()"
+  aria-live="polite"
+  data-testid="key-conformity"
+>
+  @if (unavailable()) {
+    <p class="conformity__line" data-testid="key-conformity__unavailable">
+      <i class="pi pi-cloud text-surface-500" aria-hidden="true"></i>
+      {{ 'KEY.CONFORMITY.UNAVAILABLE' | translate }}
+    </p>
+  } @else if (conformity(); as c) {
+    <div class="conformity__head">
+      <app-key-conformity-badge [conformity]="c" />
+      @if (pending()) {
+        <span class="conformity__pending" data-testid="key-conformity__pending">
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+          {{ 'KEY.CONFORMITY.PENDING' | translate }}
+        </span>
+      }
+    </div>
+    @if (summary(); as text) {
+      <p class="conformity__summary" data-testid="key-conformity__summary">{{ text }}</p>
+    }
+    @if (reasons().length > 0) {
+      <ul class="conformity__reasons" data-testid="key-conformity__reasons">
+        @for (reason of reasons(); track $index) {
+          <li [class.conformity__reason--blocking]="reason.blocking">{{ reason.text }}</li>
+        }
+      </ul>
+    }
+  } @else if (pending()) {
+    <p class="conformity__line" data-testid="key-conformity__pending">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      {{ 'KEY.CONFORMITY.PENDING' | translate }}
+    </p>
+  } @else {
+    <p class="conformity__line" data-testid="key-conformity__empty">
+      {{ 'KEY.CONFORMITY.EMPTY' | translate }}
+    </p>
+  }
+</section>

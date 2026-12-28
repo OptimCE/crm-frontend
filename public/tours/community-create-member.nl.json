@@ -1,5 +1,5 @@
 {
-  "buildId": "a37cdd313b8c",
+  "buildId": "e72863f26f53",
   "entry": {
     "route": "/members"
   },
@@ -43,7 +43,7 @@
       },
       "id": "new-member-informations__input--nrn",
       "target": "new-member-informations__input--nrn",
-      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Al deze velden zijn verplicht om de stap te bevestigen.",
+      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Alleen de naam en de voornaam zijn verplicht: de rest kan later worden aangevuld op de fiche van het lid.",
       "title": "Persoonlijke informatie invullen"
     },
     {
@@ -52,7 +52,7 @@
       },
       "id": "new-member-informations__input--surname",
       "target": "new-member-informations__input--surname",
-      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Al deze velden zijn verplicht om de stap te bevestigen.",
+      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Alleen de naam en de voornaam zijn verplicht: de rest kan later worden aangevuld op de fiche van het lid.",
       "title": "Persoonlijke informatie invullen"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "new-member-informations__input--name",
       "target": "new-member-informations__input--name",
-      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Al deze velden zijn verplicht om de stap te bevestigen.",
+      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Alleen de naam en de voornaam zijn verplicht: de rest kan later worden aangevuld op de fiche van het lid.",
       "title": "Persoonlijke informatie invullen"
     },
     {
@@ -70,7 +70,7 @@
       },
       "id": "new-member-informations__input--email",
       "target": "new-member-informations__input--email",
-      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Al deze velden zijn verplicht om de stap te bevestigen.",
+      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Alleen de naam en de voornaam zijn verplicht: de rest kan later worden aangevuld op de fiche van het lid.",
       "title": "Persoonlijke informatie invullen"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "new-member-informations__input--phone",
       "target": "new-member-informations__input--phone",
-      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Al deze velden zijn verplicht om de stap te bevestigen.",
+      "text": "Vul het rijksregisternummer, de naam, de voornaam, het e-mailadres en het telefoonnummer van het nieuwe lid in. Alleen de naam en de voornaam zijn verplicht: de rest kan later worden aangevuld op de fiche van het lid.",
       "title": "Persoonlijke informatie invullen"
     },
     {

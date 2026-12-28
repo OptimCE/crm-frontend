@@ -71,6 +71,11 @@
             &middot;
             {{ consumerCount() }} {{ 'KEY.VIEW.CONSUMERS_LABEL' | translate }}
           </p>
+          <app-key-conformity-badge
+            class="mt-1"
+            [conformity]="key()!.conformity"
+            testId="key-view__badge--conformity"
+          />
         </div>
         <div class="flex flex-wrap gap-2">
           <p-button
@@ -99,6 +104,10 @@
           />
         </div>
       </div>
+
+      @if (key()!.conformity; as conformity) {
+        <app-key-conformity [conformity]="conformity" />
+      }
 
       <!-- Description Card -->
       @if (key()!.description) {

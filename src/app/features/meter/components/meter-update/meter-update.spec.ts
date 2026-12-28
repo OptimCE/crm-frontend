@@ -11,7 +11,12 @@ import { MeterService } from '../../../../shared/services/meter.service';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { MetersDTO } from '../../../../shared/dtos/meter.dtos';
 import { PhaseCategory, ReadingFrequency, TarifGroup } from '../../../../shared/types/meter.types';
-import { UpdateMeterDTO } from '../../../../shared/dtos/meter.dtos';
+import {
+  CompleteMeterDataDTO,
+  MeterMissingField,
+  UpdateMeterDTO,
+} from '../../../../shared/dtos/meter.dtos';
+import { COMPLETION_SKIPPED } from '../meter-form';
 import { AddressGeoPrecision, AddressSuggestionDTO } from '../../../../shared/dtos/geocoding.dtos';
 import { AddressPicked } from '../../../../shared/components/address-autocomplete/address-autocomplete';
 import { addressFingerprint } from '../../../../shared/components/address-autocomplete/address-field-source';
@@ -279,7 +284,8 @@ describe('MeterUpdate', () => {
           supplement: '',
         },
         meter_number: 'M-002',
-        phases_number: PhaseCategory.SINGLE,
+        // The phases card the form opened on, untouched: left out, unchanged.
+        phases_number: undefined,
         reading_frequency: ReadingFrequency.MONTHLY,
         tarif_group: TarifGroup.LOW_TENSION,
       });
@@ -327,7 +333,7 @@ describe('MeterUpdate', () => {
       const dto = meterServiceSpy.updateMeter.mock.calls[0][0] as UpdateMeterDTO;
       expect(dto.address).not.toHaveProperty('latitude');
       expect(dto.address).not.toHaveProperty('best_address_id');
-      expect(dto.address.number).toBe('7');
+      expect(dto.address?.number).toBe('7');
     });
 
     it('should close dialog with true on successful response', () => {
@@ -462,5 +468,181 @@ describe('MeterUpdate', () => {
       expect(radio(readingFreq)).toEqual(CHECKED);
       expect(radio(tarifGroup)).toEqual(CHECKED);
     });
+  });
+});
+
+describe('MeterUpdate — a meter recorded with its core only', () => {
+  let component: MeterUpdate;
+  let fixture: ComponentFixture<MeterUpdate>;
+  let meterServiceSpy: {
+    updateMeter: ReturnType<typeof vi.fn>;
+    completeMeterData: ReturnType<typeof vi.fn>;
+  };
+  let dialogRefSpy: { close: ReturnType<typeof vi.fn> };
+
+  const bareMeter: MetersDTO = {
+    EAN: '541448000000000999',
+    meter_number: null,
+    address: null,
+    tarif_group: TarifGroup.LOW_TENSION,
+    phases_number: null,
+    reading_frequency: ReadingFrequency.MONTHLY,
+  };
+
+  const mockMeterOf = (): MetersDTO => ({ ...mockMeter });
+
+  async function open(meter: MetersDTO, complete?: MeterMissingField[]): Promise<void> {
+    meterServiceSpy = {
+      updateMeter: vi.fn().mockReturnValue(of({ data: 'success' })),
+      completeMeterData: vi.fn().mockReturnValue(of({ data: 'success' })),
+    };
+    dialogRefSpy = { close: vi.fn() };
+    await TestBed.configureTestingModule({
+      imports: [MeterUpdate, TranslateModule.forRoot()],
+      providers: [
+        { provide: MeterService, useValue: meterServiceSpy },
+        { provide: DynamicDialogRef, useValue: dialogRefSpy },
+        { provide: DynamicDialogConfig, useValue: { data: { meter, complete } } },
+        { provide: ErrorMessageHandler, useValue: { handleError: vi.fn() } },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
+    fixture = TestBed.createComponent(MeterUpdate);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  it('opens with its empty fields empty, and saves as it is', async () => {
+    await open(bareMeter);
+
+    expect(component.metersForm.get('meterNumber')?.value).toBe('');
+    expect(component.metersForm.get('address_street')?.value).toBe('');
+    expect(component.metersForm.valid).toBe(true);
+
+    component.onSubmit();
+
+    const sent = meterServiceSpy.updateMeter.mock.calls[0][0] as UpdateMeterDTO;
+    // Nothing to clear: what was empty stays out of the request.
+    expect(sent.meter_number).toBeUndefined();
+    expect(sent.address).toBeUndefined();
+    expect(sent.phases_number).toBeUndefined();
+  });
+
+  it('asks for the whole address once one part of it is typed', async () => {
+    await open(bareMeter);
+
+    component.metersForm.patchValue({ address_street: 'Rue Haute' });
+
+    expect(component.metersForm.get('address_city')?.hasError('required')).toBe(true);
+    expect(component.metersForm.valid).toBe(false);
+  });
+
+  it('clears with null what the meter held and the form emptied', async () => {
+    await open(mockMeter);
+    component.metersForm.patchValue({
+      meterNumber: '  ',
+      address_street: '',
+      address_number: '',
+      address_postcode: '',
+      address_city: '',
+      address_supplement: '',
+    });
+
+    component.onSubmit();
+
+    const sent = meterServiceSpy.updateMeter.mock.calls[0][0] as UpdateMeterDTO;
+    expect(sent.meter_number).toBeNull();
+    expect(sent.address).toBeNull();
+  });
+
+  describe('completing it from the banner', () => {
+    it('locks what holds a value and points at what is missing', async () => {
+      await open({ ...bareMeter, phases_number: PhaseCategory.THREE }, ['address', 'meter_number']);
+      fixture.detectChanges();
+
+      expect(component.metersForm.get('meterNumber')?.enabled).toBe(true);
+      expect(component.metersForm.get('address_city')?.enabled).toBe(true);
+      expect(component.metersForm.get('phasesNumber')?.enabled).toBe(false);
+      expect(component.metersForm.get('tarifGroup')?.enabled).toBe(false);
+      const marked = (fixture.nativeElement as HTMLElement).querySelectorAll('.missing-field');
+      expect(marked.length).toBe(5);
+    });
+
+    it('fills only the fields that were empty, through the completion', async () => {
+      await open(bareMeter, ['address', 'meter_number']);
+      component.metersForm.patchValue({
+        meterNumber: ' M-9 ',
+        address_street: 'Rue Haute',
+        address_number: '12',
+        address_postcode: '1000',
+        address_city: 'Bruxelles',
+      });
+
+      component.onSubmit();
+
+      expect(meterServiceSpy.updateMeter).not.toHaveBeenCalled();
+      const sent = meterServiceSpy.completeMeterData.mock.calls[0][0] as CompleteMeterDataDTO;
+      expect(sent.EAN).toBe(bareMeter.EAN);
+      expect(sent.meter_number).toBe('M-9');
+      expect(sent.address).toEqual(
+        expect.objectContaining({ street: 'Rue Haute', number: '12', city: 'Bruxelles' }),
+      );
+      expect(sent).not.toHaveProperty('phases_number');
+      expect(dialogRefSpy.close).toHaveBeenCalledWith(true);
+    });
+
+    it('skips to the next form when nothing was filled, and says so on its button', async () => {
+      await open(bareMeter, ['meter_number']);
+      // The button reads "Skip" while nothing is filled.
+      expect(component['completionFilled']()).toBe(false);
+
+      component.onSubmit();
+
+      expect(meterServiceSpy.completeMeterData).not.toHaveBeenCalled();
+      expect(dialogRefSpy.close).toHaveBeenCalledWith(COMPLETION_SKIPPED);
+    });
+
+    it('fills a legacy count of 0 phases, which no card shows', async () => {
+      await open({ ...bareMeter, meter_number: 'M-1', phases_number: 0 as PhaseCategory }, [
+        'address',
+      ]);
+      expect(component.metersForm.get('phasesNumber')?.enabled).toBe(true);
+      component.metersForm.patchValue({
+        phasesNumber: component.phaseCategory().find((p) => p.id === PhaseCategory.THREE),
+      });
+      expect(component['completionFilled']()).toBe(true);
+
+      component.onSubmit();
+
+      const sent = meterServiceSpy.completeMeterData.mock.calls[0][0] as CompleteMeterDataDTO;
+      expect(sent.phases_number).toBe(PhaseCategory.THREE);
+    });
+  });
+
+  it('sends no phases when an untouched stored count matched no card', async () => {
+    await open({ ...mockMeterOf(), phases_number: 2 as PhaseCategory });
+
+    component.onSubmit();
+
+    const sent = meterServiceSpy.updateMeter.mock.calls[0][0] as UpdateMeterDTO;
+    expect(sent).not.toHaveProperty('phases_number', null);
+    expect(sent.phases_number).toBeUndefined();
+  });
+
+  it('reminds what will still be missing, without blocking the save', async () => {
+    await open(bareMeter);
+    fixture.detectChanges();
+
+    expect(component['emptyExpectedLabels']()).toEqual([
+      'METER.FIELDS.ADDRESS',
+      'METER.FIELDS.METER_NUMBER',
+    ]);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="meter-update__message--empty-fields"]',
+      ),
+    ).not.toBeNull();
+    expect(component.metersForm.valid).toBe(true);
   });
 });

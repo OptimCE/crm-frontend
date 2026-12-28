@@ -139,6 +139,18 @@ export function readinessItems(data: CommunityDashboardDTO): ReadinessItem[] {
     });
   }
 
+  if (data.meters.incomplete > 0) {
+    items.push({
+      key: 'METERS_INCOMPLETE',
+      count: data.meters.incomplete,
+      severity: 'attention',
+      icon: 'pi pi-pencil',
+      link: '/meters',
+      // The list's own filter, on the same rule: it shows exactly the meters counted here.
+      queryParams: { incomplete: 'true' },
+    });
+  }
+
   if (data.members.incomplete > 0) {
     items.push({
       key: 'MEMBERS_INCOMPLETE',
@@ -146,6 +158,8 @@ export function readinessItems(data: CommunityDashboardDTO): ReadinessItem[] {
       severity: 'attention',
       icon: 'pi pi-user-edit',
       link: '/members',
+      // The list's own filter, on the same rule: it shows exactly the members counted here.
+      queryParams: { incomplete: 'true' },
     });
   }
 

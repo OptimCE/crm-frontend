@@ -1,0 +1,122 @@
+@if (hintKey(); as hint) {
+  <p
+    class="text-sm text-surface-500 mt-0 mb-3"
+    [attr.data-testid]="testIdPrefix() + '__hint--territory'"
+  >
+    {{ hint | translate }}
+  </p>
+}
+
+<div class="mb-2">
+  <label [for]="inputId()" class="field-label mb-2 block">
+    {{ labelKey() | translate }}
+  </label>
+  <p-autoComplete
+    [inputId]="inputId()"
+    [formControl]="municipalitiesControl()"
+    [suggestions]="municipalitySuggestions()"
+    (completeMethod)="searchMunicipalities($event)"
+    [multiple]="true"
+    [forceSelection]="true"
+    [delay]="250"
+    dataKey="nis_code"
+    optionLabel="fr_name"
+    styleClass="w-full"
+    appendTo="body"
+    [placeholder]="'SHARING_OPERATION.ADD.MUNICIPALITIES_PLACEHOLDER' | translate"
+    [attr.data-testid]="testIdPrefix() + '__autocomplete--municipalities'"
+  >
+    <ng-template let-m #item>
+      <div class="flex flex-col">
+        <span class="text-sm">{{ m.fr_name }}</span>
+        @if (m.postal_codes && m.postal_codes.length > 0) {
+          <span class="text-xs text-surface-500">{{ m.postal_codes.join(', ') }}</span>
+        }
+      </div>
+    </ng-template>
+    <ng-template let-m #selectedItem>
+      <span>{{ municipalityLabel(m) }}</span>
+    </ng-template>
+  </p-autoComplete>
+  @if (issue() === 'building_single_municipality') {
+    <small
+      class="text-red-600 block mt-1"
+      role="alert"
+      [attr.data-testid]="testIdPrefix() + '__error--territory'"
+    >
+      {{ 'SHARING_OPERATION.TERRITORY.ERROR_BUILDING_SINGLE' | translate }}
+    </small>
+  }
+</div>
+
+@if (showProximityBasis()) {
+  <div class="mt-4 mb-2">
+    <span [id]="testIdPrefix() + '-proximity-basis-label'" class="field-label mb-2 block">
+      {{ 'SHARING_OPERATION.TERRITORY.BASIS_LABEL' | translate }} *
+    </span>
+    <p-select
+      [formControl]="proximityBasisControl()"
+      [options]="proximityBasisOptions()"
+      optionValue="value"
+      optionLabel="label"
+      [ariaLabelledBy]="testIdPrefix() + '-proximity-basis-label'"
+      [placeholder]="'SHARING_OPERATION.TERRITORY.BASIS_PLACEHOLDER' | translate"
+      [invalid]="issue() === 'proximity_basis_required'"
+      styleClass="w-full"
+      appendTo="body"
+      [attr.data-testid]="testIdPrefix() + '__select--proximity-basis'"
+    >
+      <ng-template let-option #item>
+        <span class="text-sm whitespace-normal">{{ option.label }}</span>
+      </ng-template>
+      <ng-template let-option #selectedItem>
+        <span class="whitespace-normal">{{ option.label }}</span>
+      </ng-template>
+    </p-select>
+    <small class="text-surface-500 block mt-1">
+      {{ 'SHARING_OPERATION.TERRITORY.BASIS_SOURCE' | translate }}
+    </small>
+    @if (issue() === 'proximity_basis_required') {
+      <small
+        class="text-red-600 block mt-1"
+        role="alert"
+        [attr.data-testid]="testIdPrefix() + '__error--territory'"
+      >
+        {{ 'SHARING_OPERATION.TERRITORY.ERROR_BASIS_REQUIRED' | translate }}
+      </small>
+    }
+  </div>
+}
+
+@if (showDistricts()) {
+  <div class="mt-4 flex flex-col gap-3" [attr.data-testid]="testIdPrefix() + '__districts'">
+    <small class="text-surface-500">
+      {{ 'SHARING_OPERATION.TERRITORY.DISTRICTS_HINT' | translate }}
+    </small>
+    @for (m of selected(); track m.nis_code) {
+      <div>
+        <label [for]="testIdPrefix() + '-districts-' + m.nis_code" class="field-label mb-1 block">
+          {{
+            'SHARING_OPERATION.TERRITORY.DISTRICTS_LABEL' | translate: { municipality: m.fr_name }
+          }}
+        </label>
+        <!-- PrimeNG adds the typed name on Enter but cancels the key only while
+             its suggestion list is open, never the case here: without this the
+             Enter would also submit the dialog's form. -->
+        <p-autoComplete
+          [inputId]="testIdPrefix() + '-districts-' + m.nis_code"
+          [ngModel]="districtsFor(m.nis_code)"
+          (ngModelChange)="setDistricts(m.nis_code, $event)"
+          (keydown.enter)="$event.preventDefault()"
+          [multiple]="true"
+          [typeahead]="false"
+          [addOnBlur]="true"
+          separator=","
+          styleClass="w-full"
+          [placeholder]="'SHARING_OPERATION.TERRITORY.DISTRICTS_PLACEHOLDER' | translate"
+          [attr.data-testid]="testIdPrefix() + '__autocomplete--districts--' + m.nis_code"
+        />
+      </div>
+    }
+  </div>
+}
