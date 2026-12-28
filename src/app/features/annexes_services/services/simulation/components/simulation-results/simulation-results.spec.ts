@@ -2,10 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { of, throwError } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { ApiResponse } from '../../../../../../core/dtos/api.response';
+import { EvaluatedKeyDTO, KeyConformityDTO } from '../../../../../../shared/dtos/key.dtos';
 import {
   SimulationConsumerResultDTO,
   SimulationDetailDTO,
@@ -14,6 +15,10 @@ import {
   SimulationStatus,
   SimulationTimeseriesDTO,
 } from '../../../../../../shared/dtos/simulation.dtos';
+import {
+  KeyConformityService,
+  NO_CONFORMITY,
+} from '../../../../../../shared/services/key-conformity.service';
 import { SimulationService } from '../../../../../../shared/services/simulation.service';
 import { ErrorMessageHandler } from '../../../../../../shared/services-ui/error.message.handler';
 import { SimulationResults } from './simulation-results';
@@ -87,6 +92,23 @@ function buildDetail(overrides: Partial<SimulationDetailDTO> = {}): SimulationDe
   };
 }
 
+/** The backend's answer, given at once, for every key it is shown. */
+function conformityService(conformity: KeyConformityDTO | null = null): {
+  provide: typeof KeyConformityService;
+  useValue: { live: ReturnType<typeof vi.fn>; seen: (EvaluatedKeyDTO | null)[] };
+} {
+  const seen: (EvaluatedKeyDTO | null)[] = [];
+  const live = vi.fn((drafts: Observable<EvaluatedKeyDTO | null>) =>
+    drafts.pipe(
+      map((draft) => {
+        seen.push(draft);
+        return draft ? { conformity, pending: false, unavailable: false } : NO_CONFORMITY;
+      }),
+    ),
+  );
+  return { provide: KeyConformityService, useValue: { live, seen } };
+}
+
 function timeseries(): SimulationTimeseriesDTO {
   return { iterations: [] };
 }
@@ -122,6 +144,7 @@ describe('SimulationResults', () => {
       imports: [SimulationResults, TranslateModule.forRoot({ lang: 'en' })],
       providers: [
         { provide: SimulationService, useValue: serviceSpy },
+        conformityService(),
         { provide: ErrorMessageHandler, useValue: errorHandlerSpy },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -291,5 +314,125 @@ describe('SimulationResults', () => {
       expect(component.percentValue(1.5)).toBe(100);
       expect(component.percentValue(-0.2)).toBe(0);
     });
+  });
+});
+
+// ── Rendered: what the run says of its file ──────────────────────────
+
+describe('SimulationResults file outcome (rendered)', () => {
+  async function render(detail: SimulationDetailDTO): Promise<HTMLElement> {
+    await TestBed.configureTestingModule({
+      imports: [SimulationResults, TranslateModule.forRoot()],
+      providers: [
+        { provide: SimulationService, useValue: { getTimeseries: vi.fn() } },
+        conformityService(),
+        { provide: ErrorMessageHandler, useValue: { handleError: vi.fn() } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SimulationResults);
+    fixture.componentRef.setInput('detail', detail);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const failed = { status: SimulationStatus.FAILED, key_result: null, has_timeseries: false };
+  const column_mapping = { consumers: { Anne: 'consumption:1' }, injection: ['injection:2'] };
+
+  it('should translate a file error and show the columns that were chosen', async () => {
+    const element = await render(
+      buildDetail({
+        ...failed,
+        error_message: 'parse_failed: no data',
+        error_code: 'FILE_EMPTY',
+        column_mapping,
+      }),
+    );
+    const error = element.querySelector('[data-testid="simulation-results__failed"]')?.textContent;
+    expect(error).toContain('CONSUMPTION_FILE.RUN_ERRORS.FILE_EMPTY');
+    expect(error).not.toContain('parse_failed');
+    expect(element.querySelector('[data-testid="run-file-mapping"]')).not.toBeNull();
+  });
+
+  // A run made before the column mapping, or on the CRM's data.
+  it("should keep the service's own text without a code, and show no mapping", async () => {
+    const element = await render(buildDetail({ ...failed, error_message: 'solver: infeasible' }));
+    expect(element.textContent).toContain('solver: infeasible');
+    expect(element.querySelector('[data-testid="run-file-mapping"]')).toBeNull();
+  });
+
+  it('should show the columns under the results of a successful run', async () => {
+    const element = await render(buildDetail({ has_timeseries: false, column_mapping }));
+    expect(element.querySelector('[data-testid="simulation-results__metrics"]')).not.toBeNull();
+    expect(element.querySelector('[data-testid="run-file-mapping"]')).not.toBeNull();
+  });
+});
+
+describe('SimulationResults conformity (rendered)', () => {
+  const NON_STANDARD: KeyConformityDTO = {
+    status: 'NON_STANDARD',
+    regulator: 'BE-WAL-CWAPE',
+    reasons: [
+      {
+        code: 'INJECTION_NOT_FULL',
+        severity: 'NON_STANDARD',
+        iteration: 1,
+        params: { share: 0.6 },
+      },
+    ],
+    iterations: [],
+  };
+  const service = conformityService(NON_STANDARD);
+
+  async function render(detail: SimulationDetailDTO): Promise<HTMLElement> {
+    service.useValue.seen.length = 0;
+    await TestBed.configureTestingModule({
+      imports: [SimulationResults, TranslateModule.forRoot({ lang: 'en' })],
+      providers: [
+        { provide: SimulationService, useValue: { getTimeseries: vi.fn() } },
+        { provide: ErrorMessageHandler, useValue: { handleError: vi.fn() } },
+        service,
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SimulationResults);
+    fixture.componentRef.setInput('detail', detail);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  /** 60 % of the injection, then the rest: stored as fractions of the whole. */
+  const twoIterations = buildKeyResult({
+    iterations: [
+      buildIterationResult({ number: 1, energy_allocated_percentage: 0.6 }),
+      buildIterationResult({ number: 2, energy_allocated_percentage: 0.4 }),
+    ],
+  });
+
+  it('should evaluate the key as it was simulated and show its status and reasons', async () => {
+    const element = await render(buildDetail({ has_timeseries: false, key_result: twoIterations }));
+    expect(service.useValue.seen.at(-1)?.iterations).toEqual(twoIterations.iterations);
+    const panel = element.querySelector('[data-testid="key-conformity"]');
+    expect(panel?.getAttribute('data-status')).toBe('NON_STANDARD');
+    expect(panel?.querySelectorAll('li').length).toBe(1);
+  });
+
+  it('should show the injection percentages as the other screens do', async () => {
+    const element = await render(buildDetail({ has_timeseries: false, key_result: twoIterations }));
+    const shown = [1, 2].map((number) =>
+      element
+        .querySelector(
+          `[data-testid="simulation-results__iteration-toggle--${number}"] .kpi__value`,
+        )
+        ?.textContent?.trim(),
+    );
+    expect(shown).toEqual(['60.0%', '100.0%']);
+  });
+
+  it('should say when the figures come from the former calculation, and only then', async () => {
+    const outdated = '[data-testid="simulation-results__outdated"]';
+    const former = await render(buildDetail({ has_timeseries: false, outdated_calculation: true }));
+    expect(former.querySelector(outdated)).not.toBeNull();
+    TestBed.resetTestingModule();
+    const current = await render(buildDetail({ has_timeseries: false }));
+    expect(current.querySelector(outdated)).toBeNull();
   });
 });

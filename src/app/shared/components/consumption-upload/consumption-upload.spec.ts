@@ -65,6 +65,26 @@ describe('ConsumptionUpload', () => {
     expect(component).toBeTruthy();
   });
 
+  it("offers RESA's workbook and ORES's CSV files in the file picker", () => {
+    createComponent();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const input = host.querySelector<HTMLInputElement>(
+      '[data-testid="consumption-upload__input--file"]',
+    );
+    expect(input?.accept).toBe('.xlsx,.xls,.csv');
+  });
+
+  it('tells which files to upload', () => {
+    createComponent();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const hint = host.querySelector('[data-testid="consumption-upload__hint"]');
+    expect(hint?.textContent).toContain(
+      'SHARING_OPERATION.VIEW.CONSUMPTION_MONITORING.UPLOAD_FORMATS_HINT',
+    );
+  });
+
   it('onFileSelected stores the file and makes the control valid', () => {
     createComponent();
     const file = selectFile();

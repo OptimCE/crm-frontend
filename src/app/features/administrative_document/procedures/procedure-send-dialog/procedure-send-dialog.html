@@ -1,4 +1,26 @@
 <form (ngSubmit)="submit()" class="flex flex-col gap-4">
+  <!-- Advice, not a lock: marking as sent stays possible. -->
+  @if (baselinePending()) {
+    <p-message severity="warn" data-testid="procedure-send-dialog__message--baseline">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <span class="flex-1">{{
+          'ADMINISTRATIVE_DOCUMENT.PROCEDURES.SEND.BASELINE_PENDING' | translate
+        }}</span>
+        <p-button
+          type="button"
+          icon="pi pi-check-square"
+          size="small"
+          severity="warn"
+          [outlined]="true"
+          [label]="'ADMINISTRATIVE_DOCUMENT.PROCEDURES.ACTIONS.CONFIRM_BASELINE' | translate"
+          [disabled]="submitting()"
+          (onClick)="openBaseline()"
+          data-testid="procedure-send-dialog__btn--baseline"
+        />
+      </div>
+    </p-message>
+  }
+
   <p class="text-sm text-surface-600 m-0">
     {{ 'ADMINISTRATIVE_DOCUMENT.PROCEDURES.SEND.INTRO' | translate }}
   </p>

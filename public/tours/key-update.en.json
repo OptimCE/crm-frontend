@@ -42,7 +42,7 @@
       },
       "id": "key-update__grid--data",
       "target": "key-update__grid--data",
-      "text": "Double-click the consumer percentages to edit them — here we move from 50/50 to 60/40. The per-iteration total must still equal 100%.",
+      "text": "Double-click the consumer percentages to edit them — here we move from 50/50 to 60/40. Below a total of 100% the key becomes non-standard; above it, the key is invalid.",
       "title": "Rebalance the consumers"
     },
     {
@@ -52,7 +52,7 @@
       "id": "key-update__grid--data-2",
       "target": "key-update__grid--data",
       "targetClick": "next",
-      "text": "Scan the whole grid: name, description and the new percentages must match what you intended before you save.",
+      "text": "Scan the whole grid: name, description and the new percentages must match what you intended before you save. The key's status, below the grid, says whether it is standard.",
       "title": "Review before saving"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "key-update__btn--submit",
       "target": "key-update__btn--submit",
-      "text": "Click the save button — the app validates the percentages and redirects you back to the keys list.",
+      "text": "Click the save button — the app evaluates the key again and redirects you back to the keys list.",
       "title": "Save the changes"
     }
   ],

@@ -1,5 +1,8 @@
 import { Sort } from './query.dtos';
 import { IncompleteMeterDTO, PreviewBlockerDTO } from './crm_data_source.dtos';
+import { CreateIterationDTO } from './key.dtos';
+import { FileRunOutcomeDTO } from './simulation.dtos';
+import { ColumnMappingDTO } from '../utils/canonical-consumption';
 
 export type UiSection = 'main' | 'advanced';
 
@@ -46,6 +49,9 @@ export interface GenerationPartialDTO {
   status: GenerationStatus;
 }
 
+/** One generation in full: why it failed, and which columns of its file it read. */
+export interface GenerationDetailDTO extends GenerationPartialDTO, FileRunOutcomeDTO {}
+
 export interface GenerationQuery {
   page: number;
   page_size: number;
@@ -60,7 +66,10 @@ export interface AllocationKeyPartialDTO {
   id: number;
   name: string;
   description: string;
+  /** What the key leaves unshared, after its last iteration. */
   surplus_total: number;
+  /** What the key is evaluated from. Absent from a service older than the statuses. */
+  iterations?: CreateIterationDTO[];
 }
 
 export interface AllocationKeyQuery {
@@ -92,10 +101,13 @@ export interface AllocationKeyDetailDTO extends AllocationKeyPartialDTO {
 
 export type AlgorithmInputValue = string | number | boolean | null;
 
+/** Start a generation from an uploaded file, read and matched beforehand. */
 export interface CreateGenerationPayload {
+  /** The canonical CSV (see `ConsumptionFileService.normalize`). */
   file: File;
   name: string;
-  injectionName: string;
+  /** The participants the key will have, by name, and the production columns. */
+  columnMapping: ColumnMappingDTO;
   algorithmName: string;
   inputs: Record<string, AlgorithmInputValue>;
 }
@@ -105,14 +117,10 @@ export interface CreateGenerationResponse {
   status: GenerationStatus;
 }
 
-export interface SaveKeyPayload {
-  id_key: number;
-}
-
 /**
  * Start a generation from the meter readings already in OptimCE.
  *
- * No `file` and no `injectionName`: the production profile is summed from the
+ * No `file` and no `columnMapping`: the production profile is summed from the
  * meters themselves, which is why this path asks the manager for less than the
  * upload one does.
  */

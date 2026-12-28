@@ -13,14 +13,13 @@ import {
   CreateGenerationPayload,
   CreateGenerationResponse,
   CrmGenerationPreviewDTO,
+  GenerationDetailDTO,
   GenerationPartialDTO,
   GenerationQuery,
-  SaveKeyPayload,
 } from '../dtos/allocation_generation.dtos';
 import { ServiceBase } from './service.base';
 
 const CACHE_PREFIX = 'generation';
-const KEYS_CACHE_PREFIX = 'keys';
 
 @Injectable({
   providedIn: 'root',
@@ -57,6 +56,14 @@ export class AllocationGenerationService extends ServiceBase {
     );
   }
 
+  /** The run itself: `GET /generation/{id}` answers the keys it produced. */
+  getGeneration(idGeneration: number): Observable<ApiResponse<GenerationDetailDTO | string>> {
+    return this.cachedGet<ApiResponse<GenerationDetailDTO | string>>(
+      `${CACHE_PREFIX}:detail:${idGeneration}`,
+      `${this.apiAddress}/generation/${idGeneration}`,
+    );
+  }
+
   getGenerationKeys(
     idGeneration: number,
     query: AllocationKeyQuery,
@@ -81,7 +88,7 @@ export class AllocationGenerationService extends ServiceBase {
     const fd = new FormData();
     fd.append('file', payload.file);
     fd.append('name', payload.name);
-    fd.append('injection_name', payload.injectionName);
+    fd.append('column_mapping', JSON.stringify(payload.columnMapping));
     fd.append('algorithm_name', payload.algorithmName);
     fd.append('inputs', JSON.stringify(payload.inputs));
 
@@ -124,17 +131,6 @@ export class AllocationGenerationService extends ServiceBase {
         period_end: payload.periodEnd,
       })
       .pipe(tap(() => this.cache.invalidate(CACHE_PREFIX)));
-  }
-
-  saveKey(payload: SaveKeyPayload): Observable<ApiResponse<string>> {
-    return this.http.post<ApiResponse<string>>(`${this.apiAddress}/save`, payload).pipe(
-      tap(() => {
-        this.cache.invalidate(CACHE_PREFIX);
-        // The persisted key now appears in the CRM `/keys` store; drop the
-        // sibling list cache so the keys page refetches on next visit.
-        this.cache.invalidate(KEYS_CACHE_PREFIX);
-      }),
-    );
   }
 
   deleteGeneration(idGeneration: number): Observable<ApiResponse<string>> {

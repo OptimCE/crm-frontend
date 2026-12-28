@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { environments } from '../../../environments/environments';
 import {
+  CompleteMeterDataDTO,
   CreateMeterDTO,
+  DeleteFutureMeterDataDTO,
   MeterConsumptionDTO,
   MeterConsumptionQuery,
   MeterMapDTO,
@@ -10,6 +12,7 @@ import {
   MetersDTO,
   PartialMeterDTO,
   PatchMeterDataDTO,
+  UpdateFutureMeterDataDTO,
   UpdateMeterAddressDTO,
   UpdateMeterDTO,
 } from '../dtos/meter.dtos';
@@ -144,6 +147,56 @@ export class MeterService extends ServiceBase {
         this.cache.invalidate(`meters:${patch_meter_data.EAN}`);
       }),
     );
+  }
+
+  /**
+   * Edit a record that has not started yet, its start date included, or correct the start date
+   * alone of one that has. Omitted fields are unchanged.
+   */
+  updateFutureMeterData(
+    ean: string,
+    update: UpdateFutureMeterDataDTO,
+  ): Observable<ApiResponse<string>> {
+    return this.http
+      .patch<ApiResponse<string>>(this.apiAddress + '/data/future', update)
+      .pipe(tap(() => this.invalidateFutureRecord(ean)));
+  }
+
+  /**
+   * Delete a record that has not started yet. With `active_previous_meter_data`, the previous
+   * record takes over its period.
+   */
+  deleteFutureMeterData(
+    ean: string,
+    deletion: DeleteFutureMeterDataDTO,
+  ): Observable<ApiResponse<string>> {
+    return this.http
+      .patch<ApiResponse<string>>(this.apiAddress + '/data/delete', deletion)
+      .pipe(tap(() => this.invalidateFutureRecord(ean)));
+  }
+
+  /**
+   * Fill fields that are empty on the meter and on its record in force, without creating a period.
+   * The meter's row also shows in the meters tab of its sharing operation.
+   */
+  completeMeterData(complete: CompleteMeterDataDTO): Observable<ApiResponse<string>> {
+    return this.http.patch<ApiResponse<string>>(this.apiAddress + '/data/complete', complete).pipe(
+      tap(() => {
+        this.cache.invalidate('meters-list');
+        this.cache.invalidate('meters-map');
+        this.cache.invalidate(`meters:${complete.EAN}`);
+        this.cache.invalidate('sharing-operation-meters-list');
+      }),
+    );
+  }
+
+  /** A future record is on the meter's page and in the tabs of the operation it enters or leaves. */
+  private invalidateFutureRecord(ean: string): void {
+    this.cache.invalidate('meters-list');
+    this.cache.invalidate('meters-map');
+    this.cache.invalidate(`meters:${ean}`);
+    this.cache.invalidate('sharing-operation-meters-list');
+    this.cache.invalidate('sharing-operation:');
   }
 
   deactivateMeter(ean: string, date: string): Observable<ApiResponse<string>> {

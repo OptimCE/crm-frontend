@@ -57,4 +57,42 @@ describe('SharingOperationService', () => {
 
     expect(cache.get('communities-public-map:{}')).toBeNull();
   });
+
+  // A meter's page shows the operation it is in: it went stale for the cache's lifetime.
+  describe("drops the meter's page once its operation changes", () => {
+    let cache: CacheService;
+    const ean = '541448000000000001';
+
+    beforeEach(() => {
+      cache = TestBed.inject(CacheService);
+      cache.set(`meters:${ean}`, { data: {} }, 60_000);
+      cache.set('meters-list:{}', { data: [] }, 60_000);
+      cache.set('meters-map:{}', { data: {} }, 60_000);
+    });
+
+    const dropped = (): boolean =>
+      cache.get(`meters:${ean}`) === null &&
+      cache.get('meters-list:{}') === null &&
+      cache.get('meters-map:{}') === null;
+
+    it('when it is added to an operation', () => {
+      service.addMeterToSharing({ id_sharing: 1, date: '2026-01-01', ean_list: [ean] }).subscribe();
+      httpMock.expectOne(`${base}/meter`).flush({ data: 'ok', error_code: 0 });
+      expect(dropped()).toBe(true);
+    });
+
+    it('when it is removed from one', () => {
+      service
+        .deleteMeterFromSharingOperation(1, { id_meter: ean, id_sharing: 1, hard_delete: true })
+        .subscribe();
+      httpMock.expectOne(`${base}/1/meter`).flush({ data: 'ok', error_code: 0 });
+      expect(dropped()).toBe(true);
+    });
+
+    it('when the operation is deleted', () => {
+      service.deleteSharingOperation(1).subscribe();
+      httpMock.expectOne(`${base}/1`).flush({ data: 'ok', error_code: 0 });
+      expect(dropped()).toBe(true);
+    });
+  });
 });

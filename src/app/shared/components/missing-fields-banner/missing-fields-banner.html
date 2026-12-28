@@ -1,0 +1,25 @@
+@if (fields().length > 0) {
+  <p-message
+    severity="warn"
+    icon="pi pi-exclamation-triangle"
+    data-testid="missing-fields-banner__message"
+  >
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="flex-1 min-w-0">
+        <p class="m-0 font-semibold">{{ 'COMMON.MISSING_FIELDS.TITLE' | translate }}</p>
+        <p class="m-0 text-sm" data-testid="missing-fields-banner__fields">
+          {{ 'COMMON.MISSING_FIELDS.LIST' | translate: { fields: list() } }}
+        </p>
+      </div>
+      <p-button
+        type="button"
+        size="small"
+        severity="warn"
+        icon="pi pi-pencil"
+        [label]="'COMMON.MISSING_FIELDS.COMPLETE' | translate"
+        (onClick)="complete.emit()"
+        data-testid="missing-fields-banner__btn--complete"
+      />
+    </div>
+  </p-message>
+}

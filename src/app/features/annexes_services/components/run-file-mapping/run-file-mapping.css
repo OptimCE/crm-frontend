@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+
+.run-mapping {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--p-surface-200, #e2e8e3);
+  border-radius: 0.5rem;
+  background: var(--p-surface-0, #ffffff);
+  font-size: 0.8125rem;
+  color: var(--p-surface-700, #374038);
+}
+
+.run-mapping summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--p-surface-800, #252d26);
+}
+
+.run-mapping p {
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+
+.run-mapping__scroll {
+  max-height: 20rem;
+  overflow: auto;
+}
+
+.run-mapping table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.run-mapping th,
+.run-mapping td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--p-surface-200, #e2e8e3);
+  text-align: left;
+  overflow-wrap: anywhere;
+}

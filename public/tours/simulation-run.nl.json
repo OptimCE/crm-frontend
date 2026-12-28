@@ -40,15 +40,6 @@
     },
     {
       "advance": {
-        "on": "input"
-      },
-      "id": "simulation-hub__input--injection-name",
-      "target": "simulation-hub__input--injection-name",
-      "text": "Voer de naam in van de kolom in uw gegevensbestand die de geproduceerde energie bevat.",
-      "title": "Naam van de injectie"
-    },
-    {
-      "advance": {
         "on": "manual"
       },
       "id": "simulation-hub__dropzone",

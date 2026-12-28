@@ -11,7 +11,7 @@ import { SharingOperationAddKey } from './sharing-operation-add-key';
 import { KeyService } from '../../../../shared/services/key.service';
 import { SharingOperationService } from '../../../../shared/services/sharing_operation.service';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
-import { KeyPartialDTO } from '../../../../shared/dtos/key.dtos';
+import { KeyConformityDTO, KeyPartialDTO } from '../../../../shared/dtos/key.dtos';
 import { ApiResponse, ApiResponsePaginated, Pagination } from '../../../../core/dtos/api.response';
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -24,6 +24,21 @@ const fakeKeysList: KeyPartialDTO[] = [
 function keysResponse(): ApiResponsePaginated<KeyPartialDTO[] | string> {
   return new ApiResponsePaginated(fakeKeysList, new Pagination(1, 10, 2, 1));
 }
+
+const NON_STANDARD: KeyConformityDTO = {
+  status: 'NON_STANDARD',
+  regulator: 'BE-WAL-CWAPE',
+  reasons: [
+    { code: 'INJECTION_NOT_FULL', severity: 'NON_STANDARD', iteration: 1, params: { share: 0.5 } },
+    {
+      code: 'FIXED_TOTAL_BELOW_100',
+      severity: 'NON_STANDARD',
+      iteration: 1,
+      params: { total: 0.9 },
+    },
+  ],
+  iterations: [{ number: 1, type: 'SPECIFIC', injection_share: 0.5 }],
+};
 
 // ── Test Suite ───────────────────────────────────────────────────────
 
@@ -330,5 +345,48 @@ describe('SharingOperationAddKey', () => {
       component.addKey();
       expect(errorHandlerSpy.handleError).toHaveBeenCalledWith(null);
     });
+  });
+});
+
+// ── Conformity, with the real template ───────────────────────────────
+
+describe('SharingOperationAddKey, the status of the keys', () => {
+  it('shows the status of each key, and the reasons of the one selected', async () => {
+    const keys: KeyPartialDTO[] = [
+      { ...fakeKeysList[0], conformity: NON_STANDARD },
+      fakeKeysList[1],
+    ];
+    await TestBed.configureTestingModule({
+      imports: [SharingOperationAddKey, TranslateModule.forRoot()],
+      providers: [
+        { provide: DynamicDialogRef, useValue: { close: vi.fn() } },
+        { provide: DynamicDialogConfig, useValue: { data: { id: 42 } } },
+        {
+          provide: KeyService,
+          useValue: {
+            getKeysList: () => of(new ApiResponsePaginated(keys, new Pagination(1, 10, 2, 1))),
+          },
+        },
+        { provide: SharingOperationService, useValue: { addKeyToSharing: vi.fn() } },
+        { provide: ErrorMessageHandler, useValue: { handleError: vi.fn() } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SharingOperationAddKey);
+    const el = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(
+      el
+        .querySelector('[data-testid="op-add-key__badge--conformity--1"]')
+        ?.getAttribute('data-status'),
+    ).toBe('NON_STANDARD');
+    expect(el.querySelector('[data-testid="op-add-key__badge--conformity--2"]')).toBeNull();
+    expect(el.querySelector('[data-testid="key-conformity"]')).toBeNull();
+
+    fixture.componentInstance.selectedKey.set(keys[0]);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('[data-testid="key-conformity__reasons"] li')).toHaveLength(2);
   });
 });

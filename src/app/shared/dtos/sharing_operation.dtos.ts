@@ -195,6 +195,8 @@ export interface AddMeterToSharingOperationDTO {
   /** Calendar date `YYYY-MM-DD` — no time/zone. */
   date: string;
   ean_list: string[];
+  /** The GRD already authorises them since `date` (not after today): active, nothing to notify. */
+  already_authorised?: boolean;
 }
 
 /**

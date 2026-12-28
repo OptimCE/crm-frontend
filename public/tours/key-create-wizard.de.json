@@ -86,29 +86,20 @@
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__radio--type-prorata--0",
-      "target": "key-creation__radio--type-prorata--0",
-      "text": "Wählen Sie „Pro-rata“ für diese erste Iteration: Die Energie wird automatisch nach ihrem tatsächlichen Verbrauch auf die Verbraucher verteilt.",
-      "title": "Pro-rata-Modus wählen",
+      "id": "key-creation__radio--type-egalitarian--0",
+      "target": "key-creation__radio--type-egalitarian--0",
+      "text": "Wählen Sie „Fest, gleich verteilt“ für diese erste Iteration: Jeder Teilnehmer erhält denselben Anteil. Der dynamische Pro-rata-Schlüssel und der feste spezifische Schlüssel mit frei gewählten Prozentsätzen sind ebenfalls Standardschlüssel.",
+      "title": "Den Schlüsseltyp wählen",
       "waitFor": "key-creation__card--iteration--0"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
-      "id": "key-creation__input--inj-percentage--0",
-      "target": "key-creation__input--inj-percentage--0",
-      "text": "Geben Sie den Anteil der verfügbaren Energie ein, den diese Iteration erhält. Zusammen müssen die Iterationen 100 % ergeben.",
-      "title": "Gewichtung der Iteration"
     },
     {
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__btn--step2-validate",
-      "target": "key-creation__btn--step2-validate",
-      "text": "Der Assistent erkennt, dass die Summe noch unter 100 % liegt, und fügt automatisch eine zweite Iteration zur Konfiguration hinzu. Er macht so weiter, bis die Summe erreicht ist.",
-      "title": "Nächste Iteration erzeugt"
+      "id": "key-creation__btn--add-iteration",
+      "target": "key-creation__btn--add-iteration",
+      "text": "Ein Teilnehmer erhält nie mehr, als er verbraucht: Es kann also Energie übrig bleiben. Klicken Sie auf „Iteration hinzufügen“, um sie erneut zu verteilen. Die CWaPE erlaubt höchstens drei Iterationen.",
+      "title": "Eine Iteration hinzufügen"
     },
     {
       "advance": {
@@ -116,26 +107,27 @@
       },
       "id": "key-creation__radio--type-prorata--1",
       "target": "key-creation__radio--type-prorata--1",
-      "text": "Wählen Sie erneut „Pro-rata“ für die zweite Iteration: Es gilt dieselbe automatische Verteilungslogik.",
-      "title": "Pro-rata-Modus (Iteration 2)",
+      "text": "Wählen Sie „Dynamisch pro rata“ für die zweite Iteration: Der Rest wird Viertelstunde für Viertelstunde nach dem Verbrauch verteilt, den jeder Teilnehmer noch decken muss.",
+      "title": "Den Rest pro rata verteilen",
       "waitFor": "key-creation__card--iteration--1"
     },
     {
       "advance": {
-        "on": "input"
+        "on": "manual"
       },
-      "id": "key-creation__input--inj-percentage--1",
-      "target": "key-creation__input--inj-percentage--1",
-      "text": "Geben Sie den verbleibenden Anteil ein: Die Iterationen müssen zusammen 100 % ergeben, um den Abschluss freizugeben.",
-      "title": "Auf 100 % ergänzen"
+      "id": "key-conformity",
+      "target": "key-conformity",
+      "targetClick": "next",
+      "text": "OptimCE bewertet den Schlüssel bei jeder Änderung und zeigt seinen Status mit allen Gründen. Ein Nicht-Standardschlüssel kann gespeichert werden, muss aber in einem Anhang des Teilungsformulars beschrieben werden, und der Netzbetreiber kann ihn ablehnen. Lassen Sie den Einspeiseprozentsatz in den erweiterten Optionen auf 100 %: Jeder andere Wert macht den Schlüssel zu einem Nicht-Standardschlüssel.",
+      "title": "Den Status des Schlüssels lesen"
     },
     {
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__btn--step2-validate-2",
+      "id": "key-creation__btn--step2-validate",
       "target": "key-creation__btn--step2-validate",
-      "text": "Klicken Sie auf „Bestätigen“: Die Summe erreicht 100 % und der Assistent öffnet den letzten Schritt, den Abschluss.",
+      "text": "Klicken Sie auf „Bestätigen“: Der Assistent öffnet den letzten Schritt, den Abschluss.",
       "title": "Iterationen bestätigen"
     },
     {

@@ -9,10 +9,14 @@ import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
 
 import { LocaleService } from '../../../../../../core/services/language/locale.service';
+import { KeyConformity } from '../../../../../../shared/components/key-conformity/key-conformity';
+import { KeyConformityBadge } from '../../../../../../shared/components/key-conformity/key-conformity-badge';
 import {
   AllocationKeyDetailDTO,
   AllocationKeyPartialDTO,
 } from '../../../../../../shared/dtos/allocation_generation.dtos';
+import { KeyConformityDTO } from '../../../../../../shared/dtos/key.dtos';
+import { injectionShares } from '../../../../../../shared/utils/injection-share.utils';
 import { HeaderWithHelper } from '../../../../../allocation_key/components/key-view/header-with-helper/header-with-helper';
 
 interface KeyTableRow {
@@ -32,7 +36,16 @@ const COLOR_GRADIENT: { backgroundColor: string; 'border-bottom': string }[] = [
 @Component({
   selector: 'app-allocation-key-row',
   standalone: true,
-  imports: [TranslatePipe, AgGridAngular, Button, Skeleton, Tag, Tooltip],
+  imports: [
+    TranslatePipe,
+    AgGridAngular,
+    Button,
+    Skeleton,
+    Tag,
+    Tooltip,
+    KeyConformity,
+    KeyConformityBadge,
+  ],
   templateUrl: './keys-panel.html',
   styleUrl: './keys-panel.css',
 })
@@ -44,6 +57,11 @@ export class KeysPanel {
   readonly expanded = input.required<boolean>();
   readonly detail = input<AllocationKeyDetailDTO | undefined>(undefined);
   readonly detailLoading = input<boolean>(false);
+  /** Undefined while it is being evaluated, null when the service did not answer. */
+  readonly conformity = input<KeyConformityDTO | null | undefined>(undefined);
+
+  /** The backend would refuse it. */
+  readonly invalid = computed(() => this.conformity()?.status === 'INVALID');
 
   readonly toggled = output<void>();
   readonly save = output<void>();
@@ -89,6 +107,9 @@ export class KeysPanel {
   private flattenDetail(detail: AllocationKeyDetailDTO | undefined, locale: string): KeyTableRow[] {
     if (!detail) return [];
     const rows: KeyTableRow[] = [];
+    const injection = injectionShares(
+      detail.iterations.map((iteration) => iteration.energy_allocated_percentage),
+    );
     detail.iterations.forEach((iteration, iterationIndex) => {
       let firstConsumerOfIteration = true;
       iteration.consumers.forEach((consumer) => {
@@ -99,7 +120,7 @@ export class KeysPanel {
         rows.push({
           number: firstConsumerOfIteration ? iteration.number : undefined,
           va_percentage: firstConsumerOfIteration
-            ? formatPercent(iteration.energy_allocated_percentage, locale, '1.2-2')
+            ? formatPercent(injection[iterationIndex], locale, '1.2-2')
             : undefined,
           name: consumer.name,
           vp_percentage: vp,

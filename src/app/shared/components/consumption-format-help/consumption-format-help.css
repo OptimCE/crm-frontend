@@ -1,0 +1,85 @@
+.format-help {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--p-surface-200, #e2e8e3);
+  border-radius: 0.5rem;
+  background: var(--p-surface-50, #f8faf8);
+  font-size: 0.8125rem;
+  color: var(--p-surface-700, #374038);
+}
+
+.format-help p {
+  margin: 0;
+}
+
+.format-help .format-help__title {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  color: var(--p-surface-800, #252d26);
+}
+
+.format-help__title i {
+  color: var(--p-primary-600, #2e7d32);
+}
+
+.format-help__list {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.format-help__list li + li {
+  margin-top: 0.25rem;
+}
+
+.format-help__downloads {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.format-help a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--p-primary-700, #1b5e20);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.format-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.format-help__scroll {
+  margin: 0.5rem 0;
+  overflow-x: auto;
+}
+
+.format-help table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.format-help th,
+.format-help td {
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--p-surface-300, #c9d3ca);
+  text-align: right;
+}
+
+.format-help th {
+  background: var(--p-surface-100, #f0f4f0);
+  font-weight: 600;
+}
+
+.format-help th:first-child,
+.format-help td:first-child {
+  text-align: left;
+}

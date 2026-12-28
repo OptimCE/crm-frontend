@@ -40,15 +40,6 @@
     },
     {
       "advance": {
-        "on": "input"
-      },
-      "id": "simulation-hub__input--injection-name",
-      "target": "simulation-hub__input--injection-name",
-      "text": "Enter the name of the column in your data file that holds the energy produced.",
-      "title": "Injection name"
-    },
-    {
-      "advance": {
         "on": "manual"
       },
       "id": "simulation-hub__dropzone",

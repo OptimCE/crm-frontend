@@ -1,5 +1,5 @@
 <div class="container mx-auto px-4 py-2">
-  <p-stepper [value]="0" [linear]="true">
+  <p-stepper [value]="initialStep()" [linear]="true">
     <p-step-list>
       <p-step [value]="0" data-testid="member-creation-update__step--status">{{
         'MEMBER.ADD.TAB_HEADER.STATUS_LABEL' | translate
@@ -38,6 +38,7 @@
               (backClicked)="activateCallback(0)"
               (gestionnaireChangeEvent)="gestionnaireChange($event)"
               [form]="formData"
+              [toComplete]="toComplete()"
               [gestionnaire]="gestionnaire()"
               [typeClient]="typeClient()"
             ></app-new-member-informations>
@@ -55,6 +56,7 @@
             (billingAddressPicked)="onBillingAddressPicked($event)"
             (billingGeoChange)="billingPick.observe($event)"
             [addressForm]="addressForm"
+            [toComplete]="toComplete()"
           ></app-new-member-address>
         </ng-template>
       </p-step-panel>
@@ -64,6 +66,8 @@
             (formSubmitted)="onSubmitEnd()"
             (backClicked)="activateCallback(2)"
             [ibanForm]="ibanForm"
+            [toComplete]="toComplete()"
+            [emptyFields]="emptyFields()"
           ></app-new-member-banking-info>
         </ng-template>
       </p-step-panel>

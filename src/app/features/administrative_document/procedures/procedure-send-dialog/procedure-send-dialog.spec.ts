@@ -1,12 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { Subject, of, throwError } from 'rxjs';
+import { NEVER, Observable, Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
+import de from '../../../../../assets/i18n/de.json';
 import en from '../../../../../assets/i18n/en.json';
+import fr from '../../../../../assets/i18n/fr.json';
+import nl from '../../../../../assets/i18n/nl.json';
 import { ApiResponse } from '../../../../core/dtos/api.response';
 import { LocaleService } from '../../../../core/services/language/locale.service';
 import { RealtimeService } from '../../../../core/services/realtime/realtime.service';
@@ -15,13 +19,14 @@ import { RenderState } from '../../../../shared/dtos/administrative-document.dto
 import {
   EntrySheetOut,
   ProcedureDetailOut,
+  ProcedureModuleStatusOut,
   RenderPurpose,
   VersionStage,
 } from '../../../../shared/dtos/administrative-procedure.dtos';
 import { SnackbarNotification } from '../../../../shared/services-ui/snackbar.notifcation.service';
 import { AdministrativeDocumentService } from '../../../../shared/services/administrative-document.service';
 import { AdministrativeProcedureService } from '../../../../shared/services/administrative-procedure.service';
-import { procedureDetail } from '../procedure-fixtures';
+import { moduleStatus, procedureDetail } from '../procedure-fixtures';
 import { ProcedureSendDialog } from './procedure-send-dialog';
 
 /** Annex 6, rendered as its final: what a procedure looks like once the finals landed. */
@@ -61,8 +66,17 @@ describe('ProcedureSendDialog', () => {
   const byTestId = (id: string): HTMLElement | null =>
     root().querySelector(`[data-testid="${id}"]`);
 
-  async function create(detail: ProcedureDetailOut = procedureDetail()): Promise<void> {
+  const statusOf = (
+    baseline: ProcedureModuleStatusOut['baseline'],
+  ): Observable<ApiResponse<ProcedureModuleStatusOut>> =>
+    of(new ApiResponse(moduleStatus({ baseline })));
+
+  async function create(
+    detail: ProcedureDetailOut = procedureDetail(),
+    status: Observable<ApiResponse<ProcedureModuleStatusOut>> = statusOf('confirmed'),
+  ): Promise<void> {
     service = {
+      getStatus: vi.fn().mockReturnValue(status),
       send: vi.fn(),
       finalize: vi.fn(),
       getProcedure: vi.fn(),
@@ -75,6 +89,7 @@ describe('ProcedureSendDialog', () => {
     await TestBed.configureTestingModule({
       imports: [ProcedureSendDialog, TranslateModule.forRoot()],
       providers: [
+        provideRouter([]),
         { provide: AdministrativeProcedureService, useValue: service },
         { provide: AdministrativeDocumentService, useValue: { downloadVersion: vi.fn() } },
         { provide: RealtimeService, useValue: { live: signal(true), on: () => events } },
@@ -253,6 +268,68 @@ describe('ProcedureSendDialog', () => {
 
       expect(component.formError()).toBe('Generate the final versions first');
       expect(close).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the starting state still to confirm', () => {
+    const warning = (): HTMLElement | null => byTestId('procedure-send-dialog__message--baseline');
+    const submitButton = (): HTMLButtonElement | null | undefined =>
+      byTestId('procedure-send-dialog__btn--submit')?.querySelector('button');
+
+    it('is worth a warning, first in the dialog, that keeps nobody from sending', async () => {
+      await create(finalized(), statusOf('pending'));
+
+      expect(warning()?.textContent).toContain('The starting state is not confirmed yet');
+      expect(root().querySelector('form')?.firstElementChild).toBe(warning());
+      expect(submitButton()?.disabled).toBe(false);
+
+      service['send'].mockReturnValue(of(new ApiResponse(procedureDetail({ step: 'sent' }))));
+      submitButton()?.click();
+
+      expect(service['send']).toHaveBeenCalledOnce();
+      expect(close).toHaveBeenCalledOnce();
+    });
+
+    it('leads to its page, closing the dialog without marking anything as sent', async () => {
+      await create(finalized(), statusOf('pending'));
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      byTestId('procedure-send-dialog__btn--baseline')?.querySelector('button')?.click();
+
+      expect(close).toHaveBeenCalledWith(null);
+      expect(navigate).toHaveBeenCalledWith(['/administrative-document/baseline']);
+      expect(service['send']).not.toHaveBeenCalled();
+    });
+
+    it.each<[string, Observable<ApiResponse<ProcedureModuleStatusOut>>]>([
+      ['is confirmed', statusOf('confirmed')],
+      ['does not exist', statusOf(null)],
+      ['cannot be read', throwError(() => new HttpErrorResponse({ status: 503 }))],
+      ['is not known yet', NEVER],
+    ])('says nothing, and sends all the same, when it %s', async (_label, status) => {
+      await create(finalized(), status);
+
+      expect(service['getStatus']).toHaveBeenCalledOnce();
+      expect(warning()).toBeNull();
+      expect(submitButton()?.disabled).toBe(false);
+    });
+
+    it('is worded in every language, by the names the screens use, for any recipient', () => {
+      const names = {
+        fr: 'état de départ',
+        en: 'starting state',
+        nl: 'beginsituatie',
+        de: 'Ausgangslage',
+      };
+      for (const [lang, file] of Object.entries({ fr, en, nl, de })) {
+        const { DASHBOARD, DETAIL, SEND } = file.ADMINISTRATIVE_DOCUMENT.PROCEDURES;
+        const name = names[lang as keyof typeof names];
+        expect(DASHBOARD.BASELINE_PENDING, lang).toContain(name);
+        expect(SEND.BASELINE_PENDING, lang).toContain(name);
+        // The regulator receives procedures too: never the DSO by name.
+        expect(SEND.BASELINE_PENDING.toLowerCase(), lang).toContain(DETAIL.RECIPIENT.toLowerCase());
+        expect(SEND.BASELINE_PENDING, lang).not.toMatch(/GRD|DSO|netbeheerder|Netzbetreiber/i);
+      }
     });
   });
 });

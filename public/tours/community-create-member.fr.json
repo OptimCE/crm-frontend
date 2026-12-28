@@ -43,7 +43,7 @@
       },
       "id": "new-member-informations__input--nrn",
       "target": "new-member-informations__input--nrn",
-      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Tous ces champs sont obligatoires pour valider l'étape.",
+      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Seuls le nom et le prénom sont obligatoires : le reste peut être complété plus tard depuis la fiche du membre.",
       "title": "Renseigner les informations personnelles"
     },
     {
@@ -52,7 +52,7 @@
       },
       "id": "new-member-informations__input--surname",
       "target": "new-member-informations__input--surname",
-      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Tous ces champs sont obligatoires pour valider l'étape.",
+      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Seuls le nom et le prénom sont obligatoires : le reste peut être complété plus tard depuis la fiche du membre.",
       "title": "Renseigner les informations personnelles"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "new-member-informations__input--name",
       "target": "new-member-informations__input--name",
-      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Tous ces champs sont obligatoires pour valider l'étape.",
+      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Seuls le nom et le prénom sont obligatoires : le reste peut être complété plus tard depuis la fiche du membre.",
       "title": "Renseigner les informations personnelles"
     },
     {
@@ -70,7 +70,7 @@
       },
       "id": "new-member-informations__input--email",
       "target": "new-member-informations__input--email",
-      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Tous ces champs sont obligatoires pour valider l'étape.",
+      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Seuls le nom et le prénom sont obligatoires : le reste peut être complété plus tard depuis la fiche du membre.",
       "title": "Renseigner les informations personnelles"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "new-member-informations__input--phone",
       "target": "new-member-informations__input--phone",
-      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Tous ces champs sont obligatoires pour valider l'étape.",
+      "text": "Saisissez le numéro national, le nom, le prénom, l'adresse e-mail et le numéro de téléphone du nouveau membre. Seuls le nom et le prénom sont obligatoires : le reste peut être complété plus tard depuis la fiche du membre.",
       "title": "Renseigner les informations personnelles"
     },
     {

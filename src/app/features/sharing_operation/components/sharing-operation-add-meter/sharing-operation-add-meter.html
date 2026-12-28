@@ -485,10 +485,9 @@
     <p-date-picker
       id="dateStart"
       [ngModel]="dateSelected()"
-      (ngModelChange)="dateSelected.set($event)"
+      (ngModelChange)="onDateChange($event)"
       [showIcon]="true"
       [showOnFocus]="true"
-      [minDate]="minDate()"
       dateFormat="dd/mm/yy"
       appendTo="body"
       styleClass="w-full sm:w-auto"
@@ -496,6 +495,26 @@
       data-testid="op-add-meter__datepicker--start-date"
     ></p-date-picker>
   </div>
+  @if (canBeAuthorised()) {
+    <div class="mx-auto mb-3 max-w-2xl flex items-start gap-2">
+      <p-checkbox
+        [binary]="true"
+        [ngModel]="alreadyAuthorised()"
+        (ngModelChange)="alreadyAuthorised.set($event)"
+        inputId="alreadyAuthorised"
+        ariaDescribedBy="alreadyAuthorisedHint"
+        data-testid="op-add-meter__checkbox--already-authorised"
+      />
+      <div class="flex flex-col gap-1">
+        <label for="alreadyAuthorised" class="text-sm font-medium">
+          {{ 'SHARING_OPERATION.ADD_METER.ALREADY_AUTHORISED_LABEL' | translate }}
+        </label>
+        <small id="alreadyAuthorisedHint" class="text-surface-500">
+          {{ 'SHARING_OPERATION.ADD_METER.ALREADY_AUTHORISED_HINT' | translate }}
+        </small>
+      </div>
+    </div>
+  }
   @if (metersOutsideTerritory().length > 0) {
     <div
       class="mx-auto mb-3 max-w-2xl rounded-lg border border-orange-300 bg-orange-50 p-3 text-sm text-orange-900"
@@ -513,8 +532,8 @@
         @for (row of metersOutsideTerritory(); track row.meter.EAN) {
           <li>
             <span class="font-mono">{{ row.meter.EAN }}</span>
-            — {{ row.meter.address.street }} {{ row.meter.address.number }},
-            {{ row.meter.address.postcode }} {{ row.meter.address.city }} :
+            — {{ row.meter.address?.street }} {{ row.meter.address?.number }},
+            {{ row.meter.address?.postcode }} {{ row.meter.address?.city }} :
             {{
               'SHARING_OPERATION.ADD_METER.OUTSIDE_TERRITORY.' + row.issue.toUpperCase() | translate
             }}

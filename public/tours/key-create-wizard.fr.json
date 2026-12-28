@@ -86,29 +86,20 @@
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__radio--type-prorata--0",
-      "target": "key-creation__radio--type-prorata--0",
-      "text": "Sélectionnez « Prorata » pour cette première itération : l'énergie sera répartie automatiquement entre les consommateurs selon leur consommation réelle.",
-      "title": "Choisir le mode prorata",
+      "id": "key-creation__radio--type-egalitarian--0",
+      "target": "key-creation__radio--type-egalitarian--0",
+      "text": "Sélectionnez « Fixe égalitaire » pour cette première itération : chaque participant reçoit la même part. La clé dynamique au prorata et la clé fixe spécifique, aux pourcentages de votre choix, sont aussi des clés standards.",
+      "title": "Choisir le type de clé",
       "waitFor": "key-creation__card--iteration--0"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
-      "id": "key-creation__input--inj-percentage--0",
-      "target": "key-creation__input--inj-percentage--0",
-      "text": "Saisissez la part de l'énergie disponible que reçoit cette itération. Le total des itérations devra atteindre 100%.",
-      "title": "Pondération de l'itération"
     },
     {
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__btn--step2-validate",
-      "target": "key-creation__btn--step2-validate",
-      "text": "L'assistant détecte que le total reste sous 100% et ajoute automatiquement une deuxième itération à configurer. Il continuera tant que la somme ne sera pas atteinte.",
-      "title": "Itération suivante générée"
+      "id": "key-creation__btn--add-iteration",
+      "target": "key-creation__btn--add-iteration",
+      "text": "Un participant ne reçoit jamais plus que sa consommation : une partie de l'énergie peut donc rester. Cliquez sur « Ajouter une itération » pour la répartir à nouveau. La CWaPE en autorise trois au maximum.",
+      "title": "Ajouter une itération"
     },
     {
       "advance": {
@@ -116,26 +107,27 @@
       },
       "id": "key-creation__radio--type-prorata--1",
       "target": "key-creation__radio--type-prorata--1",
-      "text": "Sélectionnez à nouveau « Prorata » pour la deuxième itération : la même logique de répartition automatique s'appliquera.",
-      "title": "Mode prorata (itération 2)",
+      "text": "Sélectionnez « Dynamique au prorata » pour la deuxième itération : ce qui reste est partagé selon la consommation que chaque participant doit encore couvrir, quart d'heure par quart d'heure.",
+      "title": "Répartir le reste au prorata",
       "waitFor": "key-creation__card--iteration--1"
     },
     {
       "advance": {
-        "on": "input"
+        "on": "manual"
       },
-      "id": "key-creation__input--inj-percentage--1",
-      "target": "key-creation__input--inj-percentage--1",
-      "text": "Saisissez la part restante : la somme des itérations doit atteindre 100% pour débloquer la finalisation.",
-      "title": "Compléter à 100%"
+      "id": "key-conformity",
+      "target": "key-conformity",
+      "targetClick": "next",
+      "text": "OptimCE évalue la clé à chaque modification et affiche son statut, avec toutes les raisons. Une clé non standard peut être enregistrée, mais elle doit être décrite dans une annexe du formulaire de partage et le GRD peut la refuser. Laissez le pourcentage d'injection à 100 % dans les options avancées : une autre valeur rend la clé non standard.",
+      "title": "Lire le statut de la clé"
     },
     {
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__btn--step2-validate-2",
+      "id": "key-creation__btn--step2-validate",
       "target": "key-creation__btn--step2-validate",
-      "text": "Cliquez sur « Valider » : la somme atteint 100% et l'assistant ouvre la dernière étape de finalisation.",
+      "text": "Cliquez sur « Valider » : l'assistant ouvre la dernière étape de finalisation.",
       "title": "Valider les itérations"
     },
     {

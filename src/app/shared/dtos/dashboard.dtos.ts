@@ -26,6 +26,11 @@ export interface CommunityDashboardMeters {
   without_active_data: number;
   /** Has a current row, but it is attached to no sharing operation. */
   not_in_sharing_operation: number;
+  /**
+   * Lacks a field the filings need (address, meter number, grid operator, holder; for a producer
+   * its injection status, power and production chain): the rule of the meters' `missing_fields`.
+   */
+  incomplete: number;
 }
 
 export interface CommunityDashboardOperationRef {

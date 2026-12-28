@@ -1,63 +1,84 @@
 <ng-container [formGroup]="inputsForm()">
-  @if (mainFields().length > 0) {
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" data-testid="algo-form__grid--main">
-      @for (field of mainFields(); track field.key) {
-        <div class="field-label-block flex flex-col gap-1.5">
-          <span class="field-label-text text-sm font-medium text-surface-800">
+  <ng-template #fieldTemplate let-field>
+    @if (field.prop.type === 'boolean') {
+      <div class="flex items-start gap-3 sm:col-span-2">
+        <p-checkbox
+          [formControlName]="field.key"
+          [binary]="true"
+          [inputId]="'algo-form__' + field.key"
+          [attr.data-testid]="'algo-form__input--' + field.key"
+        />
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-medium text-surface-800" [for]="'algo-form__' + field.key">
             {{ field.prop.title || field.key }}
-            @if (field.required) {
-              <span class="text-danger-500" aria-hidden="true">*</span>
-            }
-          </span>
-
-          @switch (field.prop.type) {
-            @case ('integer') {
-              <p-inputNumber
-                [formControlName]="field.key"
-                [showButtons]="true"
-                mode="decimal"
-                [maxFractionDigits]="0"
-                [min]="field.prop.minimum"
-                [max]="field.prop.maximum"
-                [attr.data-testid]="'algo-form__input--' + field.key"
-              />
-            }
-            @case ('number') {
-              <p-inputNumber
-                [formControlName]="field.key"
-                mode="decimal"
-                [minFractionDigits]="0"
-                [maxFractionDigits]="6"
-                [min]="field.prop.minimum"
-                [max]="field.prop.maximum"
-                [attr.data-testid]="'algo-form__input--' + field.key"
-              />
-            }
-            @case ('boolean') {
-              <p-checkbox
-                [formControlName]="field.key"
-                [binary]="true"
-                [attr.data-testid]="'algo-form__input--' + field.key"
-              />
-            }
-            @default {
-              <input
-                pInputText
-                type="text"
-                [formControlName]="field.key"
-                [attr.data-testid]="'algo-form__input--' + field.key"
-              />
-            }
-          }
-
-          <app-error-handler [controlName]="field.key" [errorsAdd]="fieldErrors" />
-
+          </label>
           @if (field.prop.description) {
             <small class="field-help text-xs text-surface-500 leading-snug">
               {{ field.prop.description }}
             </small>
           }
         </div>
+      </div>
+    } @else {
+      <div class="field-label-block flex flex-col gap-1.5">
+        <span class="field-label-text text-sm font-medium text-surface-800">
+          {{ field.prop.title || field.key }}
+          @if (field.required) {
+            <span class="text-danger-500" aria-hidden="true">*</span>
+          }
+        </span>
+
+        @switch (field.prop.type) {
+          @case ('integer') {
+            <p-inputNumber
+              [formControlName]="field.key"
+              [showButtons]="true"
+              mode="decimal"
+              [maxFractionDigits]="0"
+              [min]="field.prop.minimum"
+              [max]="field.prop.maximum"
+              [attr.data-testid]="'algo-form__input--' + field.key"
+            />
+          }
+          @case ('number') {
+            <p-inputNumber
+              [formControlName]="field.key"
+              mode="decimal"
+              [minFractionDigits]="0"
+              [maxFractionDigits]="6"
+              [min]="field.prop.minimum"
+              [max]="field.prop.maximum"
+              [attr.data-testid]="'algo-form__input--' + field.key"
+            />
+          }
+          @default {
+            <input
+              pInputText
+              type="text"
+              [formControlName]="field.key"
+              [attr.data-testid]="'algo-form__input--' + field.key"
+            />
+          }
+        }
+
+        <app-error-handler [controlName]="field.key" [errorsAdd]="fieldErrors" />
+
+        @if (field.prop.description) {
+          <small class="field-help text-xs text-surface-500 leading-snug">
+            {{ field.prop.description }}
+          </small>
+        }
+      </div>
+    }
+  </ng-template>
+
+  @if (mainFields().length > 0) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" data-testid="algo-form__grid--main">
+      @for (field of mainFields(); track field.key) {
+        <ng-container
+          [ngTemplateOutlet]="fieldTemplate"
+          [ngTemplateOutletContext]="{ $implicit: field }"
+        />
       }
     </div>
   }
@@ -86,62 +107,10 @@
           data-testid="algo-form__grid--advanced"
         >
           @for (field of advancedFields(); track field.key) {
-            <div class="field-label-block flex flex-col gap-1.5">
-              <span class="field-label-text text-sm font-medium text-surface-800">
-                {{ field.prop.title || field.key }}
-                @if (field.required) {
-                  <span class="text-danger-500" aria-hidden="true">*</span>
-                }
-              </span>
-
-              @switch (field.prop.type) {
-                @case ('integer') {
-                  <p-inputNumber
-                    [formControlName]="field.key"
-                    [showButtons]="true"
-                    mode="decimal"
-                    [maxFractionDigits]="0"
-                    [min]="field.prop.minimum"
-                    [max]="field.prop.maximum"
-                    [attr.data-testid]="'algo-form__input--' + field.key"
-                  />
-                }
-                @case ('number') {
-                  <p-inputNumber
-                    [formControlName]="field.key"
-                    mode="decimal"
-                    [minFractionDigits]="0"
-                    [maxFractionDigits]="6"
-                    [min]="field.prop.minimum"
-                    [max]="field.prop.maximum"
-                    [attr.data-testid]="'algo-form__input--' + field.key"
-                  />
-                }
-                @case ('boolean') {
-                  <p-checkbox
-                    [formControlName]="field.key"
-                    [binary]="true"
-                    [attr.data-testid]="'algo-form__input--' + field.key"
-                  />
-                }
-                @default {
-                  <input
-                    pInputText
-                    type="text"
-                    [formControlName]="field.key"
-                    [attr.data-testid]="'algo-form__input--' + field.key"
-                  />
-                }
-              }
-
-              <app-error-handler [controlName]="field.key" [errorsAdd]="fieldErrors" />
-
-              @if (field.prop.description) {
-                <small class="field-help text-xs text-surface-500 leading-snug">
-                  {{ field.prop.description }}
-                </small>
-              }
-            </div>
+            <ng-container
+              [ngTemplateOutlet]="fieldTemplate"
+              [ngTemplateOutletContext]="{ $implicit: field }"
+            />
           }
         </div>
       }

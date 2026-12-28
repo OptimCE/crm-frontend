@@ -210,13 +210,13 @@
       },
       "id": "algorithm-generate",
       "integrity": {
-        "de": "sha384-h7rtrJJGREeOy7XfAKIcCkM9leDuskZyVoLuxWFSK5jZ5xOin0B14S6Y6YUvi/00",
-        "en": "sha384-DDMG4xPAqSf+S0l5JkgGy/61/EPLNCaZKAsTXVCJ3fycSzjBpx0U059WiOhYZ8pJ",
-        "fr": "sha384-V6DJrhnVWcNkIeX6TmCNoVqcaWu9zkJSDdffmpyabVSyKLWhBWdOvABRWvlt8s6A",
-        "nl": "sha384-rCRTQbGNhe1otPCdNhHmLTSDDI5t/4NSWHQv6AvU/VSpePz2fG3vKdw1zInKMQQt"
+        "de": "sha384-bBYGPlvZixjHw1EaF+cFA8dVK5Tm5mcpBcLattWO4gkbIU34GUSjhrjiZ4jqXJ/m",
+        "en": "sha384-kEb5mcaXl1WMVjZPzSK8iaH3j4qZC6A6+9Mn9OXVZOIJ6KTpGzMzcxle1pzOsID8",
+        "fr": "sha384-/he9+w/sha26GUYmvp6/8qKf95a8QC9dlKZXiyioEEaGecK3Y2RaM/pEPdCJx5oa",
+        "nl": "sha384-879yCXwEDfZIVeQ13STMIr3V+g2D3MdCYFVXbzwP/Ej1nK94lgMg4nzREHPupK00"
       },
       "role": "admin",
-      "steps": 18,
+      "steps": 17,
       "title": {
         "de": "Verteilungsschlüssel generieren (OLAGSA)",
         "en": "Generate keys (OLAGSA)",
@@ -418,10 +418,10 @@
       },
       "id": "community-create-member",
       "integrity": {
-        "de": "sha384-uU5OLbNftmGDOLDxhpntFEiyzGtN5Dd2qQ4yYDIwx9StAGn/qi/5DsHgKs9D78C5",
-        "en": "sha384-k+qGXeI4Nm5KvmgDPaF0NBatgsLHpRmFdzzGhsyfp7LIS+fRDNaVVsZ/5gvbQCT2",
-        "fr": "sha384-fCEy0qmgUTyjQkmrWm2MFgvCHXNehTUJDIr/QVJFuUMTm68NYNMb9NL0ufVyizbx",
-        "nl": "sha384-SGpqhYVzI3BKyghaB8/bkKdl0Y/HfrzFR3VTusTljWypXKAjuXLUIClinw2SzRgg"
+        "de": "sha384-DYtr+oYf2BfEH80l9XYgk2Uk2B+jMxfmnuGo4Q2Vfc5xthw16Guy388cozTXswl6",
+        "en": "sha384-M+j0Jfx32CqNpwruIYIMpVkwJP6HhpbA1ym5Nic4eDAMViDW8zyHO0EcrrG6nbLC",
+        "fr": "sha384-7aOpYV6q3nbQ7vTBPf0TqqumgaqZcOK1j6ST3yvM2k3FEhHSbFjeiL8WkWcyNfzN",
+        "nl": "sha384-NsxG+1LUa5I3Y65wYzlWsxjIOTQghZYl7rjfPpPe92+BZiGthb95T3Eg6ke9J6DM"
       },
       "role": "admin",
       "steps": 20,
@@ -730,10 +730,10 @@
       },
       "id": "key-create-gridform",
       "integrity": {
-        "de": "sha384-HunBp7fxG6WUi3IWfCURiLrLV4fGCvOX9uYAKHOuCKmbLDclGRTEAEKSsj2bsKgq",
-        "en": "sha384-y0dI6ML3B+ot+flv39TSRMK3XKc9fUtF4CgP3rYXIQO3HieLh3OEzF2PTmwQWwXy",
-        "fr": "sha384-9gOVemxGzcUcz5RuZPCoP/AOwWdNHYV0bafFtOaoYct0E2T+ORGiqs2Gl4KPH3q0",
-        "nl": "sha384-bj3p5U5bwFE12T+ZBd8GlBfV0OqRoFgqlOeh0+ZIl1t/EIjSY6o0pIpy2fQhil1m"
+        "de": "sha384-ia2XkK9iiGAJDq1WZZ3E2EcduwyeVIRNrF1Y4CNRwAh9KGvjdgcnqHrPOLMs1ggz",
+        "en": "sha384-/ryobPmkAcgZxJ43urlpey3akaipj3RuVG4iQ/qkjC3+71sae5YsjyI9Jg1c2qsp",
+        "fr": "sha384-M29vtK3bdyOFPRGIgeHgy4CCioUYl/IiXsHVHe/PAMZUzBxf9EFg0dS7JgimInLw",
+        "nl": "sha384-JEBflosnOlmbR4ilRKKwRM9Nip2pkA/HORXqL+E5rfZ5SxRDtamu6gvMB10AEtDn"
       },
       "role": "admin",
       "steps": 14,
@@ -756,13 +756,13 @@
       },
       "id": "key-create-wizard",
       "integrity": {
-        "de": "sha384-iVIi03NyJQP7JYm2gAKN4R+RJFkkG1bxJ4OiAEyvcHyFzUhxHe49L/lEjTZDCovh",
-        "en": "sha384-0Dt2yILQkuQNN0kXNolO6kZRrHwNxsnJzwRkOYrgiGMNusju+5KL0EE7wWCOfzEi",
-        "fr": "sha384-RDeGGcRkcrFfIr+3Un/cH5PmxED9lCCrGKjQHpMYZQP0YZDr8rIyKFbg9sHs0CD1",
-        "nl": "sha384-OgBgfJAMPtE71YqR4z+ZqC2ZTIJ2NNkxhUceNtF9RZJnbkXAyigMsfrJacOvYsbW"
+        "de": "sha384-14PGaXIyvosrMaZvELRec8CJz33viF3of9ihuI3PHJo1/iZ3oiuPdtdyAUrIW04E",
+        "en": "sha384-pHGRfrnW4NRmHzRAP3PLlJ4ttkO4fzWQPGyHaS0Xex6goWPzxjwKfuQt0TMDskCv",
+        "fr": "sha384-CmZKhmq4LyWG27WtpMRVOk/1GsVFdpz9CbHmHHPf6lyHx7WqQp2U8M0E0oZ+Tjjn",
+        "nl": "sha384-gYQnD9naAiZ3wsRBv864EPtT5eQkZMzy/kN3zU3GICizVW7l0kNsZJXPyILwnFd4"
       },
       "role": "admin",
-      "steps": 19,
+      "steps": 18,
       "title": {
         "de": "Verteilungsschlüssel erstellen (Assistent)",
         "en": "Create an allocation key (wizard)",
@@ -834,10 +834,10 @@
       },
       "id": "key-update",
       "integrity": {
-        "de": "sha384-JP+s0o7tcJadPkAIqkwpfPLf98ui6cC9TnGGXujT3Hwv6YJpTFYnrDLhWyQz2eFr",
-        "en": "sha384-WkbzWUCejZsIbGD/2FYU/Xo+tyeb7jxlYHfFspduaeDXhY7MpBGRBvAFfoGORBrl",
-        "fr": "sha384-mKhJED7Iy259ukwVFYaVRPRDadSQqxn/h5kQ+PkI4+Ivhuk+fuIO97rmwTtmXbWU",
-        "nl": "sha384-PslDNK9xM4kGigjITzsBgiv7U6pXTAWj/2qaJ/cc+8UQAitVpookHeaGgCEqWTFa"
+        "de": "sha384-Q1RLccttnZ0ihVOlWpuadLUFWO4ry2l++7z+nJ9UtssLevCMkpSDRrmoIKSXVzAP",
+        "en": "sha384-oRgORljGKIllLbn5WRQAknpDcPQJYb/j8Q/N1LJLEvPgRsNLGRdW8wvXqjkapfzY",
+        "fr": "sha384-+9PQ0TuXIOd64WsbT7nBvgjzOV2mQ0qTupExoxfF5feO03k9ijArqtuSZh5Mf9/e",
+        "nl": "sha384-RPPtFU+om6ihnTfc1TUCOm6rH+/TX2HN/USk2DTWlFlyk3QgUrPzc4wyf9nW7wgE"
       },
       "role": "admin",
       "steps": 6,
@@ -1120,10 +1120,10 @@
       },
       "id": "meter-create",
       "integrity": {
-        "de": "sha384-0Zct63qwhEktwqiwGmkxJf7PM1PoWif69X/1JnMCWzcQczlLhw5cV9gJLkX/IjYX",
-        "en": "sha384-16DBaxonkHP5PN74GrZVGV/6AgzUpYstDzVA6GENt2QLTfEl17pjvcFArWUMyMgK",
-        "fr": "sha384-wr7uw/BDZ4u72wrDJTAAjxHrxvmSZ+WpTVhz0VZZrNwnGAaL95+IF1DayVLsxEgq",
-        "nl": "sha384-FZTlVZrIr+y2NUBKuCbAIKgvM/BbdAzb+QnctszFsMOnbHQ/7u6acHbga7+vhkw4"
+        "de": "sha384-uHWwRXLMlwxGGAeEB82hql9Ahp80A/aooPjDbogzzQiQFw11a4hTokEKRVuJsHZX",
+        "en": "sha384-G8f+CHeWCTlUhQsc2bHaxTTAvtKzr7XjcJXo7d7YdVDy0WbBcYypP0JVmmL8pA+m",
+        "fr": "sha384-A/Lv8kgbcfIKywHQPqvRwHRBdypv0gzdkjPIO3SgIHXJMrbufiJdJciBUmi12qYm",
+        "nl": "sha384-06430lQa6Qy2clGGN2eam5W2Wy+KAtvpBFx2OlcEzAqaBKZiwBYf8CMkOHEZqazU"
       },
       "role": "admin",
       "steps": 29,
@@ -1146,10 +1146,10 @@
       },
       "id": "meter-data-update",
       "integrity": {
-        "de": "sha384-apjSIyKddkWe/PjHMVcc5Y0n4FqjUQtBhlOcQFeC92MAjUhl83x0Ah0TczjLNm2f",
-        "en": "sha384-3oATogxNTGJ7z6XuD9MBGL0mAYMgDEMDK8cXOgPV08eZ/aTuAOQM/9oBvTt+q5Sg",
-        "fr": "sha384-0itRJCngm55ZHqaftSjPG/MOnSlJ0SZIp6YpG295wc1sSHrdAgiBUEHsd6Psedsd",
-        "nl": "sha384-ZJlJwUmxA7Y/36T71/AEu69IehGnPQEnZ/u/JF6VJ3wDrJDrwWkUQ3+I39vvv2Xv"
+        "de": "sha384-gfEhVHTFJTPfbd1GVfk2nsaH9rtTMvisT5w2u1E48L4OgcdhL/ZEdAT1hbF4NRKo",
+        "en": "sha384-utysABDM2UXiOsOaALaN2dCbD61Hwl/muX/0n413iZBDjxFYBaS91nhnmPXphWAg",
+        "fr": "sha384-2sfpEO9ES3B9UBJKt1KRrlOPEiXhm0FlNBuvPL/9Lx67ECMf2/HnHOtWac+nY9Hi",
+        "nl": "sha384-4F4BGvqli7NZKRnjNMhB7oXJhZuSQPqNMnHeJIpUIjB91hy9JXRdcE0+VlQeSFsE"
       },
       "role": "admin",
       "steps": 14,
@@ -1744,13 +1744,13 @@
       },
       "id": "simulation-run",
       "integrity": {
-        "de": "sha384-kzvR4KvoCEa7OWmF3/+IT/2Kj2u3K4noiNRCpX7Xf4WUJ44sP4ul/BOwZyaLBZXS",
-        "en": "sha384-KY94TuI9vnzum14POfg9+Hyx8/1i5bKDOnnNvLoWBQuP+S8SgwwzFuKXmk5hNklV",
-        "fr": "sha384-Z3MFQxcCnF7DeTEXUekFBNwElcnLgOq4IUTTehl7CaA8qx6ti0P18ufbeuPelaIr",
-        "nl": "sha384-8q6FpptULs6VmymwIq3IEqsDHNFPYOG3p6EEoZNQI078zUBD15sXqszZXVFTXIhK"
+        "de": "sha384-5/YFKrIqgzLSpLAIXM9T2zK9V00iFGBX64iD5YRwNBCm/5Q6BzU+nJyWv83VHeL9",
+        "en": "sha384-K+fI5kLRG70Jw5h8xPQu9r0Bwu5rcVaGTeLaXjbl29izHzf7eGbCfEsQl3dAo1BF",
+        "fr": "sha384-26hLYYsZc3sLPOvuFryAkSQYZzEuUJ0eN6xBQVrQv/qN/Uf9uu4XBaHWDO9m9NQb",
+        "nl": "sha384-kNMTZqvkuveXkVL0ql4mhilHKQesmNFevnJboWJv0ygWqdb45Js+nv3uKjdl9qGG"
       },
       "role": "admin",
-      "steps": 11,
+      "steps": 10,
       "title": {
         "de": "Verteilungsschlüssel simulieren",
         "en": "Simulate an allocation key",

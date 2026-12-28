@@ -34,7 +34,7 @@
       },
       "id": "meter-creation__input--street",
       "target": "meter-creation__input--street",
-      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Ces champs sont indispensables pour identifier l'appareil.",
+      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Seul l'EAN est indispensable : l'adresse et le numéro peuvent être complétés plus tard.",
       "title": "Décrire l'emplacement"
     },
     {
@@ -43,7 +43,7 @@
       },
       "id": "meter-creation__input--address-number",
       "target": "meter-creation__input--address-number",
-      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Ces champs sont indispensables pour identifier l'appareil.",
+      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Seul l'EAN est indispensable : l'adresse et le numéro peuvent être complétés plus tard.",
       "title": "Décrire l'emplacement"
     },
     {
@@ -52,7 +52,7 @@
       },
       "id": "meter-creation__input--box-number",
       "target": "meter-creation__input--box-number",
-      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Ces champs sont indispensables pour identifier l'appareil.",
+      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Seul l'EAN est indispensable : l'adresse et le numéro peuvent être complétés plus tard.",
       "title": "Décrire l'emplacement"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "meter-creation__input--postcode",
       "target": "meter-creation__input--postcode",
-      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Ces champs sont indispensables pour identifier l'appareil.",
+      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Seul l'EAN est indispensable : l'adresse et le numéro peuvent être complétés plus tard.",
       "title": "Décrire l'emplacement"
     },
     {
@@ -70,7 +70,7 @@
       },
       "id": "meter-creation__input--city",
       "target": "meter-creation__input--city",
-      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Ces champs sont indispensables pour identifier l'appareil.",
+      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Seul l'EAN est indispensable : l'adresse et le numéro peuvent être complétés plus tard.",
       "title": "Décrire l'emplacement"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "meter-creation__input--ean",
       "target": "meter-creation__input--ean",
-      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Ces champs sont indispensables pour identifier l'appareil.",
+      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Seul l'EAN est indispensable : l'adresse et le numéro peuvent être complétés plus tard.",
       "title": "Décrire l'emplacement"
     },
     {
@@ -88,7 +88,7 @@
       },
       "id": "meter-creation__input--meter-number",
       "target": "meter-creation__input--meter-number",
-      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Ces champs sont indispensables pour identifier l'appareil.",
+      "text": "Renseignez l'adresse d'installation, l'EAN unique du point de comptage et le numéro physique du compteur. Seul l'EAN est indispensable : l'adresse et le numéro peuvent être complétés plus tard.",
       "title": "Décrire l'emplacement"
     },
     {

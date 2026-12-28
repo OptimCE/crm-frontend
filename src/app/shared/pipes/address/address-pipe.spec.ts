@@ -60,6 +60,13 @@ describe('AddressPipe', () => {
     expect(pipe.transform(address)).toBe(' 0<br> ');
   });
 
+  it.each([null, undefined])(
+    'should return an empty string for an absent address (%s)',
+    (value) => {
+      expect(pipe.transform(value)).toBe('');
+    },
+  );
+
   it('should not include supplement in the output', () => {
     const address: AddressDTO = {
       id: 5,

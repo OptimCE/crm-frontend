@@ -21,6 +21,10 @@ import { DatePicker } from 'primeng/datepicker';
 import { MeterDataStatus } from '../../../../../shared/types/meter.types';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
+import {
+  RecordDateDialog,
+  RecordDateDialogData,
+} from '../../../../../shared/components/record-date-dialog/record-date-dialog';
 import { ErrorMessageHandler } from '../../../../../shared/services-ui/error.message.handler';
 import { extractApiErrorMessage } from '../../../../../shared/utils/api-error.utils';
 import { Router } from '@angular/router';
@@ -30,12 +34,16 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { DebouncedPInputComponent } from '../../../../../shared/components/debounced-p-input/debounced-p-input.component';
 import { fromLocalDateString, toLocalDateString } from '../../../../../shared/utils/date.utils';
 import { Message } from 'primeng/message';
+import { Subscription } from 'rxjs';
 import { LocaleDatePipe } from '../../../../../shared/pipes/locale-format/locale-format-pipes';
+import { entryDateNotice } from '../../../../../shared/utils/meter-timeline.utils';
 import { translatedOptions } from '../../../../../shared/utils/translated-options.utils';
 import { MeterStatusComponent } from '../../../../../shared/components/regulatory-badge/meter-status';
 import { drivesStatus } from '../../../../../shared/components/regulatory-badge/regulatory-badge.format';
 import {
+  meterRegulatoryStatusOn,
   operationRegulatoryStatus,
+  plannedRowStatus,
   regulatoryKey,
 } from '../../../../../shared/components/regulatory-badge/operation-regulatory-status';
 import {
@@ -78,6 +86,7 @@ export class SharingOperationMetersList implements OnInit {
   private confirmationService = inject(ConfirmationService);
   private routing = inject(Router);
   private meterEventService = inject(SharingOperationMeterEventService);
+  private dialogService = inject(DialogService);
 
   readonly metersPartialList = signal<PartialMeterDTO[]>([]);
   /**
@@ -85,6 +94,14 @@ export class SharingOperationMetersList implements OnInit {
    * CRM's own status for a meter its procedure tracks.
    */
   readonly regulatory = operationRegulatoryStatus(() => this.id_sharing());
+  private readonly regulatoryOn = meterRegulatoryStatusOn();
+  /** The list of rows to come shows comebacks too, of meters the operation holds today. */
+  private readonly plannedStatus = plannedRowStatus(
+    () => this.id_sharing(),
+    () => (this.type() === SharingOperationMetersQueryType.FUTURE ? this.metersPartialList() : []),
+    this.regulatory,
+  );
+  private openingDate?: Subscription;
   readonly loading = signal<boolean>(true);
   readonly pagination = signal<Pagination>({ total: 0, total_pages: 0, page: 0, limit: 0 });
   readonly filter = signal<Omit<SharingOperationMetersQuery, 'type'>>({
@@ -94,7 +111,6 @@ export class SharingOperationMetersList implements OnInit {
   readonly currentPageReportTemplate = signal<string>('');
   readonly textChangeStatusMeter = signal<string>('');
   readonly dateStartMeter = signal<Date | string | null>(null);
-  readonly minDate = signal<Date>(new Date());
 
   // Filter signals
   readonly searchField = signal<string>('EAN');
@@ -113,7 +129,6 @@ export class SharingOperationMetersList implements OnInit {
       this.pastEndDate() !== null ||
       this.futureAt() !== null,
   );
-  readonly today = computed(() => toLocalDateString(new Date()));
   readonly QueryType = SharingOperationMetersQueryType;
   readonly firstRow = computed(() => (this.pagination().page - 1) * this.pagination().limit);
   readonly showPaginator = computed(() => this.pagination().total_pages > 1);
@@ -388,10 +403,48 @@ export class SharingOperationMetersList implements OnInit {
   }
 
   /**
-   * True when the row's MeterData has not yet started — only such rows can be hard-deleted.
+   * True when the row's MeterData has not yet started — only such rows can be moved or
+   * hard-deleted. The backend says so, by its own (Belgian) day: it names the record only then.
    */
   isFutureRow(meter: PartialMeterDTO): boolean {
-    return !!meter.start_date && meter.start_date > this.today();
+    return meter.id_meter_data !== undefined;
+  }
+
+  /** Moves a never-started future row to another start date. */
+  openChangeDateDialog(event: Event, meter: PartialMeterDTO): void {
+    event.stopPropagation();
+    const { EAN: ean, id_meter_data, start_date, end_date } = meter;
+    if (id_meter_data === undefined || !start_date) return;
+    // On the row's own first day: the list reads today, when the meter may be on an earlier stay.
+    this.openingDate?.unsubscribe();
+    this.openingDate = this.regulatoryOn(ean, start_date)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((statusIn) => {
+        const notice = entryDateNotice(statusIn(this.id_sharing()));
+        this.openDateDialog({
+          ean,
+          id_meter_data,
+          start_date,
+          end_date,
+          notices: notice ? [notice] : [],
+        });
+      });
+  }
+
+  private openDateDialog(data: RecordDateDialogData): void {
+    const ref = this.dialogService.open(RecordDateDialog, {
+      modal: true,
+      closable: true,
+      closeOnEscape: true,
+      width: '420px',
+      breakpoints: { '640px': '100vw' },
+      styleClass: 'responsive-dialog',
+      header: this.translate.instant('SHARING_OPERATION.VIEW.METER.CHANGE_DATE_HEADER') as string,
+      data,
+    });
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((saved: unknown) => {
+      if (saved) this.loadMetersSharingOperation();
+    });
   }
 
   /**
@@ -446,6 +499,14 @@ export class SharingOperationMetersList implements OnInit {
     return !drivesStatus(this.regulatoryOf(ean));
   }
 
+  /** What a row shows: where the meter stands today, or on the row's first day for a comeback. */
+  statusOfRow(meter: PartialMeterDTO): RegulatoryStatusDTO | undefined {
+    return this.type() === SharingOperationMetersQueryType.FUTURE
+      ? this.plannedStatus(meter)
+      : this.regulatoryOf(meter.EAN);
+  }
+
+  /** Where the meter stands in the operation today. */
   regulatoryOf(ean: string): RegulatoryStatusDTO | undefined {
     return this.regulatory().get(regulatoryKey(RegulatorySubjectType.METER, ean));
   }

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
-import { vi } from 'vitest';
+import { Mock, vi } from 'vitest';
 
 import { SharingOperationMetersList } from './sharing-operation-meters-list';
 import { SharingOperationService } from '../../../../../shared/services/sharing_operation.service';
@@ -21,8 +21,10 @@ import { provideRegulatoryTesting } from '../../../../../shared/components/regul
 import {
   RegulatoryStatus,
   RegulatoryStatusDTO,
+  RegulatoryStatusQuery,
   RegulatorySubjectType,
 } from '../../../../../shared/dtos/regulatory-status.dtos';
+import { RegulatoryStatusService } from '../../../../../shared/services/regulatory-status.service';
 
 function meter(EAN: string, status: MeterDataStatus): PartialMeterDTO {
   return {
@@ -54,17 +56,27 @@ function episode(subject_ref: string, regulatory_status: RegulatoryStatus): Regu
  */
 describe('SharingOperationMetersList — one status', () => {
   let fixture: ComponentFixture<SharingOperationMetersList>;
+  let status: Mock<(query: RegulatoryStatusQuery) => unknown>;
 
-  async function render(rows: RegulatoryStatusDTO[]): Promise<HTMLElement> {
-    const meters = [
+  /** `onDate`: what the core answers for a given day, `rows` being today's. */
+  async function render(
+    rows: RegulatoryStatusDTO[],
+    type = SharingOperationMetersQueryType.NOW,
+    meters = [
       meter('TRACKED', MeterDataStatus.WAITING_GRD),
       meter('FREE', MeterDataStatus.WAITING_GRD),
       meter('WITHDRAWN', MeterDataStatus.WAITING_GRD),
-    ];
+    ],
+    onDate: Record<string, RegulatoryStatusDTO[]> = {},
+  ): Promise<HTMLElement> {
+    status = vi.fn(({ date }: RegulatoryStatusQuery) =>
+      of({ data: date ? (onDate[date] ?? []) : rows }),
+    );
     await TestBed.configureTestingModule({
       imports: [SharingOperationMetersList, TranslateModule.forRoot()],
       providers: [
         ...provideRegulatoryTesting(rows),
+        { provide: RegulatoryStatusService, useValue: { status } },
         {
           provide: SharingOperationService,
           useValue: {
@@ -107,7 +119,7 @@ describe('SharingOperationMetersList — one status', () => {
       .compileComponents();
     fixture = TestBed.createComponent(SharingOperationMetersList);
     fixture.componentRef.setInput('id_sharing', 1);
-    fixture.componentRef.setInput('type', SharingOperationMetersQueryType.NOW);
+    fixture.componentRef.setInput('type', type);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -121,6 +133,82 @@ describe('SharingOperationMetersList — one status', () => {
     if (!row) throw new Error(`no desktop row ${index}`);
     return row;
   }
+
+  describe('the list of rows to come', () => {
+    const { FUTURE, NOW } = SharingOperationMetersQueryType;
+    const planned = (EAN: string, start_date: string): PartialMeterDTO => ({
+      ...meter(EAN, MeterDataStatus.WAITING_GRD),
+      start_date,
+      id_meter_data: 1,
+    });
+    /** In the operation today, its exit planned. */
+    const inForce = (EAN: string): RegulatoryStatusDTO => ({
+      ...episode(EAN, RegulatoryStatus.LEAVING),
+      valid_from: '2024-01-01',
+      valid_to: '2098-12-31',
+    });
+    const badge = (el: HTMLElement, index: number): string =>
+      el.querySelector(`[data-testid="op-meters-list__regulatory--desktop--${index}"]`)
+        ?.textContent ?? '';
+    const datedReads = (): RegulatoryStatusQuery[] =>
+      status.mock.calls.map(([query]) => query).filter(({ date }) => date !== undefined);
+
+    it("says where a comeback stands on its first day, not today's stay, one read per day", async () => {
+      const el = await render(
+        [inForce('A'), inForce('B'), inForce('C'), episode('NEW', RegulatoryStatus.PENDING_GRD)],
+        FUTURE,
+        [
+          planned('A', '2099-03-01'),
+          planned('B', '2099-03-01'),
+          planned('C', '2099-06-01'),
+          planned('NEW', '2099-03-01'),
+        ],
+        {
+          '2099-03-01': [
+            episode('A', RegulatoryStatus.TO_NOTIFY),
+            { ...episode('B', RegulatoryStatus.AUTHORIZED), valid_from: '2099-03-01' },
+          ],
+          '2099-06-01': [episode('C', RegulatoryStatus.PENDING_REGULATOR)],
+        },
+      );
+
+      expect(badge(el, 0)).toContain('REGULATORY.BADGE.METER.TO_NOTIFY');
+      expect(badge(el, 1)).toContain('REGULATORY.BADGE.METER.AUTHORIZED_FROM');
+      expect(badge(el, 2)).toContain('REGULATORY.BADGE.METER.PENDING_REGULATOR');
+      expect(badge(el, 3)).toContain('REGULATORY.BADGE.METER.PENDING_GRD');
+      expect(datedReads()).toEqual([
+        {
+          id_sharing_operation: 1,
+          subject_type: RegulatorySubjectType.METER,
+          subject_ref: ['A', 'B'],
+          date: '2099-03-01',
+        },
+        {
+          id_sharing_operation: 1,
+          subject_type: RegulatorySubjectType.METER,
+          subject_ref: ['C'],
+          date: '2099-06-01',
+        },
+      ]);
+    });
+
+    it("shows the CRM's own status for a comeback nothing tracks yet", async () => {
+      const el = await render([inForce('A')], FUTURE, [planned('A', '2099-03-01')]);
+      expect(badge(el, 0)).toBe('');
+      expect(desktopRow(el, 0).textContent).toContain('WAITING_FOR_GRD_ACCEPTANCE_LABEL');
+    });
+
+    it('asks nothing more in the usual case, nor in the list of current meters', async () => {
+      await render([episode('NEW', RegulatoryStatus.PENDING_GRD)], FUTURE, [
+        planned('NEW', '2099-03-01'),
+      ]);
+      expect(datedReads()).toEqual([]);
+      TestBed.resetTestingModule();
+      const el = await render([inForce('A')], NOW, [planned('A', '2024-01-01')]);
+      expect(datedReads()).toEqual([]);
+      expect(badge(el, 0)).toContain('REGULATORY.BADGE.METER.LEAVING_UNTIL');
+    });
+  });
 
   it('shows the procedure status alone for a tracked meter, the hand tag for the others', async () => {
     const el = await render([

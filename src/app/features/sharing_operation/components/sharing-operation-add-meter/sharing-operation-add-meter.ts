@@ -11,6 +11,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Select } from 'primeng/select';
 import { DatePicker } from 'primeng/datepicker';
+import { Checkbox } from 'primeng/checkbox';
 import { Accordion, AccordionPanel, AccordionHeader, AccordionContent } from 'primeng/accordion';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { MeterPartialQuery, PartialMeterDTO } from '../../../../shared/dtos/meter.dtos';
@@ -28,6 +29,8 @@ import {
   meterTerritoryIssue,
 } from '../../../../shared/utils/sharing-operation-territory';
 import { toLocalDateString } from '../../../../shared/utils/date.utils';
+import { extractApiErrorMessage } from '../../../../shared/utils/api-error.utils';
+import { belgianToday } from '../../../../shared/utils/meter-timeline.utils';
 
 interface SharingOperationAddMeterDialogData {
   id: number;
@@ -51,6 +54,7 @@ interface SharingOperationAddMeterDialogData {
     FormsModule,
     Select,
     DatePicker,
+    Checkbox,
     Accordion,
     AccordionPanel,
     AccordionHeader,
@@ -67,6 +71,7 @@ export class SharingOperationAddMeter implements OnInit {
   private ref = inject(DynamicDialogRef);
   private translate = inject(TranslateService);
   private destroyRef = inject(DestroyRef);
+  private errorHandler = inject(ErrorMessageHandler);
 
   readonly id = (this.config.data as SharingOperationAddMeterDialogData).id;
   private readonly operation = (this.config.data as SharingOperationAddMeterDialogData).operation;
@@ -79,8 +84,16 @@ export class SharingOperationAddMeter implements OnInit {
   readonly paginationMetersInfo = signal<Pagination>(new Pagination(1, 10, 0, 1));
   readonly statutCategory = signal<{ value: MeterDataStatus; label: string }[]>([]);
   readonly selectedMeters = signal<PartialMeterDTO[]>([]);
-  readonly minDate = signal<Date>(new Date());
   readonly dateSelected = signal<Date | null>(null);
+  /**
+   * The GRD already shares these meters since the chosen date: no procedure is prepared, and they
+   * are active from that day. Offered for a day that has come only.
+   */
+  readonly alreadyAuthorised = signal(false);
+  readonly canBeAuthorised = computed(() => {
+    const date = this.dateSelected();
+    return date !== null && toLocalDateString(date) <= belgianToday();
+  });
   readonly currentPageReportTemplate = signal<string>('');
 
   readonly firstRow = computed(
@@ -244,6 +257,11 @@ export class SharingOperationAddMeter implements OnInit {
     this.loadMeters(undefined, page);
   }
 
+  onDateChange(date: Date | null): void {
+    this.dateSelected.set(date);
+    if (!this.canBeAuthorised()) this.alreadyAuthorised.set(false);
+  }
+
   onValidate(): void {
     const date = this.dateSelected();
     if (date === null || this.selectedMeters().length === 0) {
@@ -253,18 +271,22 @@ export class SharingOperationAddMeter implements OnInit {
       date: toLocalDateString(date),
       ean_list: this.selectedMeters().map((meter) => meter.EAN),
       id_sharing: this.id,
+      ...(this.alreadyAuthorised() && { already_authorised: true }),
     };
 
     this.sharingOperationService
       .addMeterToSharing(metersToAdd)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((response) => {
-        if (response) {
-          this.ref.close(true);
-        } else {
-          console.error('Error adding meters to sharing operation');
-          this.ref.close(false);
-        }
+      .subscribe({
+        next: (response) => {
+          if (response) {
+            this.ref.close(true);
+          } else {
+            console.error('Error adding meters to sharing operation');
+            this.ref.close(false);
+          }
+        },
+        error: (error: unknown) => this.errorHandler.handleError(extractApiErrorMessage(error)),
       });
   }
 

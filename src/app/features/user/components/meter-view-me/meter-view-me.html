@@ -93,9 +93,11 @@
               }
             }
           </div>
-          <p class="text-sm text-surface-500 m-0 truncate">
-            {{ 'METER.INFORMATIONS.METER_NUMBER_LABEL' | translate }}: {{ meter()!.meter_number }}
-          </p>
+          @if (meter()!.meter_number) {
+            <p class="text-sm text-surface-500 m-0 truncate">
+              {{ 'METER.INFORMATIONS.METER_NUMBER_LABEL' | translate }}: {{ meter()!.meter_number }}
+            </p>
+          }
         </div>
       </div>
 

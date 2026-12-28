@@ -9,6 +9,7 @@ import { MeterDeactivation } from './meter-deactivation';
 import { MeterService } from '../../../../shared/services/meter.service';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { ApiResponse } from '../../../../core/dtos/api.response';
+import { MetersDTO } from '../../../../shared/dtos/meter.dtos';
 
 // ── Test Suite ─────────────────────────────────────────────────────
 
@@ -17,7 +18,10 @@ describe('MeterDeactivation', () => {
   let fixture: ComponentFixture<MeterDeactivation>;
 
   const dialogConfigMock = {
-    data: { ean: 'EAN001234567890' },
+    data: {
+      ean: 'EAN001234567890',
+      meter: { meter_data: { id: 1, start_date: '2025-03-01' } } as MetersDTO,
+    },
   };
 
   const meterServiceSpy = {
@@ -61,6 +65,10 @@ describe('MeterDeactivation', () => {
   describe('config data', () => {
     it('should read ean from DynamicDialogConfig data', () => {
       expect(component.ean).toBe('EAN001234567890');
+    });
+
+    it('allows a past day, from the start of the last record', () => {
+      expect(component.minDate).toEqual(new Date(2025, 2, 1));
     });
   });
 

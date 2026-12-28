@@ -86,29 +86,20 @@
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__radio--type-prorata--0",
-      "target": "key-creation__radio--type-prorata--0",
-      "text": "Selecteer “Pro-rata” voor deze eerste iteratie: de energie wordt automatisch over de verbruikers verdeeld volgens hun werkelijke verbruik.",
-      "title": "Pro-rata-modus kiezen",
+      "id": "key-creation__radio--type-egalitarian--0",
+      "target": "key-creation__radio--type-egalitarian--0",
+      "text": "Selecteer “Vast gelijk” voor deze eerste iteratie: elke deelnemer krijgt hetzelfde aandeel. De dynamische pro rata sleutel en de vaste specifieke sleutel, met percentages naar keuze, zijn ook standaardsleutels.",
+      "title": "Het type sleutel kiezen",
       "waitFor": "key-creation__card--iteration--0"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
-      "id": "key-creation__input--inj-percentage--0",
-      "target": "key-creation__input--inj-percentage--0",
-      "text": "Voer het aandeel van de beschikbare energie in dat deze iteratie krijgt. Samen moeten de iteraties 100% bereiken.",
-      "title": "Gewicht van de iteratie"
     },
     {
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__btn--step2-validate",
-      "target": "key-creation__btn--step2-validate",
-      "text": "De wizard merkt dat het totaal nog onder 100% ligt en voegt automatisch een tweede iteratie toe om te configureren. Hij gaat zo door zolang de som niet bereikt is.",
-      "title": "Volgende iteratie aangemaakt"
+      "id": "key-creation__btn--add-iteration",
+      "target": "key-creation__btn--add-iteration",
+      "text": "Een deelnemer krijgt nooit meer dan zijn verbruik: er kan dus energie overblijven. Klik op “Iteratie toevoegen” om die opnieuw te verdelen. De CWaPE staat er maximaal drie toe.",
+      "title": "Een iteratie toevoegen"
     },
     {
       "advance": {
@@ -116,26 +107,27 @@
       },
       "id": "key-creation__radio--type-prorata--1",
       "target": "key-creation__radio--type-prorata--1",
-      "text": "Selecteer opnieuw “Pro-rata” voor de tweede iteratie: dezelfde automatische verdeellogica is dan van toepassing.",
-      "title": "Pro-rata-modus (iteratie 2)",
+      "text": "Selecteer “Dynamisch pro rata” voor de tweede iteratie: wat overblijft, wordt kwartier per kwartier verdeeld volgens het verbruik dat elke deelnemer nog moet dekken.",
+      "title": "De rest pro rata verdelen",
       "waitFor": "key-creation__card--iteration--1"
     },
     {
       "advance": {
-        "on": "input"
+        "on": "manual"
       },
-      "id": "key-creation__input--inj-percentage--1",
-      "target": "key-creation__input--inj-percentage--1",
-      "text": "Voer het resterende aandeel in: de som van de iteraties moet 100% bereiken om de afsluiting vrij te geven.",
-      "title": "Aanvullen tot 100%"
+      "id": "key-conformity",
+      "target": "key-conformity",
+      "targetClick": "next",
+      "text": "OptimCE beoordeelt de sleutel bij elke wijziging en toont zijn status, met alle redenen. Een niet-standaardsleutel kan worden opgeslagen, maar moet worden beschreven in een bijlage bij het deelformulier en de netbeheerder kan hem weigeren. Laat het injectiepercentage in de geavanceerde opties op 100% staan: een andere waarde maakt de sleutel niet-standaard.",
+      "title": "De status van de sleutel lezen"
     },
     {
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__btn--step2-validate-2",
+      "id": "key-creation__btn--step2-validate",
       "target": "key-creation__btn--step2-validate",
-      "text": "Klik op “Bevestigen”: de som bereikt 100% en de wizard opent de laatste stap, de afsluiting.",
+      "text": "Klik op “Bevestigen”: de wizard opent de laatste stap, de afsluiting.",
       "title": "Iteraties bevestigen"
     },
     {

@@ -1,0 +1,45 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+  <div class="flex flex-col">
+    <label for="recordDate" class="field-label">
+      {{ 'SHARING_OPERATION.VIEW.METER.CHANGE_DATE_LABEL' | translate: { ean: data.ean } }}
+    </label>
+    <p-date-picker
+      inputId="recordDate"
+      formControlName="date"
+      [showIcon]="true"
+      [showOnFocus]="false"
+      [minDate]="range().min"
+      [maxDate]="range().max"
+      dateFormat="dd/mm/yy"
+      appendTo="body"
+      data-testid="record-date-dialog__datepicker--date"
+    />
+    @if (rangeKey(); as key) {
+      <small class="text-surface-500" data-testid="record-date-dialog__hint--range">
+        {{
+          key
+            | translate
+              : {
+                  min: range().min | localeDate: 'dd/MM/yyyy',
+                  max: range().max | localeDate: 'dd/MM/yyyy',
+                }
+        }}
+      </small>
+    }
+    <app-error-handler controlName="date" />
+  </div>
+  @for (notice of notices(); track notice.key) {
+    <p-message severity="warn" data-testid="record-date-dialog__message--notice">
+      {{ notice.key | translate: { date: (notice.date | localeDate: 'dd/MM/yyyy') ?? '' } }}
+    </p-message>
+  }
+  <div class="flex justify-end">
+    <p-button
+      type="submit"
+      icon="pi pi-check"
+      [loading]="saving()"
+      label="{{ 'COMMON.ACTIONS.VALIDATE' | translate }}"
+      data-testid="record-date-dialog__btn--submit"
+    />
+  </div>
+</form>

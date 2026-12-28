@@ -1,0 +1,65 @@
+<section class="format-help" data-testid="consumption-format-help">
+  <p class="format-help__title">
+    <i class="pi pi-info-circle" aria-hidden="true"></i>
+    {{ 'CONSUMPTION_FILE.FORMAT_HELP.TITLE' | translate }}
+  </p>
+
+  <ul class="format-help__list">
+    <li><strong>RESA</strong> &mdash; {{ 'CONSUMPTION_FILE.FORMAT_HELP.RESA' | translate }}</li>
+    <li><strong>ORES</strong> &mdash; {{ 'CONSUMPTION_FILE.FORMAT_HELP.ORES' | translate }}</li>
+    <li>
+      <strong>{{ 'CONSUMPTION_FILE.FORMAT_HELP.TEMPLATE_NAME' | translate }}</strong> &mdash;
+      {{ 'CONSUMPTION_FILE.FORMAT_HELP.TEMPLATE' | translate }}
+      <span class="format-help__downloads">
+        <a
+          href="templates/optimce-consumption-template.xlsx"
+          download
+          data-testid="consumption-format-help__link--xlsx"
+        >
+          <i class="pi pi-download" aria-hidden="true"></i>
+          {{ 'CONSUMPTION_FILE.FORMAT_HELP.DOWNLOAD_XLSX' | translate }}
+        </a>
+        <a
+          href="templates/optimce-consumption-template.csv"
+          download
+          data-testid="consumption-format-help__link--csv"
+        >
+          <i class="pi pi-download" aria-hidden="true"></i>
+          {{ 'CONSUMPTION_FILE.FORMAT_HELP.DOWNLOAD_CSV' | translate }}
+        </a>
+      </span>
+    </li>
+  </ul>
+
+  <p>{{ 'CONSUMPTION_FILE.FORMAT_HELP.UNIT' | translate }}</p>
+  <p>{{ 'CONSUMPTION_FILE.FORMAT_HELP.SIZE' | translate }}</p>
+
+  <details data-testid="consumption-format-help__example">
+    <summary>{{ 'CONSUMPTION_FILE.FORMAT_HELP.EXAMPLE' | translate }}</summary>
+    <div class="format-help__scroll">
+      <table>
+        <thead>
+          <tr>
+            @for (header of headers; track header) {
+              <th scope="col">{{ header }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row[0]) {
+            <tr>
+              @for (cell of row; track $index) {
+                <td>{{ cell }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <ul class="format-help__list">
+      <li>{{ 'CONSUMPTION_FILE.FORMAT_HELP.EXAMPLE_ROWS' | translate }}</li>
+      <li>{{ 'CONSUMPTION_FILE.FORMAT_HELP.EXAMPLE_COLUMNS' | translate }}</li>
+      <li>{{ 'CONSUMPTION_FILE.FORMAT_HELP.EXAMPLE_OTHER_NAMES' | translate }}</li>
+    </ul>
+  </details>
+</section>

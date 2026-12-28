@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -38,6 +38,7 @@ import {
   AllocationKeyQuery,
   CreateGenerationPayload,
   CreateGenerationResponse,
+  GenerationDetailDTO,
   GenerationPartialDTO,
   GenerationQuery,
   GenerationStatus,
@@ -46,7 +47,10 @@ import {
 } from '../../../../../../shared/dtos/allocation_generation.dtos';
 import { InputSourceChoice } from '../../../../../../shared/dtos/crm_data_source.dtos';
 import { SharingOperationPartialDTO } from '../../../../../../shared/dtos/sharing_operation.dtos';
+import { KeyConformityDTO } from '../../../../../../shared/dtos/key.dtos';
 import { AllocationGenerationService } from '../../../../../../shared/services/allocation_generation.service';
+import { KeyConformityService } from '../../../../../../shared/services/key-conformity.service';
+import { KeyService } from '../../../../../../shared/services/key.service';
 import { SharingOperationService } from '../../../../../../shared/services/sharing_operation.service';
 import {
   CrmDataPreview,
@@ -57,13 +61,15 @@ import { ErrorHandlerComponent } from '../../../../../../shared/components/error
 import { FormErrorSummaryComponent } from '../../../../../../shared/components/summary-error.handler/summary-error.handler.component';
 import { ErrorMessageHandler } from '../../../../../../shared/services-ui/error.message.handler';
 import { SnackbarNotification } from '../../../../../../shared/services-ui/snackbar.notifcation.service';
-import { ErrorAdded, ErrorSummaryAdded } from '../../../../../../shared/types/error.types';
+import { ErrorSummaryAdded } from '../../../../../../shared/types/error.types';
 import { HeaderPage } from '../../../../../../layout/header-page/header-page';
+import {
+  ConsumptionFileSelection,
+  ConsumptionFileSource,
+} from '../../../../components/consumption-file-source/consumption-file-source';
 import { GenerationRow, KeyExpandState } from '../generation-row/generation-row';
 import { StartPanel } from '../start-panel/start-panel';
 import { LocaleDatePipe } from '../../../../../../shared/pipes/locale-format/locale-format-pipes';
-
-const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 
 // Give the manager time to finish picking a date before we ask the backend what
 // is in it. Long enough that clicking through a datepicker fires one request,
@@ -126,6 +132,7 @@ const SAFETY_POLL_INTERVAL_MS = 20_000;
     StartPanel,
     ErrorHandlerComponent,
     FormErrorSummaryComponent,
+    ConsumptionFileSource,
     CrmDataPreview,
   ],
   providers: [ConfirmationService, MessageService],
@@ -134,6 +141,8 @@ const SAFETY_POLL_INTERVAL_MS = 20_000;
 })
 export class AllocationGenerationHub implements OnInit {
   private readonly service = inject(AllocationGenerationService);
+  private readonly keys = inject(KeyService);
+  private readonly keyConformity = inject(KeyConformityService);
   private readonly sharingOperations = inject(SharingOperationService);
   private readonly translate = inject(TranslateService);
   private readonly snackbar = inject(SnackbarNotification);
@@ -158,16 +167,13 @@ export class AllocationGenerationHub implements OnInit {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(1)],
     }),
-    injectionName: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(1)],
-    }),
     inputs: new FormRecord<AbstractControl>({}),
-    file: new FormControl<File | null>(null, Validators.required),
+    // Set once the file is read AND its columns are matched.
+    file: new FormControl<ConsumptionFileSelection | null>(null, Validators.required),
 
     // ----- input source ---------------------------------------------------
     // 'file' keeps the historical behaviour and stays the default. Switching to
-    // 'crm' moves the required-ness from file/injectionName onto the operation
+    // 'crm' moves the required-ness from the file onto the operation
     // and period, via applySourceValidators() — leaving a hidden control
     // required is the classic way to end up with a submit button that silently
     // does nothing.
@@ -177,9 +183,15 @@ export class AllocationGenerationHub implements OnInit {
     periodEnd: new FormControl<Date | null>(null),
   });
 
-  /** Mirrors `startForm.controls.file` purely for the dropzone display. */
-  readonly file = signal<File | null>(null);
   readonly submitting = signal<boolean>(false);
+
+  // ----- file source -----------------------------------------------------
+  private readonly fileSource = viewChild(ConsumptionFileSource);
+  private readonly fileSelection = signal<ConsumptionFileSelection | null>(null);
+  readonly hasFiles = signal<boolean>(false);
+
+  /** Files are there, but unread, refused, or with columns still to match. */
+  readonly filePending = computed(() => this.hasFiles() && !this.fileSelection());
 
   // ----- CRM data source -------------------------------------------------
   readonly inputSource = signal<InputSourceChoice>('file');
@@ -209,8 +221,7 @@ export class AllocationGenerationHub implements OnInit {
     const labels: Record<string, string> = {
       algorithmName: 'ALGORITHM_HUB.ALGORITHM_LABEL',
       generationName: 'ALGORITHM_HUB.GENERATION_NAME_LABEL',
-      injectionName: 'ALGORITHM_HUB.INJECTION_NAME_LABEL',
-      file: 'ALGORITHM_HUB.FILE_LABEL',
+      file: 'CONSUMPTION_FILE.LABEL',
       idSharingOperation: 'CRM_DATA_SOURCE.OPERATION_LABEL',
       periodStart: 'CRM_DATA_SOURCE.PERIOD_START_LABEL',
       periodEnd: 'CRM_DATA_SOURCE.PERIOD_END_LABEL',
@@ -221,14 +232,6 @@ export class AllocationGenerationHub implements OnInit {
     }
     return labels;
   });
-
-  // Per-field error messages for the file dropzone (size/type/required).
-  readonly fileErrors: ErrorAdded = {
-    required: () => this.translate.instant('ALGORITHM_HUB.ERRORS.FILE_REQUIRED') as string,
-    fileEmpty: () => this.translate.instant('ALGORITHM_HUB.ERRORS.FILE_EMPTY') as string,
-    fileTooLarge: () => this.translate.instant('ALGORITHM_HUB.ERRORS.FILE_TOO_LARGE') as string,
-    fileType: () => this.translate.instant('ALGORITHM_HUB.ERRORS.FILE_TYPE') as string,
-  };
 
   // Named messages for the summary so each missing field is identifiable.
   readonly summaryErrors: ErrorSummaryAdded = {
@@ -250,9 +253,6 @@ export class AllocationGenerationHub implements OnInit {
       `${displayName ?? controlName}: ${this.translate.instant('ALGORITHM_HUB.ERRORS.MAX_VALUE', {
         max: params['max'],
       })}`,
-    fileEmpty: () => this.translate.instant('ALGORITHM_HUB.ERRORS.FILE_EMPTY') as string,
-    fileTooLarge: () => this.translate.instant('ALGORITHM_HUB.ERRORS.FILE_TOO_LARGE') as string,
-    fileType: () => this.translate.instant('ALGORITHM_HUB.ERRORS.FILE_TYPE') as string,
   };
 
   // ----- generations list ------------------------------------------------
@@ -272,6 +272,7 @@ export class AllocationGenerationHub implements OnInit {
   readonly expandedGenerationId = signal<number | null>(null);
   readonly keysByGeneration = signal<ReadonlyMap<number, AllocationKeyPartialDTO[]>>(new Map());
   readonly keysLoadingId = signal<number | null>(null);
+  readonly generationDetailById = signal<ReadonlyMap<number, GenerationDetailDTO>>(new Map());
 
   private readonly realtime = inject(RealtimeService);
 
@@ -292,6 +293,8 @@ export class AllocationGenerationHub implements OnInit {
   readonly expandedKeyId = signal<number | null>(null);
   readonly keyDetailById = signal<ReadonlyMap<number, AllocationKeyDetailDTO>>(new Map());
   readonly keyDetailLoadingId = signal<number | null>(null);
+  /** By key; null when the service did not answer. */
+  readonly keyConformityById = signal<ReadonlyMap<number, KeyConformityDTO | null>>(new Map());
 
   constructor() {
     toObservable(this.realtime.live)
@@ -379,24 +382,21 @@ export class AllocationGenerationHub implements OnInit {
    * would do the same after switching back.
    */
   private applySourceValidators(source: InputSourceChoice): void {
-    const { file, injectionName, idSharingOperation, periodStart, periodEnd } =
-      this.startForm.controls;
+    const { file, idSharingOperation, periodStart, periodEnd } = this.startForm.controls;
 
     if (source === 'crm') {
       file.clearValidators();
-      injectionName.clearValidators();
       idSharingOperation.setValidators(Validators.required);
       periodStart.setValidators(Validators.required);
       periodEnd.setValidators(Validators.required);
     } else {
       file.setValidators(Validators.required);
-      injectionName.setValidators([Validators.required, Validators.minLength(1)]);
       idSharingOperation.clearValidators();
       periodStart.clearValidators();
       periodEnd.clearValidators();
     }
 
-    for (const control of [file, injectionName, idSharingOperation, periodStart, periodEnd]) {
+    for (const control of [file, idSharingOperation, periodStart, periodEnd]) {
       control.updateValueAndValidity({ emitEvent: false });
     }
   }
@@ -565,68 +565,13 @@ export class AllocationGenerationHub implements OnInit {
     return null;
   }
 
-  // ====== file picker ====================================================
+  // ====== file source ====================================================
 
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.applyFile(file);
-    // Allow re-picking the same file later by clearing the input value.
-    input.value = '';
-  }
-
-  onFileDropped(event: DragEvent): void {
-    event.preventDefault();
-    const file = event.dataTransfer?.files?.[0] ?? null;
-    this.applyFile(file);
-  }
-
-  onDragOver(event: DragEvent): void {
-    event.preventDefault();
-  }
-
-  private applyFile(file: File | null): void {
-    const control = this.startForm.controls.file;
-    if (!file) {
-      this.file.set(null);
-      control.setValue(null);
-      return;
-    }
-    if (file.size === 0) {
-      this.rejectFile('fileEmpty');
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      this.rejectFile('fileTooLarge');
-      return;
-    }
-    const lower = file.name.toLowerCase();
-    if (!lower.endsWith('.csv') && !lower.endsWith('.xlsx') && !lower.endsWith('.xls')) {
-      this.rejectFile('fileType');
-      return;
-    }
-    this.file.set(file);
-    control.setValue(file);
-  }
-
-  /** Clears the file value and surfaces a custom validation error on the control. */
-  private rejectFile(errorKey: 'fileEmpty' | 'fileTooLarge' | 'fileType'): void {
-    const control = this.startForm.controls.file;
-    this.file.set(null);
-    control.setValue(null);
-    control.setErrors({ [errorKey]: true });
-    control.markAsTouched();
-  }
-
-  clearFile(): void {
-    this.file.set(null);
-    this.startForm.controls.file.setValue(null);
-  }
-
-  formatFileSize(size: number): string {
-    if (size < 1024) return `${size} B`;
-    if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-    return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+  onFileSelection(selection: ConsumptionFileSelection | null): void {
+    this.fileSelection.set(selection);
+    // Silent when nothing is usable: the file source says why, and the summary
+    // of a form just launched must not ask for a file again.
+    this.startForm.controls.file.setValue(selection, { emitEvent: selection !== null });
   }
 
   // ====== submit =========================================================
@@ -655,10 +600,11 @@ export class AllocationGenerationHub implements OnInit {
       return;
     }
 
+    const { file, mapping } = raw.file as ConsumptionFileSelection;
     const payload: CreateGenerationPayload = {
-      file: raw.file as File,
+      file,
       name: raw.generationName,
-      injectionName: raw.injectionName,
+      columnMapping: mapping,
       algorithmName: raw.algorithmName as string,
       inputs,
     };
@@ -677,9 +623,8 @@ export class AllocationGenerationHub implements OnInit {
         );
         // Silent reset: avoid re-triggering the error components on the cleared fields.
         this.startForm.controls.generationName.reset('', { emitEvent: false });
-        this.startForm.controls.injectionName.reset('', { emitEvent: false });
         this.startForm.controls.file.reset(null, { emitEvent: false });
-        this.file.set(null);
+        this.fileSource()?.clear();
         // The period and operation are deliberately kept: a manager who just
         // ran February is far more likely to run February with another
         // algorithm than to start from scratch.
@@ -752,6 +697,11 @@ export class AllocationGenerationHub implements OnInit {
           this.generations.set(data);
           this.generationsPagination.set(response.pagination);
           this.lastRefreshedAt.set(Date.now());
+          // The open run may just have failed: its detail is what says why.
+          const expanded = data.find(({ id }) => id === this.expandedGenerationId());
+          if (expanded && expanded.status !== GenerationStatus.PENDING) {
+            this.loadGenerationDetail(expanded.id);
+          }
         },
         error: () => {
           /* silent — the next manual refresh surfaces persistent errors */
@@ -807,6 +757,30 @@ export class AllocationGenerationHub implements OnInit {
     if (!this.keysByGeneration().has(idGeneration)) {
       this.loadKeysForGeneration(idGeneration);
     }
+    this.loadGenerationDetail(idGeneration);
+  }
+
+  /**
+   * The run itself, unless what is known of it is final.
+   *
+   * A failure is not shown: the row still lists the keys and the status, and
+   * only misses the reason and the columns.
+   */
+  private loadGenerationDetail(idGeneration: number): void {
+    const known = this.generationDetailById().get(idGeneration);
+    if (known && known.status !== GenerationStatus.PENDING) return;
+    this.service
+      .getGeneration(idGeneration)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ data }) => {
+          if (!data || typeof data === 'string') return;
+          this.generationDetailById.update((map) => new Map(map).set(idGeneration, data));
+        },
+        error: () => {
+          /* see above */
+        },
+      });
   }
 
   loadKeysForGeneration(idGeneration: number, page = 1): void {
@@ -824,10 +798,36 @@ export class AllocationGenerationHub implements OnInit {
             return next;
           });
           this.keysLoadingId.set(null);
+          this.evaluateKeys(keys);
         },
         error: (error: unknown) => {
           this.keysLoadingId.set(null);
           this.handleApiError(error);
+        },
+      });
+  }
+
+  /**
+   * What the regulator's rules say of the keys, asked to the same service as for a key typed
+   * by hand. Without an answer the keys stay usable: saving one evaluates it again.
+   */
+  private evaluateKeys(keys: AllocationKeyPartialDTO[]): void {
+    const record = (entries: [number, KeyConformityDTO | null][]): void =>
+      this.keyConformityById.update((map) => new Map([...map, ...entries]));
+
+    const evaluated = keys.flatMap(({ id, iterations }) =>
+      iterations ? [{ id, iterations }] : [],
+    );
+    record(keys.filter(({ iterations }) => !iterations).map(({ id }) => [id, null]));
+    this.keyConformity
+      .evaluateAll(evaluated)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (known) =>
+          record(known.map((conformity, index) => [evaluated[index].id, conformity])),
+        error: () => {
+          const known = this.keyConformityById();
+          record(evaluated.filter(({ id }) => !known.has(id)).map(({ id }) => [id, null]));
         },
       });
   }
@@ -880,8 +880,25 @@ export class AllocationGenerationHub implements OnInit {
       acceptButtonProps: { severity: 'primary' },
       accept: () => {
         this.service
-          .saveKey({ id_key: idKey })
-          .pipe(takeUntilDestroyed(this.destroyRef))
+          .getKey(idKey)
+          .pipe(
+            switchMap(({ data }) => {
+              const { name, description, iterations } = data as AllocationKeyDetailDTO;
+              return this.keys.addKey({
+                name,
+                description,
+                iterations: iterations.map((iteration) => ({
+                  number: iteration.number,
+                  energy_allocated_percentage: iteration.energy_allocated_percentage,
+                  consumers: iteration.consumers.map((consumer) => ({
+                    name: consumer.name,
+                    energy_allocated_percentage: consumer.energy_allocated_percentage,
+                  })),
+                })),
+              });
+            }),
+            takeUntilDestroyed(this.destroyRef),
+          )
           .subscribe({
             next: () => {
               this.snackbar.openSnackBar(
@@ -1002,6 +1019,7 @@ export class AllocationGenerationHub implements OnInit {
       expandedKeyId: this.expandedKeyId(),
       detailById: this.keyDetailById(),
       loadingId: this.keyDetailLoadingId(),
+      conformityById: this.keyConformityById(),
     };
   }
 

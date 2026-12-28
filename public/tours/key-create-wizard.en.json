@@ -86,29 +86,20 @@
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__radio--type-prorata--0",
-      "target": "key-creation__radio--type-prorata--0",
-      "text": "Select \"Prorata\" for this first iteration: the energy will be split automatically between consumers based on their actual consumption.",
-      "title": "Pick prorata mode",
+      "id": "key-creation__radio--type-egalitarian--0",
+      "target": "key-creation__radio--type-egalitarian--0",
+      "text": "Select \"Fixed equal\" for this first iteration: each participant receives the same share. The dynamic pro rata key and the fixed specific key, with percentages of your choice, are standard keys too.",
+      "title": "Choose the type of key",
       "waitFor": "key-creation__card--iteration--0"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
-      "id": "key-creation__input--inj-percentage--0",
-      "target": "key-creation__input--inj-percentage--0",
-      "text": "Enter the share of the available energy this iteration receives. The iterations must add up to 100%.",
-      "title": "Iteration weight"
     },
     {
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__btn--step2-validate",
-      "target": "key-creation__btn--step2-validate",
-      "text": "The wizard sees the total is still below 100% and spawns a second iteration to configure. It will keep adding rows until the sum is reached.",
-      "title": "Next iteration generated"
+      "id": "key-creation__btn--add-iteration",
+      "target": "key-creation__btn--add-iteration",
+      "text": "A participant never receives more than they consume, so some energy may be left over. Click \"Add an iteration\" to share it again. CWaPE allows three iterations at most.",
+      "title": "Add an iteration"
     },
     {
       "advance": {
@@ -116,26 +107,27 @@
       },
       "id": "key-creation__radio--type-prorata--1",
       "target": "key-creation__radio--type-prorata--1",
-      "text": "Pick \"Prorata\" again for the second iteration so it uses the same automatic split logic.",
-      "title": "Prorata mode (iter. 2)",
+      "text": "Select \"Dynamic pro rata\" for the second iteration: what is left is shared according to the consumption each participant still has to cover, quarter of an hour by quarter of an hour.",
+      "title": "Share the rest pro rata",
       "waitFor": "key-creation__card--iteration--1"
     },
     {
       "advance": {
-        "on": "input"
+        "on": "manual"
       },
-      "id": "key-creation__input--inj-percentage--1",
-      "target": "key-creation__input--inj-percentage--1",
-      "text": "Enter the remaining share: the iterations must add up to 100% to unlock the finalisation step.",
-      "title": "Complete to 100%"
+      "id": "key-conformity",
+      "target": "key-conformity",
+      "targetClick": "next",
+      "text": "OptimCE evaluates the key at each change and shows its status, with every reason. A non-standard key can be saved, but it must be described in an annex to the sharing form, and the network operator may refuse it. Leave the injection percentage at 100% in the advanced options: any other value makes the key non-standard.",
+      "title": "Read the key's status"
     },
     {
       "advance": {
         "on": "click"
       },
-      "id": "key-creation__btn--step2-validate-2",
+      "id": "key-creation__btn--step2-validate",
       "target": "key-creation__btn--step2-validate",
-      "text": "Click \"Validate\": the total reaches 100% and the wizard opens the final finalisation step.",
+      "text": "Click \"Validate\": the wizard opens the last step, the finalisation.",
       "title": "Confirm iterations"
     },
     {

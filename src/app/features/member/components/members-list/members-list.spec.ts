@@ -1,12 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, ParamMap, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Table } from 'primeng/table';
-import { of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { MembersList } from './members-list';
@@ -63,6 +63,7 @@ describe('MembersList', () => {
   let errorHandlerSpy: { handleError: ReturnType<typeof vi.fn> };
   let dialogServiceSpy: { open: ReturnType<typeof vi.fn> };
   let confirmationServiceSpy: { confirm: ReturnType<typeof vi.fn> };
+  let queryParams: BehaviorSubject<ParamMap>;
 
   async function createComponent(): Promise<void> {
     fixture = TestBed.createComponent(MembersList);
@@ -82,6 +83,7 @@ describe('MembersList', () => {
     errorHandlerSpy = { handleError: vi.fn() };
     dialogServiceSpy = { open: vi.fn() };
     confirmationServiceSpy = { confirm: vi.fn() };
+    queryParams = new BehaviorSubject(convertToParamMap({}));
 
     await TestBed.configureTestingModule({
       imports: [MembersList, TranslateModule.forRoot()],
@@ -89,6 +91,7 @@ describe('MembersList', () => {
         { provide: MemberService, useValue: memberServiceSpy },
         { provide: InvitationService, useValue: invitationServiceSpy },
         { provide: Router, useValue: routerSpy },
+        { provide: ActivatedRoute, useValue: { queryParamMap: queryParams } },
         { provide: SnackbarNotification, useValue: snackbarSpy },
         { provide: ErrorMessageHandler, useValue: errorHandlerSpy },
         MessageService,
@@ -421,6 +424,79 @@ describe('MembersList', () => {
     });
   });
 
+  describe('incomplete records', () => {
+    const lastQuery = (): unknown => memberServiceSpy.getMembersList.mock.lastCall?.[0];
+    const el = (testId: string): HTMLElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
+
+    it('asks for the incomplete records, the complete ones, then everyone', async () => {
+      await createComponent();
+
+      component.onIncompleteFilterChange(true);
+      expect(lastQuery()).toEqual({ page: 1, limit: 10, incomplete: true });
+      expect(component.hasActiveFilters()).toBe(true);
+
+      // `false` is a filter, not the absence of one.
+      component.onIncompleteFilterChange(false);
+      expect(lastQuery()).toEqual({ page: 1, limit: 10, incomplete: false });
+
+      component.onIncompleteFilterChange(null);
+      expect(lastQuery()).toEqual({ page: 1, limit: 10 });
+      expect(component.hasActiveFilters()).toBe(false);
+    });
+
+    it('opens filtered from the dashboard (`?incomplete=true`)', async () => {
+      queryParams.next(convertToParamMap({ incomplete: 'true' }));
+
+      await createComponent();
+
+      expect(component.incompleteFilter()).toBe(true);
+      // The table's own first load is filtered too: an unfiltered answer arriving last would win.
+      for (const [query] of memberServiceSpy.getMembersList.mock.calls) {
+        expect(query).toMatchObject({ incomplete: true });
+      }
+    });
+
+    it('ignores any other value of the parameter', async () => {
+      queryParams.next(convertToParamMap({ incomplete: 'maybe' }));
+
+      await createComponent();
+
+      expect(component.incompleteFilter()).toBeNull();
+      expect(lastQuery()).toEqual({ page: 1, limit: 10 });
+    });
+
+    it('keeps the filter the user chose when another parameter changes', async () => {
+      await createComponent();
+      component.onIncompleteFilterChange(true);
+
+      queryParams.next(convertToParamMap({ other: '1' }));
+
+      expect(component.incompleteFilter()).toBe(true);
+    });
+
+    it('tags the incomplete records only', async () => {
+      memberServiceSpy.getMembersList.mockReturnValue(
+        of(
+          buildPaginatedResponse([
+            buildMember({ id: 1, missing_fields: ['iban'] }),
+            buildMember({ id: 2, missing_fields: [] }),
+            // Not evaluated: nothing is said.
+            buildMember({ id: 3 }),
+          ]),
+        ),
+      );
+
+      await createComponent();
+      fixture.detectChanges();
+
+      expect(el('members-list__tag--incomplete-desktop--0')).not.toBeNull();
+      expect(el('members-list__tag--incomplete-mobile--0')).not.toBeNull();
+      expect(el('members-list__tag--incomplete-desktop--1')).toBeNull();
+      expect(el('members-list__tag--incomplete-desktop--2')).toBeNull();
+    });
+  });
+
   // ── 5. Pagination ──────────────────────────────────────────────
 
   describe('lazyLoadMembers', () => {
@@ -480,6 +556,7 @@ describe('MembersList', () => {
       component.searchField.set('email');
       component.typeFilter.set(MemberType.COMPANY);
       component.statusFilter.set(MemberStatus.ACTIVE);
+      component.incompleteFilter.set(true);
       component.filter.set({ page: 3, limit: 20 });
 
       memberServiceSpy.getMembersList.mockClear();
@@ -492,6 +569,7 @@ describe('MembersList', () => {
       expect(clearFn).toHaveBeenCalled();
       expect(component.searchText()).toBe('');
       expect(component.searchField()).toBe('name');
+      expect(component.incompleteFilter()).toBeNull();
       expect(component.typeFilter()).toBeNull();
       expect(component.statusFilter()).toBeNull();
       expect(component.filter()).toEqual({ page: 1, limit: 10 });

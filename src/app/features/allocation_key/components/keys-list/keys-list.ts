@@ -22,6 +22,7 @@ import {
   KeyCreationMode,
   KeyCreationModeDialog,
 } from '../../../../shared/components/key-creation-mode-dialog/key-creation-mode-dialog';
+import { KeyConformityBadge } from '../../../../shared/components/key-conformity/key-conformity-badge';
 
 @Component({
   selector: 'app-keys-list',
@@ -38,6 +39,7 @@ import {
     Select,
     FormsModule,
     DebouncedPInputComponent,
+    KeyConformityBadge,
   ],
   templateUrl: './keys-list.html',
   styleUrl: './keys-list.css',

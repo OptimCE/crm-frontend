@@ -39,6 +39,13 @@
   color: var(--p-surface-600, #4a5a4c);
 }
 
+.result-state--outdated {
+  margin-bottom: 1rem;
+  background-color: var(--p-orange-50, #fff7ed);
+  border: 1px solid var(--p-orange-200, #fed7aa);
+  color: var(--p-orange-800, #9a3412);
+}
+
 /* ------------------------------------------------------------------ */
 /* Headline metric cards                                               */
 /* ------------------------------------------------------------------ */

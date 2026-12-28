@@ -52,7 +52,7 @@
       },
       "id": "key-update__btn--add-iteration",
       "target": "key-update__btn--add-iteration",
-      "text": "Cliquez sur « Ajouter une itération » : la grille initialise un nouveau bloc avec un premier consommateur prêt à être édité.",
+      "text": "Cliquez sur « Ajouter une itération à parts fixes » : la grille initialise un nouveau bloc avec un premier consommateur prêt à être édité.",
       "title": "Ajouter une itération"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "key-update__grid--data",
       "target": "key-update__grid--data",
-      "text": "Saisissez 70% de l'énergie pour cette itération, nommez les trois consommateurs (Cons1, Cons2, Cons3) et fixez manuellement la répartition 40/40/20.",
+      "text": "Nommez les trois consommateurs (Cons1, Cons2, Cons3) et fixez la répartition 40/40/20. C'est une clé fixe spécifique : elle est standard, tant que le total fait 100 %.",
       "title": "Configurer l'itération"
     },
     {
@@ -88,32 +88,33 @@
       },
       "id": "key-update__btn--add-prorata-iteration",
       "target": "key-update__btn--add-prorata-iteration",
-      "text": "Cliquez sur « Ajouter une itération prorata » : les noms des consommateurs sont repris automatiquement et les pourcentages seront calculés selon la consommation réelle.",
+      "text": "Cliquez sur « Ajouter une itération prorata » : les noms des consommateurs sont repris automatiquement et l'énergie qui reste après la première itération est partagée selon la consommation réelle.",
       "title": "Ajouter une itération prorata"
     },
     {
       "advance": {
-        "on": "input"
+        "on": "manual"
+      },
+      "id": "key-conformity",
+      "target": "key-conformity",
+      "targetClick": "next",
+      "text": "Sous la grille, OptimCE indique si la clé est standard, non standard ou invalide, avec toutes les raisons. Une clé non standard peut être enregistrée, mais elle doit être décrite dans une annexe du formulaire de partage et le GRD peut la refuser. Une clé invalide ne peut pas être enregistrée.",
+      "title": "Lire le statut de la clé"
+    },
+    {
+      "advance": {
+        "on": "click"
+      },
+      "id": "key-update__btn--advanced",
+      "target": "key-update__btn--advanced",
+      "text": "Les options avancées affichent la part de l'énergie encore disponible que chaque itération répartit. Laissez-la à 100 % : une autre valeur rend la clé non standard.",
+      "title": "Pourcentage d'injection"
+    },
+    {
+      "advance": {
+        "on": "manual"
       },
       "id": "key-update__grid--data-2",
-      "target": "key-update__grid--data",
-      "text": "Saisissez 30% comme pondération de la deuxième itération afin que la somme des deux itérations atteigne 100% de l'énergie.",
-      "title": "Définir la pondération"
-    },
-    {
-      "advance": {
-        "on": "manual"
-      },
-      "id": "iteration-2-is-recalculated",
-      "target": null,
-      "text": "Dès que la pondération est validée (touche Entrée ou clic ailleurs), toute la deuxième itération est recalculée automatiquement selon le mode prorata.",
-      "title": "Itération recalculée"
-    },
-    {
-      "advance": {
-        "on": "manual"
-      },
-      "id": "key-update__grid--data-3",
       "target": "key-update__grid--data",
       "targetClick": "next",
       "text": "Parcourez la grille complète pour vérifier les itérations, les noms et les pourcentages avant d'enregistrer la clé.",

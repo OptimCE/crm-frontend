@@ -1,5 +1,6 @@
 import { Sort } from './query.dtos';
 import { IncompleteMeterDTO, PreviewBlockerDTO } from './crm_data_source.dtos';
+import { ColumnMappingDTO } from '../utils/canonical-consumption';
 
 /** Mirrors the simulation-key microservice's SimulationStatus (IntEnum). */
 export enum SimulationStatus {
@@ -53,10 +54,29 @@ export interface SimulationKeyResultDTO {
   iterations: SimulationIterationResultDTO[];
 }
 
-/** Full view of a simulation: scalar result tree + time-series availability. */
-export interface SimulationDetailDTO extends SimulationPartialDTO {
+/**
+ * What a run says of the file it was given, for both services.
+ *
+ * The last three are absent from a service older than the column mapping, and
+ * null for a run on the CRM's data.
+ */
+export interface FileRunOutcomeDTO {
+  /** The technical detail of a failure, in English. */
   error_message: string | null;
+  /** Why the file could not be used (`FILE_*`); null for any other failure. */
+  error_code?: string | null;
+  error_params?: Record<string, unknown> | null;
+  column_mapping?: ColumnMappingDTO | null;
+}
+
+/** Full view of a simulation: scalar result tree + time-series availability. */
+export interface SimulationDetailDTO extends SimulationPartialDTO, FileRunOutcomeDTO {
   has_timeseries: boolean;
+  /**
+   * The result comes from the former calculation method, and a new run would give other
+   * figures. Absent from a service older than the correction.
+   */
+  outdated_calculation?: boolean;
   key_result: SimulationKeyResultDTO | null;
 }
 
@@ -108,11 +128,14 @@ export interface SimulationQuery {
   sort_status?: Sort;
 }
 
+/** Start a simulation from an uploaded file, read and matched beforehand. */
 export interface CreateSimulationPayload {
+  /** The canonical CSV (see `ConsumptionFileService.normalize`). */
   file: File;
   name: string;
   idKey: number;
-  injectionName: string;
+  /** One column per participant of the key, and the production ones. */
+  columnMapping: ColumnMappingDTO;
 }
 
 export interface CreateSimulationResponse {
@@ -123,7 +146,7 @@ export interface CreateSimulationResponse {
 /**
  * Start a simulation from the meter readings already in OptimCE.
  *
- * No `file` and no `injectionName`. The key's participant names must be the
+ * No `file` and no `columnMapping`. The key's participant names must be the
  * EANs of meters that have readings in the period — the preview is where the
  * manager finds out whether they are.
  */

@@ -40,15 +40,6 @@
     },
     {
       "advance": {
-        "on": "input"
-      },
-      "id": "simulation-hub__input--injection-name",
-      "target": "simulation-hub__input--injection-name",
-      "text": "Geben Sie den Namen der Spalte in Ihrer Datendatei ein, die die erzeugte Energie enthält.",
-      "title": "Name der Einspeisung"
-    },
-    {
-      "advance": {
         "on": "manual"
       },
       "id": "simulation-hub__dropzone",

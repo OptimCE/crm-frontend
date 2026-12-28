@@ -1,5 +1,14 @@
-import { Component, computed, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Button } from 'primeng/button';
@@ -7,14 +16,26 @@ import { InputText } from 'primeng/inputtext';
 import { DatePicker } from 'primeng/datepicker';
 import { RadioButton } from 'primeng/radiobutton';
 import { Select } from 'primeng/select';
-import { debounceTime, distinctUntilChanged, map, Observable } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  map,
+  Observable,
+  of,
+  startWith,
+  switchMap,
+} from 'rxjs';
 
 import { ApiResponse } from '../../../../../../core/dtos/api.response';
 import { extractApiErrorMessage } from '../../../../../../shared/utils/api-error.utils';
 import { VALIDATION_TYPE } from '../../../../../../core/dtos/notification';
 import { ErrorHandlerComponent } from '../../../../../../shared/components/error.handler/error.handler.component';
 import { FormErrorSummaryComponent } from '../../../../../../shared/components/summary-error.handler/summary-error.handler.component';
-import { KeyPartialDTO } from '../../../../../../shared/dtos/key.dtos';
+import { KeyConformity } from '../../../../../../shared/components/key-conformity/key-conformity';
+import { KeyConformityBadge } from '../../../../../../shared/components/key-conformity/key-conformity-badge';
+import { KeyConformityDTO, KeyPartialDTO } from '../../../../../../shared/dtos/key.dtos';
 import {
   CreateSimulationPayload,
   CreateSimulationResponse,
@@ -31,9 +52,12 @@ import { KeyService } from '../../../../../../shared/services/key.service';
 import { SimulationService } from '../../../../../../shared/services/simulation.service';
 import { ErrorMessageHandler } from '../../../../../../shared/services-ui/error.message.handler';
 import { SnackbarNotification } from '../../../../../../shared/services-ui/snackbar.notifcation.service';
-import { ErrorAdded, ErrorSummaryAdded } from '../../../../../../shared/types/error.types';
+import { ErrorSummaryAdded } from '../../../../../../shared/types/error.types';
+import {
+  ConsumptionFileSelection,
+  ConsumptionFileSource,
+} from '../../../../components/consumption-file-source/consumption-file-source';
 
-const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 // Allocation keys rarely number in the hundreds per community; load a generous
 // page and rely on the picker's filter rather than paging the dropdown.
 const KEYS_PAGE_SIZE = 200;
@@ -50,6 +74,7 @@ interface KeyOption {
   label: string;
   value: number;
   description: string;
+  conformity?: KeyConformityDTO;
 }
 
 interface SharingOperationOption {
@@ -77,7 +102,10 @@ interface CrmSelection {
     Select,
     ErrorHandlerComponent,
     FormErrorSummaryComponent,
+    ConsumptionFileSource,
     CrmDataPreview,
+    KeyConformity,
+    KeyConformityBadge,
   ],
   templateUrl: './simulation-start-panel.html',
   styleUrl: './simulation-start-panel.css',
@@ -100,7 +128,12 @@ export class SimulationStartPanel implements OnInit {
   readonly keysError = signal<boolean>(false);
 
   readonly keyOptions = computed<KeyOption[]>(() =>
-    this.keys().map((key) => ({ label: key.name, value: key.id, description: key.description })),
+    this.keys().map((key) => ({
+      label: key.name,
+      value: key.id,
+      description: key.description,
+      conformity: key.conformity,
+    })),
   );
 
   // ----- form ------------------------------------------------------------
@@ -110,15 +143,12 @@ export class SimulationStartPanel implements OnInit {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(1)],
     }),
-    injectionName: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(1)],
-    }),
-    file: new FormControl<File | null>(null, Validators.required),
+    // Set once the file is read AND its columns are matched with the key.
+    file: new FormControl<ConsumptionFileSelection | null>(null, Validators.required),
 
     // ----- input source ---------------------------------------------------
     // 'file' keeps the historical behaviour and stays the default. Switching to
-    // 'crm' moves the required-ness from file/injectionName onto the operation
+    // 'crm' moves the required-ness from the file onto the operation
     // and period, via applySourceValidators() — leaving a hidden control
     // required is the classic way to end up with a submit button that silently
     // does nothing.
@@ -128,9 +158,28 @@ export class SimulationStartPanel implements OnInit {
     periodEnd: new FormControl<Date | null>(null),
   });
 
-  /** Mirrors `form.controls.file` purely for the dropzone display. */
-  readonly file = signal<File | null>(null);
   readonly submitting = signal<boolean>(false);
+
+  // ----- file source -----------------------------------------------------
+  private readonly fileSource = viewChild(ConsumptionFileSource);
+  private readonly fileSelection = signal<ConsumptionFileSelection | null>(null);
+  readonly hasFiles = signal<boolean>(false);
+
+  private readonly selectedKey = signal<number | null>(null);
+
+  /** Whether the selected key is standard. Null when none is, or the backend does not say. */
+  readonly keyConformity = computed(
+    () => this.keys().find(({ id }) => id === this.selectedKey())?.conformity ?? null,
+  );
+
+  /** An invalid key has no meaningful result. A non-standard one does. */
+  readonly keyInvalid = computed(() => this.keyConformity()?.status === 'INVALID');
+
+  /** The names in the key, to match with the file's columns; null before they are known. */
+  readonly participants = signal<string[] | null>(null);
+
+  /** Files are there, but unread, refused, or with columns still to match. */
+  readonly filePending = computed(() => this.hasFiles() && !this.fileSelection());
 
   // ----- CRM data source -------------------------------------------------
   readonly inputSource = signal<InputSourceChoice>('file');
@@ -171,25 +220,31 @@ export class SimulationStartPanel implements OnInit {
         takeUntilDestroyed(),
       )
       .subscribe(() => this.requestPreview());
+
+    this.form.controls.idKey.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((idKey) => this.selectedKey.set(idKey));
+    // Only a file is matched with the key. Waiting, rather than clearing, while the
+    // CRM source is shown keeps the matching for when the manager comes back.
+    toObservable(computed(() => ({ idKey: this.selectedKey(), waiting: this.usingCrmSource() })))
+      .pipe(
+        filter(({ waiting }) => !waiting),
+        map(({ idKey }) => idKey),
+        distinctUntilChanged(),
+        switchMap((idKey) => this.participantsOf(idKey)),
+        takeUntilDestroyed(),
+      )
+      .subscribe((participants) => this.participants.set(participants));
   }
 
   // Friendly field names for the error summary (i18n keys are translated by the component).
   readonly summaryLabels: Record<string, string> = {
     idKey: 'SIMULATION_HUB.KEY_LABEL',
     simulationName: 'SIMULATION_HUB.SIMULATION_NAME_LABEL',
-    injectionName: 'SIMULATION_HUB.INJECTION_NAME_LABEL',
-    file: 'SIMULATION_HUB.FILE_LABEL',
+    file: 'CONSUMPTION_FILE.LABEL',
     idSharingOperation: 'CRM_DATA_SOURCE.OPERATION_LABEL',
     periodStart: 'CRM_DATA_SOURCE.PERIOD_START_LABEL',
     periodEnd: 'CRM_DATA_SOURCE.PERIOD_END_LABEL',
-  };
-
-  // Per-field error messages for the file dropzone (size/type/required).
-  readonly fileErrors: ErrorAdded = {
-    required: () => this.translate.instant('SIMULATION_HUB.ERRORS.FILE_REQUIRED') as string,
-    fileEmpty: () => this.translate.instant('SIMULATION_HUB.ERRORS.FILE_EMPTY') as string,
-    fileTooLarge: () => this.translate.instant('SIMULATION_HUB.ERRORS.FILE_TOO_LARGE') as string,
-    fileType: () => this.translate.instant('SIMULATION_HUB.ERRORS.FILE_TYPE') as string,
   };
 
   // Named messages for the summary so each missing field is identifiable.
@@ -204,9 +259,6 @@ export class SimulationStartPanel implements OnInit {
         requiredLength: params['requiredLength'],
         actualLength: params['actualLength'],
       }) as string,
-    fileEmpty: () => this.translate.instant('SIMULATION_HUB.ERRORS.FILE_EMPTY') as string,
-    fileTooLarge: () => this.translate.instant('SIMULATION_HUB.ERRORS.FILE_TOO_LARGE') as string,
-    fileType: () => this.translate.instant('SIMULATION_HUB.ERRORS.FILE_TYPE') as string,
   };
 
   ngOnInit(): void {
@@ -257,23 +309,21 @@ export class SimulationStartPanel implements OnInit {
    * would do the same after switching back.
    */
   private applySourceValidators(source: InputSourceChoice): void {
-    const { file, injectionName, idSharingOperation, periodStart, periodEnd } = this.form.controls;
+    const { file, idSharingOperation, periodStart, periodEnd } = this.form.controls;
 
     if (source === 'crm') {
       file.clearValidators();
-      injectionName.clearValidators();
       idSharingOperation.setValidators(Validators.required);
       periodStart.setValidators(Validators.required);
       periodEnd.setValidators(Validators.required);
     } else {
       file.setValidators(Validators.required);
-      injectionName.setValidators([Validators.required, Validators.minLength(1)]);
       idSharingOperation.clearValidators();
       periodStart.clearValidators();
       periodEnd.clearValidators();
     }
 
-    for (const control of [file, injectionName, idSharingOperation, periodStart, periodEnd]) {
+    for (const control of [file, idSharingOperation, periodStart, periodEnd]) {
       control.updateValueAndValidity({ emitEvent: false });
     }
   }
@@ -397,74 +447,38 @@ export class SimulationStartPanel implements OnInit {
       });
   }
 
-  // ----- file picker -----------------------------------------------------
+  // ----- file source -----------------------------------------------------
 
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.applyFile(file);
-    input.value = '';
+  /** The names in a key: they are what the file's columns are matched with. */
+  private participantsOf(idKey: number | null): Observable<string[] | null> {
+    if (idKey === null) return of(null);
+    return this.keyService.getKey(idKey).pipe(
+      map(({ data }): string[] | null => {
+        if (typeof data === 'string') return null;
+        const names = data.iterations.flatMap(({ consumers }) => consumers.map((c) => c.name));
+        return [...new Set(names)];
+      }),
+      catchError((error: unknown) => {
+        this.handleApiError(error);
+        return of(null);
+      }),
+      // Never match a file with the names of the key selected before.
+      startWith<string[] | null>(null),
+    );
   }
 
-  onFileDropped(event: DragEvent): void {
-    event.preventDefault();
-    const file = event.dataTransfer?.files?.[0] ?? null;
-    this.applyFile(file);
-  }
-
-  onDragOver(event: DragEvent): void {
-    event.preventDefault();
-  }
-
-  private applyFile(file: File | null): void {
-    const control = this.form.controls.file;
-    if (!file) {
-      this.file.set(null);
-      control.setValue(null);
-      return;
-    }
-    if (file.size === 0) {
-      this.rejectFile('fileEmpty');
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      this.rejectFile('fileTooLarge');
-      return;
-    }
-    const lower = file.name.toLowerCase();
-    if (!lower.endsWith('.csv') && !lower.endsWith('.xlsx') && !lower.endsWith('.xls')) {
-      this.rejectFile('fileType');
-      return;
-    }
-    this.file.set(file);
-    control.setValue(file);
-  }
-
-  /** Clears the file value and surfaces a custom validation error on the control. */
-  private rejectFile(errorKey: 'fileEmpty' | 'fileTooLarge' | 'fileType'): void {
-    const control = this.form.controls.file;
-    this.file.set(null);
-    control.setValue(null);
-    control.setErrors({ [errorKey]: true });
-    control.markAsTouched();
-  }
-
-  clearFile(): void {
-    this.file.set(null);
-    this.form.controls.file.setValue(null);
-  }
-
-  formatFileSize(size: number): string {
-    if (size < 1024) return `${size} B`;
-    if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-    return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+  onFileSelection(selection: ConsumptionFileSelection | null): void {
+    this.fileSelection.set(selection);
+    // Silent when nothing is usable: the file source says why, and the summary
+    // of a form just launched must not ask for a file again.
+    this.form.controls.file.setValue(selection, { emitEvent: selection !== null });
   }
 
   // ----- submit ----------------------------------------------------------
 
   submit(): void {
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.keyInvalid()) return;
 
     const raw = this.form.getRawValue();
 
@@ -485,11 +499,12 @@ export class SimulationStartPanel implements OnInit {
       return;
     }
 
+    const { file, mapping } = raw.file as ConsumptionFileSelection;
     const payload: CreateSimulationPayload = {
-      file: raw.file as File,
+      file,
       name: raw.simulationName,
       idKey: raw.idKey as number,
-      injectionName: raw.injectionName,
+      columnMapping: mapping,
     };
     this.startRun(this.simulationService.startSimulation(payload));
   }
@@ -508,11 +523,11 @@ export class SimulationStartPanel implements OnInit {
         // fields. The source choice, operation and period are deliberately kept
         // — re-running the same period against another key is the common next
         // step, and re-picking all three would be busywork.
-        this.form.patchValue(
-          { idKey: null, simulationName: '', injectionName: '', file: null },
-          { emitEvent: false },
-        );
-        this.file.set(null);
+        this.form.controls.idKey.reset(null, { emitEvent: false });
+        this.form.controls.simulationName.reset('', { emitEvent: false });
+        this.form.controls.file.reset(null, { emitEvent: false });
+        this.selectedKey.set(null);
+        this.fileSource()?.clear();
         this.crmPreview.set(null);
         this.launched.emit();
       },

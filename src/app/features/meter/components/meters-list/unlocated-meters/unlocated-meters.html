@@ -32,8 +32,13 @@
           >
             <span class="block text-sm font-medium">{{ meter.EAN }}</span>
             <span class="block text-xs text-surface-500">
-              {{ meter.address.street }} {{ meter.address.number }}, {{ meter.address.postcode }}
-              {{ meter.address.city }}
+              <!-- A meter recorded without an address is in the queue too: it is not on the map. -->
+              @if (meter.address; as address) {
+                {{ address.street }} {{ address.number }}, {{ address.postcode }}
+                {{ address.city }}
+              } @else {
+                {{ 'METER.LIST.NO_ADDRESS' | translate }}
+              }
             </span>
           </button>
         }

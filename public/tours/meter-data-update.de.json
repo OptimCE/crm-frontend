@@ -97,7 +97,7 @@
       },
       "id": "meter-data-update__select--grd",
       "target": "meter-data-update__select--grd",
-      "text": "Wählen Sie im Feld „Netzbetreiber“ den Verteilnetzbetreiber aus, an den der Zähler angeschlossen ist. Dieses Feld ist erforderlich, um die neue Konfiguration zu bestätigen.",
+      "text": "Wählen Sie im Feld „Netzbetreiber“ den Verteilnetzbetreiber aus, an den der Zähler angeschlossen ist. Bleibt es leer, wird es auf der Zählerseite als zu ergänzen gemeldet.",
       "title": "Netzbetreiber auswählen"
     },
     {

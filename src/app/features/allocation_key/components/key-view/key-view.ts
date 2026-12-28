@@ -17,10 +17,23 @@ import { KeyTableRow } from '../../../../shared/types/key.types';
 import { extractApiErrorMessage } from '../../../../shared/utils/api-error.utils';
 import { BackArrow } from '../../../../layout/back-arrow/back-arrow';
 import { LocaleService } from '../../../../core/services/language/locale.service';
+import { KeyConformity } from '../../../../shared/components/key-conformity/key-conformity';
+import { KeyConformityBadge } from '../../../../shared/components/key-conformity/key-conformity-badge';
+import { injectionShares } from '../../../../shared/utils/injection-share.utils';
 @Component({
   selector: 'app-key-view',
   standalone: true,
-  imports: [Button, Card, Skeleton, SlicePipe, AgGridAngular, TranslatePipe, BackArrow],
+  imports: [
+    Button,
+    Card,
+    Skeleton,
+    SlicePipe,
+    AgGridAngular,
+    TranslatePipe,
+    BackArrow,
+    KeyConformity,
+    KeyConformityBadge,
+  ],
   templateUrl: './key-view.html',
   styleUrl: './key-view.css',
 })
@@ -87,7 +100,7 @@ export class KeyView implements OnInit {
     ) {
       KeyView.lastNumberCellStyleNumber = params.node.data.number;
     }
-    return this.colorGradient[KeyView.lastNumberCellStyleNumber - 1];
+    return this.colorGradient[(KeyView.lastNumberCellStyleNumber - 1) % this.colorGradient.length];
   }
 
   formatData(): KeyTableRow[] {
@@ -96,7 +109,10 @@ export class KeyView implements OnInit {
     const key = this.key();
     const locale = this.locale();
     if (key && key.iterations) {
-      key.iterations.forEach((iteration) => {
+      const injection = injectionShares(
+        key.iterations.map((iteration) => iteration.energy_allocated_percentage),
+      );
+      key.iterations.forEach((iteration, index) => {
         alreadyAdded = false;
         iteration.consumers.forEach((consumer) => {
           let vp_percentage = formatPercent(consumer.energy_allocated_percentage, locale, '1.2-2');
@@ -111,7 +127,7 @@ export class KeyView implements OnInit {
           } else {
             formattedData.push({
               number: iteration.number,
-              va_percentage: formatPercent(iteration.energy_allocated_percentage, locale, '1.2-2'),
+              va_percentage: formatPercent(injection[index], locale, '1.2-2'),
               name: consumer.name,
               vp_percentage: vp_percentage,
             });

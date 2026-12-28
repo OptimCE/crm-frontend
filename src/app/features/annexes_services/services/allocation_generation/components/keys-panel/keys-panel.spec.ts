@@ -1,6 +1,6 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
+import { LangChangeEvent, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { createGrid, GridApi, IHeaderComp } from 'ag-grid-community';
 import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
@@ -9,6 +9,7 @@ import {
   AllocationKeyDetailDTO,
   AllocationKeyPartialDTO,
 } from '../../../../../../shared/dtos/allocation_generation.dtos';
+import { KeyConformityDTO } from '../../../../../../shared/dtos/key.dtos';
 import { HeaderWithHelper } from '../../../../../allocation_key/components/key-view/header-with-helper/header-with-helper';
 import { registerAllocationGenerationAgGridModules } from '../../ag-grid-setup';
 import { KeysPanel } from './keys-panel';
@@ -214,7 +215,8 @@ describe('KeysPanel', () => {
       expect(rows[1].number).toBeUndefined();
       expect(rows[1].va_percentage).toBeUndefined();
       expect(rows[2].number).toBe(2);
-      expect(rows[2].va_percentage).toBe('25.00%');
+      // A quarter of the injection is half of what the first iteration held back.
+      expect(rows[2].va_percentage).toBe('50.00%');
     });
 
     it('should format consumer percentages and use the prorata label for -1', async () => {
@@ -353,5 +355,68 @@ describe('KeysPanel', () => {
         .flatMap((def) => TOOLTIP_MODULE_PROPS.filter((prop) => prop in def));
       expect(tooltipProps).toEqual([]);
     });
+  });
+});
+
+describe('KeysPanel, as rendered', () => {
+  const NON_STANDARD: KeyConformityDTO = {
+    status: 'NON_STANDARD',
+    regulator: 'BE-WAL-CWAPE',
+    reasons: [
+      {
+        code: 'INJECTION_NOT_FULL',
+        severity: 'NON_STANDARD',
+        iteration: 1,
+        params: { share: 0.5 },
+      },
+      { code: 'SPECIFIC_SHARES_DIFFER', severity: 'NON_STANDARD', iteration: 2 },
+    ],
+    iterations: [],
+  };
+
+  async function render(
+    conformity: KeyConformityDTO | null | undefined,
+    expanded = false,
+  ): Promise<HTMLElement> {
+    registerAllocationGenerationAgGridModules();
+    TestBed.configureTestingModule({ imports: [KeysPanel, TranslateModule.forRoot()] });
+    const fixture = TestBed.createComponent(KeysPanel);
+    fixture.componentRef.setInput('key', buildKey());
+    fixture.componentRef.setInput('expanded', expanded);
+    fixture.componentRef.setInput('conformity', conformity);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const find = <T extends Element>(host: HTMLElement, id: string): T | null =>
+    host.querySelector<T>(`[data-testid="${id}"]`);
+  const saveButton = (host: HTMLElement): HTMLButtonElement | null | undefined =>
+    find(host, 'key-row__btn--save--1')?.querySelector('button');
+
+  it('says in the row that the key is not standard, and lets it be saved', async () => {
+    const host = await render(NON_STANDARD);
+    expect(find(host, 'key-row__conformity--1')?.getAttribute('data-status')).toBe('NON_STANDARD');
+    expect(find(host, 'key-conformity')).toBeNull();
+    expect(saveButton(host)?.disabled).toBe(false);
+  });
+
+  it('gives every reason once open', async () => {
+    const host = await render(NON_STANDARD, true);
+    expect(find(host, 'key-conformity__reasons')?.children).toHaveLength(2);
+  });
+
+  it('does not offer to save an invalid key', async () => {
+    const host = await render({ ...NON_STANDARD, status: 'INVALID' });
+    expect(saveButton(host)?.disabled).toBe(true);
+  });
+
+  it.each([
+    ['is still awaited', undefined, 'key-conformity__pending'],
+    ['cannot be had', null, 'key-conformity__unavailable'],
+  ])('stays usable when the status %s', async (_case, conformity, shown) => {
+    const host = await render(conformity, true);
+    expect(find(host, 'key-row__conformity--1')).toBeNull();
+    expect(find(host, shown)).not.toBeNull();
+    expect(saveButton(host)?.disabled).toBe(false);
   });
 });

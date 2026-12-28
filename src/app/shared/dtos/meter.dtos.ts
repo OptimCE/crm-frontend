@@ -18,6 +18,21 @@ import { SharingOperationPartialDTO } from './sharing_operation.dtos';
 export type GrdSource = 'auto' | 'manual';
 
 /**
+ * A field a meter still lacks, as the API names it in `missing_fields` (crm-backend,
+ * src/shared/meter/completeness.ts). None of them is required to create a meter; each is a warning.
+ * `address` and `meter_number` are on the meter; the others on its record in force (or, before the
+ * meter starts, its first one); the last three only for a producing meter.
+ */
+export type MeterMissingField =
+  | 'address'
+  | 'meter_number'
+  | 'grd'
+  | 'holder'
+  | 'injection_status'
+  | 'total_generating_capacity'
+  | 'production_chain';
+
+/**
  * Query parameters for filtering and paginating a list of meters.
  */
 export interface MeterPartialQuery extends PaginationQuery {
@@ -40,6 +55,8 @@ export interface MeterPartialQuery extends PaginationQuery {
   sharing_operation_id?: number;
   not_sharing_operation_id?: number;
   holder_id?: number;
+  /** Only the meters that lack a field (true), or only the complete ones (false). */
+  incomplete?: boolean;
 }
 
 /**
@@ -55,10 +72,13 @@ export interface MeterConsumptionQuery {
  */
 export interface PartialMeterDTO {
   EAN: string;
-  meter_number: string;
-  address: AddressDTO;
+  /** Null until somebody fills it in, like `address`. */
+  meter_number: string | null;
+  address: AddressDTO | null;
   holder?: MembersPartialDTO;
   status: MeterDataStatus;
+  /** The meter data record selected for this view, only while it has not started: what edits it. */
+  id_meter_data?: number;
   /**
    * Start date (`YYYY-MM-DD`) of the meter data record selected for this view.
    * In sharing-operation tabs, lets the UI tell whether the row is a future-only
@@ -75,6 +95,11 @@ export interface PartialMeterDTO {
    * extra `NONE` member that the backend expresses as `null`.
    */
   injection_status?: InjectionStatus | null;
+  /**
+   * The fields the meter lacks; empty when it is complete. Only on the manager's meters list:
+   * absent means "not evaluated", never "complete".
+   */
+  missing_fields?: MeterMissingField[];
 }
 
 /**
@@ -140,10 +165,11 @@ export function productionChainFromApi(chain: ProductionChain | null | undefined
  */
 export interface MetersDataDTO {
   id: number;
-  description: string;
-  sampling_power: number;
+  /** A field nobody filled in is `null`, never `""` or `0`. */
+  description: string | null;
+  sampling_power: number | null;
   status: MeterDataStatus;
-  amperage: number;
+  amperage: number | null;
   rate: MeterRate;
   client_type: ClientType;
   start_date: string;
@@ -152,10 +178,10 @@ export interface MetersDataDTO {
   injection_status: InjectionStatus | null;
   /** `null` = no production ("Aucun"); read it through {@link productionChainFromApi}. */
   production_chain: ProductionChain | null;
-  totalGenerating_capacity: number;
+  totalGenerating_capacity: number | null;
   member?: MembersPartialDTO;
-  /** Stable operator id ("ores", "fluvius-imewo", "elia"); a legacy name on older records. */
-  grd: string;
+  /** Stable operator id ("ores", "fluvius-imewo", "elia"); a legacy name on older records; null = unknown. */
+  grd: string | null;
   /** How `grd` was set: prefilled from the address, or chosen by hand. `null` = unknown. */
   grd_source?: GrdSource | null;
   /** belgian-dso-map version that prefilled `grd`, when `grd_source` is `auto`. */
@@ -168,15 +194,18 @@ export interface MetersDataDTO {
  */
 export interface MetersDTO {
   EAN: string;
-  meter_number: string;
-  address: AddressDTO;
+  /** Null until somebody fills it in, like `address` and `phases_number`. */
+  meter_number: string | null;
+  address: AddressDTO | null;
   holder?: MembersPartialDTO;
   tarif_group: TarifGroup;
-  phases_number: PhaseCategory;
+  phases_number: PhaseCategory | null;
   reading_frequency: ReadingFrequency;
   meter_data?: MetersDataDTO;
   meter_data_history?: MetersDataDTO[];
   futur_meter_data?: MetersDataDTO[];
+  /** The fields the meter lacks (manager's detail only); empty when it is complete. */
+  missing_fields?: MeterMissingField[];
 }
 
 /**
@@ -226,7 +255,8 @@ export interface MeterConsumptionDTO {
 }
 
 /**
- * DTO for creating or updating a MeterData configuration period.
+ * DTO for creating or updating a MeterData configuration period. An optional field left out is
+ * inherited from the previous record; sent `null`, it is empty in the new one.
  */
 export interface CreateMeterDataDTO {
   start_date: string;
@@ -239,14 +269,14 @@ export interface CreateMeterDataDTO {
 
   client_type: ClientType;
 
-  description?: string;
+  description?: string | null;
 
-  sampling_power?: number;
+  sampling_power?: number | null;
 
-  amperage?: number;
+  amperage?: number | null;
 
-  /** Stable operator id. Omitted on a PATCH = keep the previous one with its provenance. */
-  grd?: string;
+  /** Stable operator id. Omitted on a PATCH = keep the previous one with its provenance; null = none. */
+  grd?: string | null;
 
   /** Sent with `grd`: `auto` when the address lookup chose it and the user kept it. */
   grd_source?: GrdSource;
@@ -258,7 +288,7 @@ export interface CreateMeterDataDTO {
 
   production_chain?: ProductionChain;
 
-  total_generating_capacity?: number;
+  total_generating_capacity?: number | null;
 
   member_id?: number;
 
@@ -270,10 +300,12 @@ export interface CreateMeterDataDTO {
  */
 export interface CreateMeterDTO {
   EAN: string;
-  meter_number: string;
-  address: CreateAddressDTO;
+  /** Optional: absent or null is stored as NULL. */
+  meter_number?: string | null;
+  /** Optional, and whole (street, number, postcode, city) or absent. */
+  address?: CreateAddressDTO | null;
   tarif_group: TarifGroup;
-  phases_number: PhaseCategory;
+  phases_number?: PhaseCategory | null;
   reading_frequency: ReadingFrequency;
   initial_data: CreateMeterDataDTO;
 }
@@ -292,13 +324,75 @@ export interface PatchMeterDataDTO extends Omit<
   /** Omitted = unchanged; `null` = cleared ("Aucun"). See {@link productionChainForPatch}. */
   production_chain?: ProductionChain | null;
 }
+/**
+ * Body of `PUT /meters/`. Omitted = unchanged; `null` clears an optional field (meter number,
+ * address, phases). An address equal to the stored one keeps it.
+ */
 export interface UpdateMeterDTO {
   EAN: string;
-  meter_number: string;
-  address: CreateAddressDTO;
-  tarif_group: TarifGroup;
-  phases_number: PhaseCategory;
-  reading_frequency: ReadingFrequency;
+  meter_number?: string | null;
+  address?: CreateAddressDTO | null;
+  tarif_group?: TarifGroup;
+  phases_number?: PhaseCategory | null;
+  reading_frequency?: ReadingFrequency;
+}
+
+/**
+ * Body of `PATCH /meters/data/complete`: fills fields that are EMPTY on the meter and on its record in
+ * force, without creating a period. A field that already holds another value is refused, and so are
+ * the holder and the sharing operation (dated changes): send only what was empty.
+ */
+export interface CompleteMeterDataDTO {
+  EAN: string;
+  meter_number?: string;
+  address?: CreateAddressDTO;
+  phases_number?: PhaseCategory;
+  grd?: string;
+  grd_source?: GrdSource;
+  grd_data_version?: string;
+  injection_status?: InjectionStatus;
+  production_chain?: ProductionChain;
+  total_generating_capacity?: number;
+  sampling_power?: number;
+  amperage?: number;
+  description?: string;
+}
+
+/**
+ * Body of `PATCH /meters/data/future`: edits a record that has not started yet, in place, or
+ * corrects the start date of one that has (`start_date` alone, not after today).
+ * Omitted = unchanged; `null` = cleared, for the fields that may be empty.
+ */
+export interface UpdateFutureMeterDataDTO {
+  id_meter_data: number;
+  /** After the previous record's start and before the next one's; it may be in the past. */
+  start_date?: string;
+  end_date?: string | null;
+  status?: MeterDataStatus;
+  rate?: MeterRate;
+  client_type?: ClientType;
+  description?: string | null;
+  sampling_power?: number | null;
+  amperage?: number | null;
+  grd?: string | null;
+  grd_source?: GrdSource;
+  grd_data_version?: string;
+  injection_status?: InjectionStatus | null;
+  production_chain?: ProductionChain | null;
+  total_generating_capacity?: number | null;
+  member_id?: number | null;
+  sharing_operation_id?: number | null;
+}
+
+/** Every configuration record of a meter, oldest first. */
+export function meterRecords(
+  meter: Pick<MetersDTO, 'meter_data' | 'meter_data_history' | 'futur_meter_data'>,
+): MetersDataDTO[] {
+  return [
+    ...(meter.meter_data_history ?? []),
+    ...(meter.meter_data ? [meter.meter_data] : []),
+    ...(meter.futur_meter_data ?? []),
+  ].sort((a, b) => a.start_date.localeCompare(b.start_date));
 }
 
 export interface DeleteFutureMeterDataDTO {

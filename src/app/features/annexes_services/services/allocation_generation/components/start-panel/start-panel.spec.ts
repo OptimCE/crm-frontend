@@ -2,11 +2,14 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormRecord } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
 
 import {
   JsonSchemaObject,
   JsonSchemaProperty,
 } from '../../../../../../shared/dtos/allocation_generation.dtos';
+import { KeyConformityService } from '../../../../../../shared/services/key-conformity.service';
 import { StartPanel } from './start-panel';
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -27,6 +30,7 @@ function buildInputsForm(controls: Record<string, FormControl> = {}): FormGroup 
 describe('StartPanel', () => {
   let component: StartPanel;
   let fixture: ComponentFixture<StartPanel>;
+  const rules = vi.fn();
 
   async function createWith(schema: JsonSchemaObject, form: FormGroup): Promise<void> {
     fixture = TestBed.createComponent(StartPanel);
@@ -37,8 +41,10 @@ describe('StartPanel', () => {
   }
 
   beforeEach(async () => {
+    rules.mockReturnValue(of({ evaluated: true }));
     await TestBed.configureTestingModule({
       imports: [StartPanel, TranslateModule.forRoot()],
+      providers: [{ provide: KeyConformityService, useValue: { rules } }],
       schemas: [NO_ERRORS_SCHEMA],
     })
       .overrideComponent(StartPanel, { set: { template: '' } })
@@ -140,5 +146,65 @@ describe('StartPanel', () => {
         alpha: 7,
       });
     });
+  });
+});
+
+describe('StartPanel, as rendered', () => {
+  const schema = buildSchema(
+    {
+      iterations: { type: 'integer', title: 'Iterations', minimum: 1, maximum: 3 },
+      standard_only: { type: 'boolean', title: 'Standard keys only', description: 'Help' },
+      elitism: { type: 'number', title: 'Elitism', 'ui:section': 'advanced' },
+    },
+    ['iterations'],
+  );
+  let fixture: ComponentFixture<StartPanel>;
+  let form: FormGroup;
+
+  async function render(rules: unknown): Promise<HTMLElement> {
+    TestBed.configureTestingModule({
+      imports: [StartPanel, TranslateModule.forRoot()],
+      providers: [{ provide: KeyConformityService, useValue: { rules: () => of(rules) } }],
+    });
+    fixture = TestBed.createComponent(StartPanel);
+    form = new FormGroup({
+      iterations: new FormControl(2),
+      standard_only: new FormControl(true),
+      elitism: new FormControl(1),
+    });
+    fixture.componentRef.setInput('schema', schema);
+    fixture.componentRef.setInput('inputsForm', form);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const input = (host: HTMLElement, key: string): Element | null =>
+    host.querySelector(`[data-testid="algo-form__input--${key}"]`);
+
+  it('offers the option with a label that toggles it', async () => {
+    const host = await render({ evaluated: true });
+    const label = host.querySelector<HTMLLabelElement>('label[for="algo-form__standard_only"]');
+    expect(label?.textContent?.trim()).toBe('Standard keys only');
+    host.querySelector<HTMLInputElement>('#algo-form__standard_only')?.click();
+    expect(form.value).toEqual({ iterations: 2, standard_only: false, elitism: 1 });
+  });
+
+  it.each([
+    ['the regulator has no rules', { evaluated: false }, false],
+    ['the rules cannot be read', null, true],
+  ])('when %s', async (_case, rules, offered) => {
+    const host = await render(rules);
+    expect(input(host, 'standard_only') !== null).toBe(offered);
+    expect(input(host, 'iterations')).not.toBeNull();
+    // Hidden, it is still sent: the worker applies it only where there are rules.
+    expect((form.value as { standard_only: boolean }).standard_only).toBe(true);
+  });
+
+  it('renders the advanced options once opened', async () => {
+    const host = await render({ evaluated: true });
+    expect(input(host, 'elitism')).toBeNull();
+    fixture.componentInstance.toggleAdvanced();
+    await fixture.whenStable();
+    expect(input(host, 'elitism')).not.toBeNull();
   });
 });

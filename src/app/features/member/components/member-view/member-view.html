@@ -75,6 +75,13 @@
     <app-back-arrow [text]="'MEMBER.VIEW.BACK_TO_LIST' | translate" url="/members"></app-back-arrow>
 
     <div class="space-y-4 mt-3">
+      <app-missing-fields-banner
+        [fields]="missingFieldLabels()"
+        (complete)="completeRecord()"
+        class="block"
+        data-testid="member-view__banner--missing-fields"
+      />
+
       <!-- Hero Section -->
       <div
         class="member-hero rounded-xl border border-primary-100 p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4"
@@ -293,9 +300,18 @@
                         icon="pi pi-envelope"
                         size="small"
                         severity="success"
+                        [disabled]="!individual()!.email"
                         (click)="invite()"
                         data-testid="member-view__btn--invite"
                       />
+                      @if (!individual()!.email) {
+                        <span
+                          class="text-sm text-surface-500"
+                          data-testid="member-view__hint--invite-no-email"
+                        >
+                          {{ 'MEMBER.VIEW.INVITATIONS.NO_EMAIL_HINT' | translate }}
+                        </span>
+                      }
                     }
                     @case (InvitationStatus.PENDING) {
                       <p-tag
@@ -369,12 +385,9 @@
               <span class="field-label">
                 {{ 'MEMBER.VIEW.INFORMATIONS.ADDRESS.HOUSE' | translate }}
               </span>
-              @if (member()!.home_address) {
+              @if (member()!.home_address; as address) {
                 <div class="bg-surface-50 border border-surface-200 rounded-lg p-3 mt-1">
-                  <p
-                    class="m-0 text-sm text-surface-800"
-                    [innerHTML]="member()!.home_address | address"
-                  ></p>
+                  <p class="m-0 text-sm text-surface-800" [innerHTML]="address | address"></p>
                 </div>
               } @else {
                 <div class="flex items-center gap-2 mt-1">
@@ -387,12 +400,9 @@
               <span class="field-label">
                 {{ 'MEMBER.VIEW.INFORMATIONS.ADDRESS.BILLING' | translate }}
               </span>
-              @if (member()!.billing_address) {
+              @if (member()!.billing_address; as address) {
                 <div class="bg-surface-50 border border-surface-200 rounded-lg p-3 mt-1">
-                  <p
-                    class="m-0 text-sm text-surface-800"
-                    [innerHTML]="member()!.billing_address | address"
-                  ></p>
+                  <p class="m-0 text-sm text-surface-800" [innerHTML]="address | address"></p>
                 </div>
               } @else {
                 <div class="flex items-center gap-2 mt-1">
@@ -405,8 +415,9 @@
         </p-card>
       </div>
 
-      <!-- Manager / Guardianship Card (conditional) -->
-      @if (manager()) {
+      <!-- Manager / Guardianship card. A company always has one, even empty: it is where its user is
+           invited, and where a missing manager explains why nobody can be. -->
+      @if (manager() || legalEntity()) {
         <p-card styleClass="border-l-3 border-l-primary-400">
           <div class="flex items-center gap-2.5 mb-4">
             <i class="pi pi-users text-primary-500 text-lg"></i>
@@ -423,8 +434,8 @@
               <span class="field-label">
                 {{ 'MEMBER.VIEW.INFORMATIONS.SOCIAL_SECURITY_NUMBER_LABEL' | translate }}
               </span>
-              @if (manager()!.NRN) {
-                <span class="field-value">{{ manager()!.NRN }}</span>
+              @if (manager()?.NRN) {
+                <span class="field-value">{{ manager()?.NRN }}</span>
               } @else {
                 <span class="field-empty">--</span>
               }
@@ -433,8 +444,8 @@
               <span class="field-label">
                 {{ 'MEMBER.VIEW.INFORMATIONS.NAME_LABEL' | translate }}
               </span>
-              @if (manager()!.surname) {
-                <span class="field-value">{{ manager()!.surname }}</span>
+              @if (manager()?.surname) {
+                <span class="field-value">{{ manager()?.surname }}</span>
               } @else {
                 <span class="field-empty">--</span>
               }
@@ -443,8 +454,8 @@
               <span class="field-label">
                 {{ 'MEMBER.VIEW.INFORMATIONS.FIRST_NAME_LABEL' | translate }}
               </span>
-              @if (manager()!.name) {
-                <span class="field-value">{{ manager()!.name }}</span>
+              @if (manager()?.name) {
+                <span class="field-value">{{ manager()?.name }}</span>
               } @else {
                 <span class="field-empty">--</span>
               }
@@ -453,8 +464,8 @@
               <span class="field-label">
                 {{ 'MEMBER.VIEW.INFORMATIONS.PHONE_LABEL' | translate }}
               </span>
-              @if (manager()!.phone_number) {
-                <span class="field-value">{{ manager()!.phone_number }}</span>
+              @if (manager()?.phone_number) {
+                <span class="field-value">{{ manager()?.phone_number }}</span>
               } @else {
                 <span class="field-empty">--</span>
               }
@@ -463,8 +474,8 @@
               <span class="field-label">
                 {{ 'MEMBER.VIEW.INFORMATIONS.EMAIL_LABEL' | translate }}
               </span>
-              @if (manager()!.email) {
-                <span class="field-value">{{ manager()!.email }}</span>
+              @if (manager()?.email) {
+                <span class="field-value">{{ manager()?.email }}</span>
               } @else {
                 <span class="field-empty">--</span>
               }
@@ -486,9 +497,18 @@
                       icon="pi pi-envelope"
                       size="small"
                       severity="success"
+                      [disabled]="!manager()?.email"
                       (click)="invite(true)"
                       data-testid="member-view__btn--manager-invite"
                     />
+                    @if (!manager()?.email) {
+                      <span
+                        class="text-sm text-surface-500"
+                        data-testid="member-view__hint--manager-invite-no-email"
+                      >
+                        {{ 'MEMBER.VIEW.INVITATIONS.NO_MANAGER_HINT' | translate }}
+                      </span>
+                    }
                   }
                   @case (InvitationStatus.PENDING) {
                     <p-tag

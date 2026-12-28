@@ -7,6 +7,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { SharingOperationMetersList } from './sharing-operation-meters-list';
+import { RecordDateDialog } from '../../../../../shared/components/record-date-dialog/record-date-dialog';
 import { SharingOperationService } from '../../../../../shared/services/sharing_operation.service';
 import { SharingOperationMeterEventService } from '../sharing-operation.meter.subjet';
 import { ErrorMessageHandler } from '../../../../../shared/services-ui/error.message.handler';
@@ -24,6 +25,8 @@ import { DialogService } from 'primeng/dynamicdialog';
 import { Toast } from 'primeng/toast';
 import { AddressDTO } from '../../../../../shared/dtos/address.dtos';
 import { provideRegulatoryTesting } from '../../../../../shared/components/regulatory-badge/regulatory-testing';
+import { CommunityServicesStore } from '../../../../../core/services/community-services.store';
+import { RegulatoryStatusService } from '../../../../../shared/services/regulatory-status.service';
 
 function buildAddress(): AddressDTO {
   return {
@@ -68,6 +71,7 @@ describe('SharingOperationMetersList', () => {
   let routerSpy: { navigate: ReturnType<typeof vi.fn> };
   let confirmationServiceSpy: { confirm: ReturnType<typeof vi.fn> };
   let meterAddedSubject: Subject<void>;
+  let dialogServiceSpy: { open: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     sharingServiceSpy = {
@@ -79,6 +83,7 @@ describe('SharingOperationMetersList', () => {
     routerSpy = { navigate: vi.fn().mockResolvedValue(true) };
     confirmationServiceSpy = { confirm: vi.fn() };
     meterAddedSubject = new Subject<void>();
+    dialogServiceSpy = { open: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [SharingOperationMetersList, TranslateModule.forRoot()],
@@ -102,7 +107,7 @@ describe('SharingOperationMetersList', () => {
             { provide: ErrorMessageHandler, useValue: errorHandlerSpy },
             { provide: ConfirmationService, useValue: confirmationServiceSpy },
             { provide: MessageService, useValue: { add: vi.fn() } },
-            { provide: DialogService, useValue: {} },
+            { provide: DialogService, useValue: dialogServiceSpy },
           ],
           schemas: [NO_ERRORS_SCHEMA],
         },
@@ -586,6 +591,86 @@ describe('SharingOperationMetersList', () => {
       confirmCall.accept();
 
       expect(errorHandlerSpy.handleError).toHaveBeenCalledWith(message);
+    });
+  });
+
+  // ── openChangeDateDialog ──────────────────────────────────────────
+  describe('changing the date of a future row', () => {
+    const planned: PartialMeterDTO = {
+      ...buildMeter(),
+      id_meter_data: 42,
+      start_date: '2099-03-01',
+      end_date: '2099-05-31',
+    };
+    const stopPropagation = vi.fn();
+    const event = { stopPropagation } as unknown as Event;
+
+    function button(testId: string): Element | null {
+      return (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
+    }
+
+    it('is offered on the rows the backend says have not started, next to the deletion', async () => {
+      // The second one starts tomorrow for this browser, but has started by the backend's day:
+      // it names no record, so a button on it would open nothing.
+      component.metersPartialList.set([planned, { ...buildMeter(), start_date: '2099-01-01' }]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(button('op-meters-list__btn--change-date--0')).toBeTruthy();
+      expect(button('op-meters-list__btn--card-change-date--0')).toBeTruthy();
+      expect(button('op-meters-list__btn--hard-delete--0')).toBeTruthy();
+      expect(button('op-meters-list__btn--change-date--1')).toBeNull();
+      expect(button('op-meters-list__btn--hard-delete--1')).toBeNull();
+    });
+
+    it("warns of the row's own entry, read on its first day, not of today's stay", () => {
+      TestBed.inject(CommunityServicesStore).canReach = () => true;
+      const id_sharing_operation = component.id_sharing();
+      const status = vi.spyOn(TestBed.inject(RegulatoryStatusService), 'status').mockImplementation(
+        ({ date }) =>
+          of({
+            data: [
+              date === '2099-03-01'
+                ? { id_sharing_operation, regulatory_status: 2, valid_from: '2099-03-01' }
+                : { id_sharing_operation, regulatory_status: 6, valid_from: '2024-01-01' },
+            ],
+          }) as never,
+      );
+      dialogServiceSpy.open.mockReturnValue({ onClose: new Subject<unknown>() });
+
+      component.openChangeDateDialog(event, planned);
+
+      expect(status).toHaveBeenCalledWith(expect.objectContaining({ date: '2099-03-01' }));
+      const { data } = dialogServiceSpy.open.mock.calls[0][1] as { data: { notices: unknown } };
+      expect(data.notices).toEqual([
+        { key: 'METER.UPDATE_DATA.NOTIFIED_ENTRY_DATED', date: '2099-03-01' },
+      ]);
+    });
+
+    it('opens on the row, and reloads the list once it is saved', () => {
+      const onClose = new Subject<unknown>();
+      dialogServiceSpy.open.mockReturnValue({ onClose });
+
+      component.openChangeDateDialog(event, planned);
+
+      expect(stopPropagation).toHaveBeenCalled();
+      expect(dialogServiceSpy.open).toHaveBeenCalledWith(
+        RecordDateDialog,
+        expect.objectContaining({
+          data: {
+            ean: 'EAN001',
+            id_meter_data: 42,
+            start_date: '2099-03-01',
+            end_date: '2099-05-31',
+            notices: [],
+          },
+        }),
+      );
+      sharingServiceSpy.getSharingOperationMetersList.mockClear();
+      onClose.next(undefined);
+      expect(sharingServiceSpy.getSharingOperationMetersList).not.toHaveBeenCalled();
+      onClose.next(true);
+      expect(sharingServiceSpy.getSharingOperationMetersList).toHaveBeenCalled();
     });
   });
 

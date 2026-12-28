@@ -1,4 +1,7 @@
 <form [formGroup]="addressForm()" (submit)="submit()">
+  <p class="text-sm text-surface-500 mt-0 mb-3" data-testid="new-member-address__hint--optional">
+    {{ 'MEMBER.ADD.ADDRESS.OPTIONAL_HINT' | translate }}
+  </p>
   <h3 class="text-sm font-semibold text-surface-700 mb-3">
     {{ 'MEMBER.ADD.ADDRESS.HOUSE_ADDRESS_TITLE' | translate }}
   </h3>
@@ -12,7 +15,10 @@
   <div class="grid grid-cols-12 gap-x-4 gap-y-3">
     <div class="col-span-12 md:col-span-6 flex flex-col">
       <label for="home_address_street" class="field-label">
-        {{ 'METER.ADDRESS.STREET_NAME_LABEL' | translate }} *
+        {{ 'METER.ADDRESS.STREET_NAME_LABEL' | translate }}{{ requiredMark('home_address_street') }}
+        @if (isToComplete('home_address_street')) {
+          <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+        }
       </label>
       <input
         pInputText
@@ -20,13 +26,17 @@
         id="home_address_street"
         placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.STREET_NAME_LABEL' | translate }}"
         class="w-full"
+        [class.missing-field]="isToComplete('home_address_street')"
         data-testid="new-member-address__input--home-street"
       />
       <app-error-handler controlName="home_address_street" />
     </div>
     <div class="col-span-6 md:col-span-3 flex flex-col">
       <label for="home_address_number" class="field-label">
-        {{ 'METER.ADDRESS.NUMBER_LABEL' | translate }} *
+        {{ 'METER.ADDRESS.NUMBER_LABEL' | translate }}{{ requiredMark('home_address_number') }}
+        @if (isToComplete('home_address_number')) {
+          <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+        }
       </label>
       <input
         pInputText
@@ -34,6 +44,7 @@
         class="w-full"
         id="home_address_number"
         placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.NUMBER_LABEL' | translate }}"
+        [class.missing-field]="isToComplete('home_address_number')"
         data-testid="new-member-address__input--home-number"
       />
       <app-error-handler controlName="home_address_number" />
@@ -54,7 +65,11 @@
     </div>
     <div class="col-span-4 md:col-span-3 flex flex-col">
       <label for="home_address_postcode" class="field-label">
-        {{ 'METER.ADDRESS.POSTAL_CODE_LABEL' | translate }} *
+        {{ 'METER.ADDRESS.POSTAL_CODE_LABEL' | translate
+        }}{{ requiredMark('home_address_postcode') }}
+        @if (isToComplete('home_address_postcode')) {
+          <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+        }
       </label>
       <input
         pInputText
@@ -62,13 +77,17 @@
         class="w-full"
         id="home_address_postcode"
         placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.POSTAL_CODE_LABEL' | translate }}"
+        [class.missing-field]="isToComplete('home_address_postcode')"
         data-testid="new-member-address__input--home-postcode"
       />
       <app-error-handler controlName="home_address_postcode" />
     </div>
     <div class="col-span-8 md:col-span-9 flex flex-col">
       <label for="home_address_city" class="field-label">
-        {{ 'METER.ADDRESS.CITY_LABEL' | translate }} *
+        {{ 'METER.ADDRESS.CITY_LABEL' | translate }}{{ requiredMark('home_address_city') }}
+        @if (isToComplete('home_address_city')) {
+          <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+        }
       </label>
       <input
         pInputText
@@ -76,6 +95,7 @@
         class="w-full"
         id="home_address_city"
         placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.CITY_LABEL' | translate }}"
+        [class.missing-field]="isToComplete('home_address_city')"
         data-testid="new-member-address__input--home-city"
       />
       <app-error-handler controlName="home_address_city" />
@@ -110,7 +130,11 @@
       <div class="grid grid-cols-12 gap-x-4 gap-y-3">
         <div class="col-span-12 md:col-span-6 flex flex-col">
           <label for="billing_address_street" class="field-label">
-            {{ 'METER.ADDRESS.STREET_NAME_LABEL' | translate }} *
+            {{ 'METER.ADDRESS.STREET_NAME_LABEL' | translate
+            }}{{ requiredMark('billing_address_street') }}
+            @if (isToComplete('billing_address_street')) {
+              <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -118,13 +142,18 @@
             id="billing_address_street"
             placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.STREET_NAME_LABEL' | translate }}"
             class="w-full"
+            [class.missing-field]="isToComplete('billing_address_street')"
             data-testid="new-member-address__input--billing-street"
           />
           <app-error-handler controlName="billing_address_street" />
         </div>
         <div class="col-span-6 md:col-span-3 flex flex-col">
           <label for="billing_address_number" class="field-label">
-            {{ 'METER.ADDRESS.NUMBER_LABEL' | translate }} *
+            {{ 'METER.ADDRESS.NUMBER_LABEL' | translate
+            }}{{ requiredMark('billing_address_number') }}
+            @if (isToComplete('billing_address_number')) {
+              <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -132,6 +161,7 @@
             class="w-full"
             id="billing_address_number"
             placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.NUMBER_LABEL' | translate }}"
+            [class.missing-field]="isToComplete('billing_address_number')"
             data-testid="new-member-address__input--billing-number"
           />
           <app-error-handler controlName="billing_address_number" />
@@ -152,7 +182,11 @@
         </div>
         <div class="col-span-4 md:col-span-3 flex flex-col">
           <label for="billing_address_postcode" class="field-label">
-            {{ 'METER.ADDRESS.POSTAL_CODE_LABEL' | translate }} *
+            {{ 'METER.ADDRESS.POSTAL_CODE_LABEL' | translate
+            }}{{ requiredMark('billing_address_postcode') }}
+            @if (isToComplete('billing_address_postcode')) {
+              <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -160,13 +194,17 @@
             class="w-full"
             id="billing_address_postcode"
             placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.POSTAL_CODE_LABEL' | translate }}"
+            [class.missing-field]="isToComplete('billing_address_postcode')"
             data-testid="new-member-address__input--billing-postcode"
           />
           <app-error-handler controlName="billing_address_postcode" />
         </div>
         <div class="col-span-8 md:col-span-9 flex flex-col">
           <label for="billing_address_city" class="field-label">
-            {{ 'METER.ADDRESS.CITY_LABEL' | translate }} *
+            {{ 'METER.ADDRESS.CITY_LABEL' | translate }}{{ requiredMark('billing_address_city') }}
+            @if (isToComplete('billing_address_city')) {
+              <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -174,6 +212,7 @@
             class="w-full"
             id="billing_address_city"
             placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.CITY_LABEL' | translate }}"
+            [class.missing-field]="isToComplete('billing_address_city')"
             data-testid="new-member-address__input--billing-city"
           />
           <app-error-handler controlName="billing_address_city" />

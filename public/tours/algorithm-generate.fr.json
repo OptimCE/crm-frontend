@@ -43,18 +43,9 @@
       "advance": {
         "on": "input"
       },
-      "id": "algorithm-hub__input--injection-name",
-      "target": "algorithm-hub__input--injection-name",
-      "text": "Saisissez le nom de la colonne de votre fichier de données qui contient l'énergie produite.",
-      "title": "Nom de l'injection"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
       "id": "algo-form__input--iterations",
       "target": "algo-form__input--iterations",
-      "text": "Saisissez « 3 » dans le champ « Itérations ». Ce paramètre définit le nombre de solutions indépendantes calculées par l'algorithme génétique OLAGSA.",
+      "text": "Saisissez « 3 » dans le champ « Itérations » : chaque clé générée répartira l'énergie en trois itérations. L'option « Uniquement des clés standards », cochée par défaut, écarte les clés dont le GRD devrait étudier la faisabilité.",
       "title": "Définir le nombre d'itérations"
     },
     {

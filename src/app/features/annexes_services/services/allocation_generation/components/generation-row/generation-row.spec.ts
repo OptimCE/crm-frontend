@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import {
   AllocationKeyDetailDTO,
   AllocationKeyPartialDTO,
+  GenerationDetailDTO,
   GenerationPartialDTO,
   GenerationStatus,
 } from '../../../../../../shared/dtos/allocation_generation.dtos';
@@ -35,6 +36,7 @@ function buildExpandState(overrides: Partial<KeyExpandState> = {}): KeyExpandSta
     expandedKeyId: null,
     detailById: new Map(),
     loadingId: null,
+    conformityById: new Map(),
     ...overrides,
   };
 }
@@ -210,5 +212,49 @@ describe('GenerationRow', () => {
       expect(state.loadingId).toBeNull();
       expect(state.detailById.size).toBe(0);
     });
+  });
+});
+
+// ── Rendered: what the run says of its file ──────────────────────────
+
+describe('GenerationRow file outcome (rendered)', () => {
+  async function render(detail: Partial<GenerationDetailDTO> | undefined): Promise<HTMLElement> {
+    await TestBed.configureTestingModule({
+      imports: [GenerationRow, TranslateModule.forRoot()],
+    }).compileComponents();
+    const generation = buildGeneration({ status: detail?.status ?? GenerationStatus.FAILED });
+    const fixture = TestBed.createComponent(GenerationRow);
+    fixture.componentRef.setInput('generation', generation);
+    fixture.componentRef.setInput('expanded', true);
+    fixture.componentRef.setInput('keys', []);
+    fixture.componentRef.setInput(
+      'detail',
+      detail && { ...generation, error_message: null, ...detail },
+    );
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('should say why a failed run produced no key, instead of "maybe still running"', async () => {
+    const element = await render({
+      error_message: 'parse_failed: no data',
+      error_code: 'FILE_EMPTY',
+      column_mapping: { consumers: { Anne: 'consumption:1' }, injection: ['injection:2'] },
+    });
+    expect(element.textContent).toContain('ALGORITHM_HUB.FAILED_TITLE');
+    expect(element.textContent).toContain('CONSUMPTION_FILE.RUN_ERRORS.FILE_EMPTY');
+    expect(element.textContent).not.toContain('ALGORITHM_HUB.NO_KEYS_YET');
+    expect(element.querySelector('[data-testid="run-file-mapping"]')).not.toBeNull();
+  });
+
+  it('should say that the run failed even before its detail is known', async () => {
+    const element = await render(undefined);
+    expect(element.textContent).toContain('ALGORITHM_HUB.FAILED_TITLE');
+    expect(element.querySelector('[data-testid="run-file-mapping"]')).toBeNull();
+  });
+
+  it('should still wait for the keys of a pending run', async () => {
+    const element = await render({ status: GenerationStatus.PENDING });
+    expect(element.textContent).toContain('ALGORITHM_HUB.NO_KEYS_YET');
   });
 });

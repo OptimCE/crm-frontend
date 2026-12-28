@@ -37,3 +37,18 @@
     clip-path: inset(50%);
   }
 }
+
+/*
+  A field the record was opened to complete ("Compléter" on the member's page). The steps only set
+  the classes; the note beside the label says it in words, so that the colour is not alone to.
+*/
+:host ::ng-deep .missing-field {
+  border-color: var(--p-amber-500);
+  box-shadow: 0 0 0 1px var(--p-amber-500);
+}
+
+:host ::ng-deep .to-complete {
+  margin-left: 0.25rem;
+  color: var(--p-amber-700);
+  text-transform: none;
+}

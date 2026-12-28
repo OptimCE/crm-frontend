@@ -4,13 +4,31 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { vi } from 'vitest';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, NEVER, Observable, of, Subject } from 'rxjs';
 
 import { KeyCreationStepByStep } from './key-creation-step-by-step';
 import { BackArrow } from '../../../../../layout/back-arrow/back-arrow';
 import { EventBusService } from '../../../../../core/services/event_bus/eventbus.service';
 import { SnackbarNotification } from '../../../../../shared/services-ui/snackbar.notifcation.service';
 import { ERROR_TYPE } from '../../../../../core/dtos/notification';
+import {
+  ConformityStatus,
+  EvaluatedKeyDTO,
+  KeyRulesDTO,
+} from '../../../../../shared/dtos/key.dtos';
+import {
+  KeyConformityService,
+  LiveConformity,
+  NO_CONFORMITY,
+} from '../../../../../shared/services/key-conformity.service';
+
+const CWAPE_RULES: KeyRulesDTO = {
+  regulator: 'BE-WAL-CWAPE',
+  evaluated: true,
+  max_iterations: 3,
+  key_types: ['EGALITARIAN', 'SPECIFIC', 'PRORATA'],
+  reference: null,
+};
 
 @Component({ selector: 'app-back-arrow', standalone: true, template: '' })
 class BackArrowStub {
@@ -23,7 +41,12 @@ describe('KeyCreationStepByStep', () => {
   let fixture: ComponentFixture<KeyCreationStepByStep>;
   let eventBusSpy: { emit: ReturnType<typeof vi.fn> };
   let routerSpy: { navigate: ReturnType<typeof vi.fn> };
-  let translateSpy: { instant: ReturnType<typeof vi.fn> };
+  let translateSpy: Record<string, unknown>;
+  /** What the backend says of the key being described. */
+  let live: BehaviorSubject<LiveConformity>;
+  /** Every key handed over for evaluation. */
+  let drafts: (EvaluatedKeyDTO | null)[];
+  let rules: KeyRulesDTO | null;
   let snackbarSpy: { openSnackBar: ReturnType<typeof vi.fn> };
   let dialogServiceSpy: { open: ReturnType<typeof vi.fn> };
   let queryParams: Record<string, string>;
@@ -31,7 +54,14 @@ describe('KeyCreationStepByStep', () => {
   beforeEach(async () => {
     eventBusSpy = { emit: vi.fn() };
     routerSpy = { navigate: vi.fn().mockResolvedValue(true) };
-    translateSpy = { instant: vi.fn((key: string) => key) };
+    translateSpy = {
+      instant: vi.fn((key: string) => key),
+      onLangChange: NEVER,
+      getCurrentLang: (): string => 'fr',
+    };
+    live = new BehaviorSubject(NO_CONFORMITY);
+    drafts = [];
+    rules = CWAPE_RULES;
     snackbarSpy = { openSnackBar: vi.fn() };
     dialogServiceSpy = { open: vi.fn() };
     queryParams = {};
@@ -44,6 +74,16 @@ describe('KeyCreationStepByStep', () => {
         { provide: TranslateService, useValue: translateSpy },
         { provide: SnackbarNotification, useValue: snackbarSpy },
         { provide: DialogService, useValue: dialogServiceSpy },
+        {
+          provide: KeyConformityService,
+          useValue: {
+            live: (typed: Observable<EvaluatedKeyDTO | null>): Observable<LiveConformity> => {
+              typed.subscribe((draft) => drafts.push(draft));
+              return live;
+            },
+            rules: (): Observable<KeyRulesDTO | null> => of(rules),
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -92,11 +132,24 @@ describe('KeyCreationStepByStep', () => {
   function fillIterations(pairs: [number, number][]): void {
     // Ensure we have the right number of iteration forms
     while (component.formIterations().length < pairs.length) {
-      component.addIteration(component.formIterations().length);
+      component.addIteration();
     }
     pairs.forEach(([type, pct], i) => {
       component.formIterations()[i].patchValue({ type: String(type), inj_percentage: pct });
     });
+  }
+
+  function answer(status: ConformityStatus, pending = false): void {
+    live.next({
+      conformity: { status, regulator: 'BE-WAL-CWAPE', reasons: [], iterations: [] },
+      pending,
+      unavailable: false,
+    });
+  }
+
+  /** The stored injection of each iteration. */
+  function injection(): number[] {
+    return component.iterations.map((iteration) => iteration.energy_allocated_percentage);
   }
 
   // ── 1. Initialization ───────────────────────────────────────────────
@@ -239,32 +292,33 @@ describe('KeyCreationStepByStep', () => {
     });
 
     it('should set consumer percentages to -1 for prorata (type 1)', () => {
-      const iter = component.computeIteration(1, 50, 1);
+      const iter = component.computeIteration(1, 0.5, 1);
       iter.consumers.forEach((c) => {
         expect(c.energy_allocated_percentage).toBe(-1);
       });
     });
 
     it('should divide equally for egalitarian (type 2)', () => {
-      const iter = component.computeIteration(2, 60, 1);
+      const iter = component.computeIteration(2, 0.6, 1);
       iter.consumers.forEach((c) => {
         expect(c.energy_allocated_percentage).toBeCloseTo(1 / 3);
       });
     });
 
-    it('should convert inj_percentage to decimal fraction', () => {
-      const iter = component.computeIteration(1, 75, 1);
-      expect(iter.energy_allocated_percentage).toBeCloseTo(0.75);
+    it('should read the typed percentages for a fixed specific key (type 3), a blank one being 0 %', () => {
+      const iter = component.computeIteration(3, 1, 1, [60, null, 40]);
+      expect(iter.consumers.map((c) => c.energy_allocated_percentage)).toEqual([0.6, 0, 0.4]);
+      expect(iter.energy_allocated_percentage).toBe(1);
     });
 
     it('should deep copy consumers (no shared references)', () => {
-      const iter = component.computeIteration(2, 50, 1);
+      const iter = component.computeIteration(2, 0.5, 1);
       iter.consumers[0].name = 'MODIFIED';
       expect(component.consumers[0].name).not.toBe('MODIFIED');
     });
 
     it('should set the iteration number correctly', () => {
-      const iter = component.computeIteration(1, 50, 3);
+      const iter = component.computeIteration(1, 0.5, 3);
       expect(iter.number).toBe(3);
     });
   });
@@ -276,35 +330,116 @@ describe('KeyCreationStepByStep', () => {
       completeSecondStep(2);
     });
 
-    it('should add a new iteration form group', () => {
+    it('should add a new iteration form group, at 100 % of the injection', () => {
       expect(component.formIterations().length).toBe(1);
-      component.addIteration(1);
+      component.addIteration();
       expect(component.formIterations().length).toBe(2);
+      expect(component.formIterations()[1].getRawValue()).toMatchObject({ inj_percentage: 100 });
     });
 
-    it('should not exceed 3 iterations', () => {
-      component.addIteration(1);
-      component.addIteration(2);
-      // Now at 3
-      expect(component.formIterations().length).toBe(3);
-      component.addIteration(3);
+    it("should stop at the regulator's maximum", () => {
+      component.addIteration();
+      component.addIteration();
+      expect(component.canAddIteration()).toBe(false);
+      component.addIteration();
       expect(component.formIterations().length).toBe(3);
     });
   });
 
-  // ── 7. getSumOfIter ─────────────────────────────────────────────────
+  describe('rules of the regulator', () => {
+    it('should offer only the key types it allows, and no limit when it sets none', () => {
+      expect(component.typeOptions().map(({ type }) => type)).toEqual([
+        'PRORATA',
+        'EGALITARIAN',
+        'SPECIFIC',
+      ]);
 
-  describe('getSumOfIter', () => {
-    it('should return 0 when no iterations', () => {
-      expect(component.getSumOfIter()).toBe(0);
+      rules = { ...CWAPE_RULES, max_iterations: null, key_types: ['PRORATA'] };
+      component = TestBed.createComponent(KeyCreationStepByStep).componentInstance;
+      component.ngOnInit();
+      completeSecondStep(2);
+      for (let i = 0; i < 4; i++) component.addIteration();
+      expect(component.formIterations().length).toBe(5);
+      expect(component.typeOptions().map(({ type }) => type)).toEqual(['PRORATA']);
+    });
+  });
+
+  // ── 7. The key described by the iterations ──────────────────────────
+
+  describe('iterations', () => {
+    beforeEach(() => {
+      completeSecondStep(2);
     });
 
-    it('should sum energy_allocated_percentage across iterations', () => {
-      component.iterations = [
-        { id: -1, number: 1, consumers: [], energy_allocated_percentage: 0.4 },
-        { id: -1, number: 2, consumers: [], energy_allocated_percentage: 0.6 },
-      ];
-      expect(component.getSumOfIter()).toBeCloseTo(1.0);
+    it('should have the key evaluated as soon as each iteration has a type', () => {
+      expect(drafts.at(-1)).toBeNull();
+      fillIterations([[2, 100]]);
+      expect(drafts.at(-1)?.iterations).toMatchObject([
+        { number: 1, energy_allocated_percentage: 1 },
+      ]);
+
+      component.addIteration();
+      expect(drafts.at(-1)).toBeNull();
+      component.formIterations()[1].patchValue({ type: '1' });
+      expect(drafts.at(-1)?.iterations).toHaveLength(2);
+    });
+
+    it('should store equal then pro rata, both at 100 %, as 1 and 0', () => {
+      fillIterations([
+        [2, 100],
+        [1, 100],
+      ]);
+      expect(injection()).toEqual([1, 0]);
+    });
+
+    it('should store the shares of what is still in reserve as fractions of the whole', () => {
+      fillIterations([
+        [1, 60],
+        [1, 50],
+        [1, 100],
+      ]);
+      injection().forEach((share, index) => expect(share).toBeCloseTo([0.6, 0.2, 0.2][index]));
+    });
+
+    it('should leave nothing to choose once an iteration hands out everything', () => {
+      component.addIteration();
+      const [first, second] = component.formIterations();
+      expect(component.isSettled(first)).toBe(false);
+      expect(component.isSettled(second)).toBe(true);
+
+      first.patchValue({ inj_percentage: 60 });
+      expect(component.isSettled(second)).toBe(false);
+      second.patchValue({ inj_percentage: 50 });
+
+      first.patchValue({ inj_percentage: 100 });
+      expect(component.isSettled(second)).toBe(true);
+      expect(second.getRawValue()).toMatchObject({ inj_percentage: 100 });
+    });
+
+    it('should start a second fixed specific iteration from the percentages of the first', () => {
+      fillIterations([[3, 100]]);
+      component.sharesOf(component.formIterations()[0]).setValue([70, 30]);
+      component.addIteration();
+      component.formIterations()[1].patchValue({ type: '3' });
+      component.onTypeChange(1);
+
+      expect(
+        component.iterations.map((it) => it.consumers.map((c) => c.energy_allocated_percentage)),
+      ).toEqual([
+        [0.7, 0.3],
+        [0.7, 0.3],
+      ]);
+    });
+
+    it('should drop the percentages typed for participants that are replaced', () => {
+      fillIterations([[3, 100]]);
+      component.sharesOf(component.formIterations()[0]).setValue([70, 30]);
+      dialogServiceSpy.open.mockReturnValue({
+        onClose: of(['541448000000000001', '541448000000000002']),
+      });
+      component.importFromSharingOperation();
+      component.submitSecondForm();
+      expect(component.sharesOf(component.formIterations()[0]).value).toEqual([null, null]);
     });
   });
 
@@ -330,105 +465,62 @@ describe('KeyCreationStepByStep', () => {
       );
     });
 
-    it('should return early if any iteration form is invalid', () => {
+    it('should not go on while an iteration has no type', () => {
       completeSecondStep(2);
-      // iteration form is empty → invalid
       component.submitIteration();
       expect(component.displayEnd()).toBe(false);
     });
 
-    it('should set displayEnd to true when sum is ~100%', () => {
-      completeSecondStep(2);
-      fillIterations([[1, 100]]);
-      component.submitIteration();
-      expect(component.displayEnd()).toBe(true);
-      expect(component.displayErrorInj()).toBe(false);
-    });
-
-    it('should set displayErrorInj when sum exceeds 100%', () => {
-      completeSecondStep(2);
-      fillIterations([[1, 50]]);
-      component.submitIteration(); // 50% → auto-adds iter 2
-
-      fillIterations([
-        [1, 60],
-        [1, 60],
-      ]);
-      component.submitIteration(); // 120% > 100%
-      expect(component.displayErrorInj()).toBe(true);
-    });
-
-    it('should auto-add iteration when sum < 100% and fewer than 3 iterations', () => {
+    it('should never add an iteration by itself', () => {
       completeSecondStep(2);
       fillIterations([[1, 30]]);
       component.submitIteration();
-      // 30% < 100%, should have added another iteration form
-      expect(component.formIterations().length).toBe(2);
-      expect(component.displayEnd()).toBe(false);
+      expect(component.formIterations().length).toBe(1);
     });
 
-    it('should set displayErrorInj when sum < 100% and already 3 iterations', () => {
-      completeSecondStep(2);
-      fillIterations([
-        [1, 10],
-        [1, 10],
-        [1, 10],
-      ]);
-      component.submitIteration(); // 30% < 100% but already 3 iters
-      expect(component.displayErrorInj()).toBe(true);
-    });
-
-    it('should accept 70 % + 20 % + 10 %, which sums to 0.9999999999999999', () => {
-      completeSecondStep(2);
-      fillIterations([
-        [1, 70],
-        [1, 20],
-        [1, 10],
-      ]);
-      component.submitIteration();
-      expect(component.displayEnd()).toBe(true);
-      expect(component.displayErrorInj()).toBe(false);
-    });
-
-    // /keys/add and the API refuse 99 % and 101 % (`sumsToOne`), so the wizard must not end on them.
-    it('should ask for the missing 1 % instead of ending on 99 %', () => {
-      completeSecondStep(2);
-      fillIterations([[1, 99]]);
-      component.submitIteration();
-      expect(component.displayEnd()).toBe(false);
-      expect(component.formIterations().length).toBe(2);
-    });
-
-    it('should refuse 33 % + 33 % + 33 %', () => {
-      completeSecondStep(2);
-      fillIterations([
-        [1, 33],
-        [1, 33],
-        [1, 33],
-      ]);
-      component.submitIteration();
-      expect(component.displayEnd()).toBe(false);
-      expect(component.displayErrorInj()).toBe(true);
-    });
-
-    it('should refuse 101 %', () => {
-      completeSecondStep(2);
-      fillIterations([[1, 101]]);
-      component.submitIteration();
-      expect(component.displayEnd()).toBe(false);
-      expect(component.displayErrorInj()).toBe(true);
-    });
-
-    it('should leave the end step when an edit takes the sum off 100 %', () => {
+    it.each<[ConformityStatus, boolean]>([
+      ['STANDARD', true],
+      ['NON_STANDARD', true],
+      ['NOT_EVALUATED', true],
+      ['INVALID', false],
+    ])('should let a key that is %s go on: %s', (status, goesOn) => {
       completeSecondStep(2);
       fillIterations([[1, 100]]);
+      answer(status);
+      component.submitIteration();
+      expect(component.displayEnd()).toBe(goesOn);
+    });
+
+    it('should not hold a key back while its status is on its way, or unavailable', () => {
+      completeSecondStep(2);
+      fillIterations([[1, 100]]);
+      answer('INVALID', true);
       component.submitIteration();
       expect(component.displayEnd()).toBe(true);
 
-      fillIterations([[1, 120]]);
+      live.next({ conformity: null, pending: false, unavailable: true });
+      component.submitIteration();
+      expect(component.displayEnd()).toBe(true);
+    });
+
+    it.each([101, -1, null])('should refuse %s as an injection percentage', (percentage) => {
+      completeSecondStep(2);
+      fillIterations([[1, 100]]);
+      component.formIterations()[0].patchValue({ inj_percentage: percentage });
+      component.submitIteration();
+      expect(component.displayEnd()).toBe(false);
+    });
+
+    it('should leave the end step when an edit makes the key invalid', () => {
+      completeSecondStep(2);
+      fillIterations([[3, 100]]);
+      component.submitIteration();
+      expect(component.displayEnd()).toBe(true);
+
+      component.sharesOf(component.formIterations()[0]).setValue([70, 40]);
+      answer('INVALID');
       component.submitIteration();
       // The Validate button advances to step 3 whenever displayEnd() is true.
-      expect(component.displayErrorInj()).toBe(true);
       expect(component.displayEnd()).toBe(false);
     });
   });
@@ -438,60 +530,24 @@ describe('KeyCreationStepByStep', () => {
   describe('deleteIteration', () => {
     beforeEach(() => {
       completeSecondStep(2);
-      component.addIteration(1);
-      // Fill both iterations so component.iterations is populated
       fillIterations([
-        [1, 50],
-        [1, 50],
+        [1, 60],
+        [2, 50],
       ]);
-      component.submitIteration();
     });
 
-    it('should remove iteration at given index', () => {
-      expect(component.formIterations().length).toBe(2);
+    it('should remove iteration at given index, the other keeping its percentage', () => {
       component.deleteIteration(0);
       expect(component.formIterations().length).toBe(1);
-      expect(component.iterations.length).toBe(1);
+      expect(injection()).toEqual([0.5]);
+      expect(component.iterations[0].number).toBe(1);
+      expect(drafts.at(-1)?.iterations).toHaveLength(1);
     });
 
     it('should not remove if only 1 iteration remains', () => {
       component.deleteIteration(0);
-      expect(component.formIterations().length).toBe(1);
       component.deleteIteration(0);
       expect(component.formIterations().length).toBe(1);
-    });
-
-    it('should reset displayErrorInj to false', () => {
-      component.displayErrorInj.set(true);
-      component.deleteIteration(0);
-      expect(component.displayErrorInj()).toBe(false);
-    });
-
-    it('should hide the end step when the remaining iteration is short of 100 %', () => {
-      expect(component.displayEnd()).toBe(true); // 50 % + 50 %
-      component.deleteIteration(0);
-      expect(component.displayEnd()).toBe(false);
-    });
-  });
-
-  describe('deleteIteration leaving 100 %', () => {
-    it('should show the end step when the remaining iterations add up to 100 %', () => {
-      completeSecondStep(2);
-      fillIterations([[1, 60]]);
-      component.submitIteration(); // 60 % → a second iteration is added
-      fillIterations([
-        [1, 60],
-        [2, 100],
-      ]);
-      component.submitIteration(); // 160 % → refused
-      expect(component.displayErrorInj()).toBe(true);
-      expect(component.displayEnd()).toBe(false);
-
-      component.deleteIteration(0); // what is left is 100 %
-
-      expect(component.iterations.map((it) => it.energy_allocated_percentage)).toEqual([1]);
-      expect(component.displayEnd()).toBe(true);
-      expect(component.displayErrorInj()).toBe(false);
     });
   });
 

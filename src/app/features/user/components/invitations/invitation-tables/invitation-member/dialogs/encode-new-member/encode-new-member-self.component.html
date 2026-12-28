@@ -96,6 +96,7 @@
             (backClicked)="activateCallback(0)"
             (gestionnaireChangeEvent)="gestionnaireChange($event)"
             [form]="formData"
+            optionalHint="INVITATION.MEMBER.ENCODE.OPTIONAL_HINT"
             [gestionnaire]="gestionnaire()"
             [typeClient]="typeClient()"
           ></app-new-member-informations>
@@ -121,6 +122,8 @@
             (formSubmitted)="onSubmitEnd()"
             (backClicked)="activateCallback(2)"
             [ibanForm]="ibanForm"
+            [emptyFields]="emptyFields()"
+            emptyFieldsReminder="INVITATION.MEMBER.ENCODE.EMPTY_FIELDS_REMINDER"
           ></app-new-member-banking-info>
         </ng-template>
       </p-step-panel>

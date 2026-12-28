@@ -195,23 +195,23 @@ describe('EncodeNewMemberSelfComponent', () => {
     });
 
     // Same defect as member-creation-update.toggleSameAddress, copied here.
-    it('should re-add billing address controls with their required validators', () => {
+    it('should re-add billing address controls with their rules', () => {
       component.addressForm.patchValue({ same_address: true });
       component.toggleSameAddress({} as CheckboxChangeEvent);
       component.addressForm.patchValue({ same_address: false });
       component.toggleSameAddress({} as CheckboxChangeEvent);
+      expect(component.addressForm.valid).toBe(true);
+
+      component.addressForm.patchValue({ billing_address_city: 'Namur' });
 
       for (const name of [
         'billing_address_street',
         'billing_address_number',
         'billing_address_postcode',
-        'billing_address_city',
       ]) {
-        expect(component.addressForm.get(name)?.hasValidator(Validators.required)).toBe(true);
+        expect(component.addressForm.get(name)?.hasError('required')).toBe(true);
       }
-      expect(
-        component.addressForm.get('billing_address_supplement')?.hasValidator(Validators.required),
-      ).toBe(false);
+      expect(component.addressForm.get('billing_address_supplement')?.valid).toBe(true);
     });
 
     it('should initialize ibanForm with iban control', async () => {
@@ -384,7 +384,8 @@ describe('EncodeNewMemberSelfComponent', () => {
       expect(callback).toHaveBeenCalledWith(3);
     });
 
-    it('should not call activateCallback when addressForm is invalid', () => {
+    it('should not call activateCallback when an address is half filled', () => {
+      component.addressForm.patchValue({ home_address_street: 'Rue Haute' });
       const callback = vi.fn();
       component.submitForm3(callback);
       expect(callback).not.toHaveBeenCalled();
@@ -494,6 +495,7 @@ describe('EncodeNewMemberSelfComponent', () => {
 
     it('should return early if ibanForm is invalid', () => {
       component.onTypeClientChange(MemberType.INDIVIDUAL);
+      component.ibanForm.patchValue({ iban: 'NOT-AN-IBAN' });
       component.onSubmitEnd();
       expect(meServiceSpy.acceptInvitationMemberEncoded).not.toHaveBeenCalled();
     });
@@ -504,13 +506,42 @@ describe('EncodeNewMemberSelfComponent', () => {
       expect(meServiceSpy.acceptInvitationMemberEncoded).not.toHaveBeenCalled();
     });
 
-    it('should return early if COMPANY type and no manager', () => {
+    it('sends a company without a manager when its block is left empty', () => {
       component.onTypeClientChange(MemberType.COMPANY);
-      // Remove manager controls to simulate no manager
-      component.updateGestionnaire(false);
-      fillValidForms();
+      component.formData.patchValue({ name: 'ACME', id: '0123456789' });
+      meServiceSpy.acceptInvitationMemberEncoded.mockReturnValue(of({ data: 'success' }));
+
       component.onSubmitEnd();
-      expect(meServiceSpy.acceptInvitationMemberEncoded).not.toHaveBeenCalled();
+
+      const sent = meServiceSpy.acceptInvitationMemberEncoded.mock
+        .calls[0][0] as AcceptInvitationWEncodedDTO;
+      expect(sent.member.manager).toBeUndefined();
+      // The one number the API stores for a company.
+      expect(sent.member.vat_number).toBe('0123456789');
+    });
+
+    it('sends a member that holds nothing but the core', () => {
+      component.onTypeClientChange(MemberType.INDIVIDUAL);
+      component.formData.patchValue({ name: 'Jean', surname: 'Dupont' });
+      expect(component.formData.valid).toBe(true);
+      expect(component.addressForm.valid).toBe(true);
+      meServiceSpy.acceptInvitationMemberEncoded.mockReturnValue(of({ data: 'success' }));
+
+      component.submitForm3(vi.fn());
+      expect(component.emptyFields()).toEqual([
+        'nrn',
+        'email',
+        'home_address',
+        'billing_address',
+        'iban',
+      ]);
+      component.onSubmitEnd();
+
+      const sent = meServiceSpy.acceptInvitationMemberEncoded.mock
+        .calls[0][0] as AcceptInvitationWEncodedDTO;
+      expect(sent.member).toMatchObject({ name: 'Dupont', first_name: 'Jean', iban: '' });
+      expect(sent.member.home_address).toBeUndefined();
+      expect(sent.member.billing_address).toBeUndefined();
     });
 
     it('should call service with correct DTO for INDIVIDUAL', () => {
@@ -663,8 +694,8 @@ describe('EncodeNewMemberSelfComponent', () => {
 
       const callArg = meServiceSpy.acceptInvitationMemberEncoded.mock
         .calls[0][0] as AcceptInvitationWEncodedDTO;
-      expect(callArg.member.home_address.street).toBe('Home St');
-      expect(callArg.member.billing_address.street).toBe('Home St');
+      expect(callArg.member.home_address?.street).toBe('Home St');
+      expect(callArg.member.billing_address?.street).toBe('Home St');
     });
 
     it('should build separate billingAddress when same_address is false', () => {
@@ -691,9 +722,9 @@ describe('EncodeNewMemberSelfComponent', () => {
 
       const callArg = meServiceSpy.acceptInvitationMemberEncoded.mock
         .calls[0][0] as AcceptInvitationWEncodedDTO;
-      expect(callArg.member.home_address.street).toBe('Home St');
-      expect(callArg.member.billing_address.street).toBe('Billing St');
-      expect(callArg.member.billing_address.city).toBe('Antwerp');
+      expect(callArg.member.home_address?.street).toBe('Home St');
+      expect(callArg.member.billing_address?.street).toBe('Billing St');
+      expect(callArg.member.billing_address?.city).toBe('Antwerp');
     });
   });
 
@@ -1190,29 +1221,46 @@ describe('EncodeNewMemberSelfComponent', () => {
       await settle();
     });
 
+    // The member's own page is read-only: "complete it later" would send them to a dead end.
+    it("says that the community's manager completes what is left empty", async () => {
+      await chooseType('individual');
+      expect(byTestId('new-member-informations__hint--optional').textContent).toContain(
+        'INVITATION.MEMBER.ENCODE.OPTIONAL_HINT',
+      );
+
+      await type('new-member-informations__input--surname', 'Dupont');
+      await type('new-member-informations__input--name', 'Jean');
+      await press('new-member-informations__btn--next');
+      await press('new-member-address__btn--next');
+
+      expect(byTestId('new-member-banking-info__message--empty-fields').textContent).toContain(
+        'INVITATION.MEMBER.ENCODE.EMPTY_FIELDS_REMINDER',
+      );
+    });
+
     it('keeps the error summary of the informations step in sync with the form', async () => {
       await chooseType('individual');
 
       await press('new-member-informations__btn--next');
-      // NRN, first name, surname, e-mail and phone are required.
-      expect(summaryItems()).toBe(5);
+      // Only the surname and the first name are required.
+      expect(summaryItems()).toBe(2);
 
       await type('new-member-informations__input--surname', 'Dupont');
-      expect(summaryItems()).toBe(4);
+      expect(summaryItems()).toBe(1);
     });
 
     it('keeps the error summary in sync after the member type is switched', async () => {
       await chooseType('individual');
       await press('new-member-informations__btn--next');
-      expect(summaryItems()).toBe(5);
+      expect(summaryItems()).toBe(2);
 
       await press('new-member-informations__btn--back');
       await chooseType('company');
-      // Company number, name and VAT number, plus the manager's five fields.
-      expect(summaryItems()).toBe(8);
+      // The name alone.
+      expect(summaryItems()).toBe(1);
 
       await type('new-member-informations__input--company-name', 'ACME');
-      expect(summaryItems()).toBe(7);
+      expect(summaryItems()).toBe(0);
     });
 
     it("clears a manager's field message once filled in after an individual with a guardian becomes a company", async () => {
@@ -1222,6 +1270,8 @@ describe('EncodeNewMemberSelfComponent', () => {
       const managerNrn = 'new-member-informations__input--manager-nrn';
       await chooseType('individual');
       await tick('new-member-informations__checkbox--guardian');
+      // A started block has to be whole.
+      await type('new-member-informations__input--manager-email', 'marie@example.com');
       await press('new-member-informations__btn--next');
       expect(fieldError(managerNrn)).toBe('FORM_ERROR.REQUIRED_FIELD');
 
@@ -1238,17 +1288,17 @@ describe('EncodeNewMemberSelfComponent', () => {
     });
 
     it('lists only what the profile left to fix', async () => {
-      userServiceSpy.getUserInfo.mockReturnValue(of(profileResponse({ phone_number: null })));
+      userServiceSpy.getUserInfo.mockReturnValue(of(profileResponse({ last_name: null })));
       await press('encode-new-member__prefill-button');
       await chooseType('individual');
 
       await press('new-member-informations__btn--next');
-      // Only the phone number is missing. The national number, which the
+      // Only the surname is missing. The national number, which the
       // profile stores without dots, is accepted as it is.
       expect(summaryItems()).toBe(1);
       expect(fieldError('new-member-informations__input--nrn')).toBe('');
 
-      await type('new-member-informations__input--phone', '0498765432');
+      await type('new-member-informations__input--surname', 'Dupont');
       expect(summaryItems()).toBe(0);
     });
 

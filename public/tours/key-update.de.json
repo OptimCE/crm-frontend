@@ -42,7 +42,7 @@
       },
       "id": "key-update__grid--data",
       "target": "key-update__grid--data",
-      "text": "Doppelklicken Sie auf die Prozentsätze der Verbraucher, um sie zu ändern — hier von 50/50 auf 60/40. Die Summe pro Iteration muss immer 100% ergeben.",
+      "text": "Doppelklicken Sie auf die Prozentsätze der Verbraucher, um sie zu ändern — hier von 50/50 auf 60/40. Unter einer Summe von 100 % wird er zu einem Nicht-Standardschlüssel; darüber ist er ungültig.",
       "title": "Die Verbraucher neu gewichten"
     },
     {
@@ -52,7 +52,7 @@
       "id": "key-update__grid--data-2",
       "target": "key-update__grid--data",
       "targetClick": "next",
-      "text": "Prüfen Sie die vollständige Tabelle: Name, Beschreibung und neue Prozentsätze müssen vor dem Speichern Ihrer Absicht entsprechen.",
+      "text": "Prüfen Sie die vollständige Tabelle: Name, Beschreibung und neue Prozentsätze müssen vor dem Speichern Ihrer Absicht entsprechen. Der Status des Schlüssels unter der Tabelle zeigt, ob er ein Standardschlüssel ist.",
       "title": "Vor dem Speichern prüfen"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "key-update__btn--submit",
       "target": "key-update__btn--submit",
-      "text": "Klicken Sie auf die Schaltfläche zum Speichern: Die Anwendung prüft die Prozentsätze und leitet Sie zur Schlüsselliste zurück.",
+      "text": "Klicken Sie auf die Schaltfläche zum Speichern: Die Anwendung bewertet den Schlüssel erneut und leitet Sie zur Schlüsselliste zurück.",
       "title": "Die Änderungen speichern"
     }
   ],

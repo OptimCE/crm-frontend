@@ -15,7 +15,7 @@ import { SnackbarNotification } from '../../../../shared/services-ui/snackbar.no
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { VALIDATION_TYPE } from '../../../../core/dtos/notification';
 import { ApiResponse } from '../../../../core/dtos/api.response';
-import { KeyDTO } from '../../../../shared/dtos/key.dtos';
+import { KeyConformityDTO, KeyDTO } from '../../../../shared/dtos/key.dtos';
 import { CellClassParams, GridReadyEvent } from 'ag-grid-community';
 import { KeyTableRow } from '../../../../shared/types/key.types';
 
@@ -71,6 +71,21 @@ function buildKey(overrides: Partial<KeyDTO> = {}): KeyDTO {
 function buildEmptyKey(): KeyDTO {
   return { id: -1, name: '', description: '', iterations: [] };
 }
+
+const NON_STANDARD: KeyConformityDTO = {
+  status: 'NON_STANDARD',
+  regulator: 'BE-WAL-CWAPE',
+  reasons: [
+    { code: 'INJECTION_NOT_FULL', severity: 'NON_STANDARD', iteration: 1, params: { share: 0.5 } },
+    {
+      code: 'FIXED_TOTAL_BELOW_100',
+      severity: 'NON_STANDARD',
+      iteration: 1,
+      params: { total: 0.9 },
+    },
+  ],
+  iterations: [{ number: 1, type: 'SPECIFIC', injection_share: 0.5 }],
+};
 
 // ── Test Suite ─────────────────────────────────────────────────────
 
@@ -795,6 +810,55 @@ describe('KeyView', () => {
     it('should return 0 for consumerCount when key is undefined', () => {
       component.key.set(undefined);
       expect(component.consumerCount()).toBe(0);
+    });
+  });
+
+  // ── Conformity ────────────────────────────────────────────────────
+
+  describe('conformity', () => {
+    const statusOf = (testId: string) =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector(`[data-testid="${testId}"]`)
+        ?.getAttribute('data-status');
+
+    it('should show the status of the key and every reason', async () => {
+      keyServiceSpy.getKey.mockReturnValue(
+        of(new ApiResponse(buildKey({ conformity: NON_STANDARD }))),
+      );
+      await createComponent();
+      fixture.detectChanges();
+
+      expect(statusOf('key-view__badge--conformity')).toBe('NON_STANDARD');
+      expect(statusOf('key-conformity')).toBe('NON_STANDARD');
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelectorAll(
+          '[data-testid="key-conformity__reasons"] li',
+        ),
+      ).toHaveLength(2);
+    });
+
+    it('should still show a key that has become invalid', async () => {
+      const invalid: KeyConformityDTO = {
+        ...NON_STANDARD,
+        status: 'INVALID',
+        reasons: [
+          { code: 'TOO_MANY_ITERATIONS', severity: 'INVALID', params: { count: 4, max: 3 } },
+        ],
+      };
+      keyServiceSpy.getKey.mockReturnValue(of(new ApiResponse(buildKey({ conformity: invalid }))));
+      await createComponent();
+      fixture.detectChanges();
+
+      expect(statusOf('key-view__badge--conformity')).toBe('INVALID');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Test Key');
+    });
+
+    it('should show nothing for a key without a status', async () => {
+      await createComponent();
+      fixture.detectChanges();
+
+      expect(statusOf('key-view__badge--conformity')).toBeUndefined();
+      expect(statusOf('key-conformity')).toBeUndefined();
     });
   });
 });

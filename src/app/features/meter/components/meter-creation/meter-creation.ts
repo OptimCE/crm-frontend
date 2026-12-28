@@ -79,6 +79,27 @@ import {
   DsoWarningDTO,
 } from '../../../../shared/dtos/dso.dtos';
 import { translationChanges } from '../../../../shared/utils/translated-options.utils';
+import {
+  addressPart,
+  hasAddress,
+  isProducing,
+  isRequired,
+  missingFieldLabelKey,
+  numberOrUndefined,
+  recheckAddress,
+  textOrUndefined,
+} from '../meter-form';
+import { MeterMissingField } from '../../../../shared/dtos/meter.dtos';
+
+/** The controls of the core, the only ones a meter cannot be saved without. */
+const REQUIRED_CONTROLS = [
+  'EAN',
+  'tarifGroup',
+  'readingFrequency',
+  'rate',
+  'clientType',
+  'dateStart',
+];
 
 interface ListRadio {
   id: number;
@@ -118,6 +139,7 @@ const GRD_LOOKUP_UNAVAILABLE: DsoResolutionDTO = {
   warnings: [],
 };
 
+/** The form's values. What may be left empty holds `''` or null. */
 interface MeterFormValue {
   address_street: string;
   address_number: string;
@@ -125,21 +147,21 @@ interface MeterFormValue {
   address_supplement: string;
   address_city: string;
   EAN: string;
-  grd: string;
-  meterNumber: string;
+  grd: string | null;
+  meterNumber: string | null;
   tarifGroup: ListRadio;
-  phasesNumber: ListRadio;
+  phasesNumber: ListRadio | '' | null;
   readingFrequency: ListRadio;
-  description: string;
-  samplingPower: number;
-  totalGeneratingCapacity: number;
-  amperage: number;
+  description: string | null;
+  samplingPower: number | '' | null;
+  totalGeneratingCapacity: number | '' | null;
+  amperage: number | '' | null;
   rate: ListRadio;
-  productionChain: ListRadio;
+  productionChain: ListRadio | '' | null;
   clientType: ListRadio;
-  member: MembersPartialDTO;
+  member: MembersPartialDTO | '' | null;
   dateStart: Date;
-  injectionStatus: ListRadio;
+  injectionStatus: ListRadio | '' | null;
 }
 
 @Component({
@@ -193,7 +215,6 @@ export class MeterCreation implements OnInit {
   readonly readingFrequencyCategory = signal<ListRadio[]>([]);
   readonly membersList = signal<MembersPartialDTO[]>([]);
 
-  minDate = new Date();
   holder_id?: number;
 
   /** The dso-lookup operator catalogue once it has loaded; until then, the static list. */
@@ -228,29 +249,34 @@ export class MeterCreation implements OnInit {
   }
 
   ngOnInit(): void {
-    this.metersForm = new FormGroup({
-      address_street: new FormControl('', [Validators.required]),
-      address_number: new FormControl('', [Validators.required]),
-      address_postcode: new FormControl('', [Validators.required]),
-      address_supplement: new FormControl('', []),
-      address_city: new FormControl('', [Validators.required]),
-      EAN: new FormControl('', [Validators.required, eanValidator()]),
-      grd: new FormControl('', [Validators.required]),
-      meterNumber: new FormControl('', [Validators.required]),
-      tarifGroup: new FormControl('', [Validators.required]),
-      phasesNumber: new FormControl('', [Validators.required]),
-      readingFrequency: new FormControl('', [Validators.required]),
-      description: new FormControl('', []),
-      samplingPower: new FormControl('', [Validators.required]),
-      totalGeneratingCapacity: new FormControl('', [Validators.required]),
-      amperage: new FormControl('', [Validators.required]),
-      rate: new FormControl('', [Validators.required]),
-      productionChain: new FormControl('', [Validators.required]),
-      clientType: new FormControl('', [Validators.required]),
-      member: new FormControl(''),
-      dateStart: new FormControl('', [Validators.required]),
-      injectionStatus: new FormControl({ value: '', disabled: true }, [Validators.required]),
-    });
+    // Only the core is required. The address is whole or absent (`addressPart`); the rest may be
+    // completed later, from the banner of the meter's page.
+    this.metersForm = new FormGroup(
+      {
+        address_street: new FormControl('', [addressPart]),
+        address_number: new FormControl('', [addressPart]),
+        address_postcode: new FormControl('', [addressPart]),
+        address_supplement: new FormControl('', []),
+        address_city: new FormControl('', [addressPart]),
+        EAN: new FormControl('', [Validators.required, eanValidator()]),
+        grd: new FormControl(''),
+        meterNumber: new FormControl(''),
+        tarifGroup: new FormControl('', [Validators.required]),
+        phasesNumber: new FormControl(''),
+        readingFrequency: new FormControl('', [Validators.required]),
+        description: new FormControl('', []),
+        samplingPower: new FormControl(''),
+        totalGeneratingCapacity: new FormControl(''),
+        amperage: new FormControl(''),
+        rate: new FormControl('', [Validators.required]),
+        productionChain: new FormControl(''),
+        clientType: new FormControl('', [Validators.required]),
+        member: new FormControl(''),
+        dateStart: new FormControl('', [Validators.required]),
+        injectionStatus: new FormControl({ value: '', disabled: true }),
+      },
+      { validators: recheckAddress },
+    );
     this.syncAddressDetailsVisibility();
     this.loadGrdCatalogue();
 
@@ -860,52 +886,97 @@ export class MeterCreation implements OnInit {
     return this.translate.getCurrentLang() || 'fr';
   }
 
+  /** Whether a field must be filled in as the form stands, for its asterisk. */
+  protected required(name: string): boolean {
+    return isRequired(this.metersForm, name, REQUIRED_CONTROLS);
+  }
+
+  /**
+   * The fields the meter's page will report missing if the form is saved as it stands, named as
+   * the API names them. A reminder above the save button; none of them prevents saving.
+   */
+  emptyExpectedFields(): MeterMissingField[] {
+    const value = this.metersForm.getRawValue() as MeterFormValue;
+    const empty: MeterMissingField[] = [];
+    if (!hasAddress(this.metersForm)) empty.push('address');
+    if (!textOrUndefined(value.meterNumber)) empty.push('meter_number');
+    if (!textOrUndefined(value.grd)) empty.push('grd');
+    if (!value.member) empty.push('holder');
+    const chain = value.productionChain ? (value.productionChain.id as ProductionChain) : null;
+    const status = value.injectionStatus ? (value.injectionStatus.id as InjectionStatus) : null;
+    const capacity = numberOrUndefined(value.totalGeneratingCapacity) ?? null;
+    if (isProducing({ productionChain: chain, injectionStatus: status, capacity })) {
+      if (status === null || status === InjectionStatus.NONE) empty.push('injection_status');
+      if (!capacity || capacity <= 0) empty.push('total_generating_capacity');
+      if (chain === null || chain === ProductionChain.NONE) empty.push('production_chain');
+    }
+    return empty;
+  }
+
+  /** {@link emptyExpectedFields}, translated. */
+  emptyExpectedLabels(): string[] {
+    return this.emptyExpectedFields().map(
+      (field) => this.translate.instant(missingFieldLabelKey(field)) as string,
+    );
+  }
+
   onSubmit(): void {
     if (!this.metersForm.valid) {
       return;
     }
     const formValue = this.metersForm.getRawValue() as MeterFormValue;
+    const grd = textOrUndefined(formValue.grd);
     const newMeterData: CreateMeterDataDTO = {
-      description: formValue.description,
-      sampling_power: formValue.samplingPower,
+      description: textOrUndefined(formValue.description),
+      // An empty box is absent, never the 0 an empty number input would send.
+      sampling_power: numberOrUndefined(formValue.samplingPower),
       status: MeterDataStatus.INACTIVE,
-      amperage: formValue.amperage,
+      amperage: numberOrUndefined(formValue.amperage),
       rate: formValue.rate.id,
       client_type: formValue.clientType.id,
       start_date: toLocalDateString(formValue.dateStart),
       // "Aucun" has no backend value: sending 5 / 8 answered 422.
-      injection_status: injectionStatusForApi(formValue.injectionStatus.id),
-      production_chain: productionChainForApi(formValue.productionChain.id),
-      total_generating_capacity: formValue.totalGeneratingCapacity,
-      grd: formValue.grd,
-      ...this.grdProvenance(),
+      injection_status: formValue.injectionStatus
+        ? injectionStatusForApi(formValue.injectionStatus.id)
+        : undefined,
+      production_chain: formValue.productionChain
+        ? productionChainForApi(formValue.productionChain.id)
+        : undefined,
+      total_generating_capacity: numberOrUndefined(formValue.totalGeneratingCapacity),
+      // A provenance only travels with an operator.
+      ...(grd ? { grd, ...this.grdProvenance() } : {}),
       member_id: formValue.member ? formValue.member.id : undefined,
       end_date: undefined,
     };
     // `geoFor` returns null once the user has edited away from what they picked,
     // so a stale rooftop coordinate can never reach the payload.
-    const newAddress: CreateAddressDTO = withPickedGeo(
-      {
-        street: formValue.address_street,
-        number: formValue.address_number,
-        postcode: formValue.address_postcode,
-        city: formValue.address_city,
-        // `supplement` was silently dropped here while meter-UPDATE kept it, so
-        // a box number typed at creation reappeared only after the first edit.
-        supplement: formValue.address_supplement,
-      },
-      this.addressPick.geoFor(readAddressFields(this.addressSource())),
-    );
+    const newAddress: CreateAddressDTO | undefined = hasAddress(this.metersForm)
+      ? withPickedGeo(
+          {
+            street: formValue.address_street,
+            number: formValue.address_number,
+            postcode: formValue.address_postcode,
+            city: formValue.address_city,
+            // `supplement` was silently dropped here while meter-UPDATE kept it, so
+            // a box number typed at creation reappeared only after the first edit.
+            supplement: formValue.address_supplement,
+          },
+          this.addressPick.geoFor(readAddressFields(this.addressSource())),
+        )
+      : undefined;
     const newMeter: CreateMeterDTO = {
       // Trimmed because `eanValidator` tests `value.trim()`: without this the
       // form blesses a pasted "  541448…  " and then sends the padded string,
       // which becomes the meter's primary key and matches no RESA EAN column
       // ever again. crm-backend normalises too; both ends, deliberately.
       EAN: formValue.EAN.trim(),
+      // Whole or absent: a meter may be recorded without its address.
       address: newAddress,
       initial_data: newMeterData,
-      meter_number: formValue.meterNumber,
-      phases_number: formValue.phasesNumber.id,
+      meter_number: textOrUndefined(formValue.meterNumber),
+      phases_number: formValue.phasesNumber
+        ? (formValue.phasesNumber.id as PhaseCategory)
+        : undefined,
       reading_frequency: formValue.readingFrequency.id,
       tarif_group: formValue.tarifGroup.id,
     };
@@ -943,7 +1014,7 @@ export class MeterCreation implements OnInit {
   onChangeProductionChain(): void {
     const formValue = this.metersForm.getRawValue() as MeterFormValue;
     if (
-      formValue.productionChain &&
+      !formValue.productionChain ||
       formValue.productionChain.id === (ProductionChain.NONE as number)
     ) {
       const noneOption = this.injectionStatusCategory().find(

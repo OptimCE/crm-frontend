@@ -43,18 +43,9 @@
       "advance": {
         "on": "input"
       },
-      "id": "algorithm-hub__input--injection-name",
-      "target": "algorithm-hub__input--injection-name",
-      "text": "Voer de naam in van de kolom in uw gegevensbestand die de geproduceerde energie bevat.",
-      "title": "Naam van de injectie"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
       "id": "algo-form__input--iterations",
       "target": "algo-form__input--iterations",
-      "text": "Voer “3” in het veld “Aantal iteraties” in. Deze parameter bepaalt hoeveel onafhankelijke oplossingen het genetische OLAGSA-algoritme berekent.",
+      "text": "Voer “3” in het veld “Aantal iteraties” in: elke gegenereerde sleutel verdeelt de energie in drie iteraties. De optie “Alleen standaardsleutels”, standaard aangevinkt, sluit de sleutels uit waarvan de netbeheerder de haalbaarheid zou moeten onderzoeken.",
       "title": "Het aantal iteraties instellen"
     },
     {

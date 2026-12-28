@@ -1,20 +1,30 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
-import { MemberType } from '../../../../shared/types/member.types';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MemberStatus, MemberType } from '../../../../shared/types/member.types';
+import { FormGroup } from '@angular/forms';
 import { CheckboxChangeEvent } from 'primeng/checkbox';
 import {
   CompanyDTO,
   CreateManagerDTO,
   CreateMemberDTO,
   IndividualDTO,
+  MemberMissingField,
   UpdateMemberDTO,
 } from '../../../../shared/dtos/member.dtos';
 import { MemberService } from '../../../../shared/services/member.service';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ibanValidator } from '../../../../shared/validators/iban.validator';
-import { normalizeNumRegistreBe, numRegistreBeValidator } from './num_registre_nat_be.validator';
+import { normalizeNumRegistreBe } from './num_registre_nat_be.validator';
 import { AddressDTO } from '../../../../shared/dtos/address.dtos';
 import { Step, StepList, StepPanel, StepPanels, Stepper } from 'primeng/stepper';
 import { NewMemberType } from './steps/new-member-type/new-member-type';
@@ -32,37 +42,55 @@ import {
   withPickedGeo,
 } from '../../../../shared/components/address-autocomplete/address-pick-store';
 
-interface AddressFormValue {
-  same_address: boolean | unknown[];
-  home_address_street: string;
-  home_address_number: string;
-  home_address_postcode: string;
-  home_address_supplement: string;
-  home_address_city: string;
-  billing_address_street?: string;
-  billing_address_number?: string;
-  billing_address_postcode?: string;
-  billing_address_supplement?: string;
-  billing_address_city?: string;
+import {
+  addAddressControls,
+  addManagerControls,
+  AddressPrefix,
+  buildAddressForm,
+  buildIbanForm,
+  buildInformationsForm,
+  companyNumber,
+  controlsToComplete,
+  emptyExpectedFields,
+  firstStepWith,
+  hasAddress,
+  isSameAddress,
+  readManager,
+  removeAddressControls,
+  removeManagerControls,
+  updatedValue,
+} from './member-form';
+
+/** How often, and how many times, the first field to complete is offered the focus. */
+const FOCUS_RETRY_MS = 50;
+const FOCUS_TRIES = 20;
+
+export interface MemberCreationUpdateData {
+  member: IndividualDTO | CompanyDTO;
+  /**
+   * The fields to complete: the wizard opens at the first step that holds one, points at them and
+   * puts the focus on the first. Absent for an ordinary edit, which opens at the first step.
+   */
+  missing_fields?: readonly MemberMissingField[];
 }
 
 interface IbanFormValue {
-  iban: string;
+  iban: string | null;
 }
 
 interface MemberFormValue {
-  id: string;
+  id: string | null;
   name: string;
   surname?: string;
-  email?: string;
-  phone?: string;
+  email?: string | null;
+  phone?: string | null;
   socialRate?: boolean | unknown[];
-  vatNumber?: string;
-  NRN_manager?: string;
-  name_manager?: string;
-  surname_manager?: string;
-  email_manager?: string;
-  phone_manager?: string;
+  vatNumber?: string | null;
+}
+
+/** A checkbox's value: a boolean, or the array of a non-binary `p-checkbox`. */
+function isTicked(value: boolean | unknown[] | undefined): boolean {
+  return Array.isArray(value) ? value.length > 0 : Boolean(value);
 }
 
 @Component({
@@ -117,9 +145,11 @@ export class MemberCreationUpdate implements OnInit {
   }
   private membersService = inject(MemberService);
   private config =
-    inject<DynamicDialogConfig<{ member: IndividualDTO | CompanyDTO }>>(DynamicDialogConfig);
+    inject<DynamicDialogConfig<MemberCreationUpdateData | undefined>>(DynamicDialogConfig);
   private ref = inject(DynamicDialogRef);
   private errorHandler = inject(ErrorMessageHandler);
+  private destroyRef = inject(DestroyRef);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly typeClient = signal<MemberType | -1>(-1);
   // Built once a member type is chosen. Until then the template keeps step 1 empty.
   formData!: FormGroup;
@@ -127,86 +157,118 @@ export class MemberCreationUpdate implements OnInit {
   ibanForm!: FormGroup;
   readonly gestionnaire = signal<boolean>(false);
   readonly existingMember = signal<IndividualDTO | CompanyDTO | undefined>(undefined);
-  step = signal(0);
+  /** Where the wizard opens: the first step, or the first one with a field to complete. */
+  readonly initialStep = signal<number>(0);
+  /** The controls to point at while they are empty. */
+  readonly toComplete = signal<readonly string[]>([]);
+  /** The expected fields left empty, for the reminder of the last step. */
+  readonly emptyFields = signal<readonly MemberMissingField[]>([]);
+
+  private focusTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    afterNextRender(() => {
+      if (this.toComplete().length > 0) this.focusFirstToComplete(FOCUS_TRIES);
+    });
+    this.destroyRef.onDestroy(() => clearTimeout(this.focusTimer));
+  }
+
+  /**
+   * Puts the focus on the first field to complete. The dialog and the step show up some frames after
+   * they render, how many depends on the step, and a hidden field cannot take the focus: so it is
+   * offered again until the field has it.
+   */
+  private focusFirstToComplete(tries: number): void {
+    // Only the steps already reached are in the page, so the first one is on the opening step.
+    const field = this.host.nativeElement.querySelector<HTMLElement>('.missing-field');
+    field?.focus();
+    if (tries === 0 || (field && field === field.ownerDocument.activeElement)) return;
+    this.focusTimer = setTimeout(() => this.focusFirstToComplete(tries - 1), FOCUS_RETRY_MS);
+  }
 
   ngOnInit(): void {
-    this.addressForm = new FormGroup({
-      same_address: new FormControl(false),
-      home_address_street: new FormControl('', [Validators.required]),
-      home_address_number: new FormControl('', [Validators.required]),
-      home_address_postcode: new FormControl('', [Validators.required]),
-      home_address_supplement: new FormControl('', []),
-      home_address_city: new FormControl('', [Validators.required]),
-      billing_address_street: new FormControl('', [Validators.required]),
-      billing_address_number: new FormControl('', [Validators.required]),
-      billing_address_postcode: new FormControl('', [Validators.required]),
-      billing_address_supplement: new FormControl('', []),
-      billing_address_city: new FormControl('', [Validators.required]),
-    });
-    this.ibanForm = new FormGroup({
-      iban: new FormControl('', [Validators.required, ibanValidator()]),
-    });
-    if (this.config.data && this.config.data.member) {
-      this.existingMember.set(this.config.data.member);
-      const member = this.existingMember();
-      if (member) {
-        this.typeClient.set(member.member_type);
-        this.buildFormGroup();
-        this.addressForm.patchValue({
-          home_address_street: member.home_address.street,
-          home_address_number: member.home_address.number,
-          home_address_postcode: member.home_address.postcode,
-          home_address_supplement: member.home_address.supplement,
-          home_address_city: member.home_address.city,
-          billing_address_street: member.billing_address.street,
-          billing_address_number: member.billing_address.number,
-          billing_address_postcode: member.billing_address.postcode,
-          billing_address_supplement: member.billing_address.supplement,
-          billing_address_city: member.billing_address.city,
-        });
-        this.ibanForm.patchValue({
-          iban: member.iban,
-        });
-      }
+    this.addressForm = buildAddressForm();
+    this.ibanForm = buildIbanForm();
+    // The bank account is the one field that changes while the reminder is on screen: it is on the
+    // same step. The other steps refresh the reminder when they hand over.
+    this.ibanForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.refreshEmptyFields());
+    const member = this.config.data?.member;
+    if (member) {
+      this.existingMember.set(member);
+      this.typeClient.set(member.member_type);
+      this.buildFormGroup();
+      this.patchStoredAddress('home_address');
+      this.patchStoredAddress('billing_address');
+      this.ibanForm.patchValue({ iban: member.iban });
+
+      const missing = this.config.data?.missing_fields ?? [];
+      this.initialStep.set(firstStepWith(missing));
+      this.toComplete.set(controlsToComplete(missing, member.member_type));
     }
   }
 
-  buildFormGroup(): void {
-    this.formData = new FormGroup({
-      id: new FormControl('', [Validators.required]),
-      name: new FormControl('', [Validators.required]),
+  private patchStoredAddress(prefix: AddressPrefix): void {
+    const address = this.existingMember()?.[prefix];
+    if (!address) return;
+    this.addressForm.patchValue({
+      [`${prefix}_street`]: address.street,
+      [`${prefix}_number`]: address.number,
+      [`${prefix}_postcode`]: address.postcode,
+      [`${prefix}_supplement`]: address.supplement,
+      [`${prefix}_city`]: address.city,
     });
-    if (this.typeClient() === MemberType.INDIVIDUAL) {
-      this.formData.controls['id'].addValidators([numRegistreBeValidator()]);
-      // Build form group for individuals
-      this.formData.addControl('surname', new FormControl('', [Validators.required]));
-      this.formData.addControl(
-        'email',
-        new FormControl('', [Validators.required, Validators.email]),
-      );
-      this.formData.addControl('phone', new FormControl('', [Validators.required]));
-      this.formData.addControl('socialRate', new FormControl(false, [Validators.required]));
-      if (this.existingMember()) {
-        this.formData.patchValue({
-          id: (this.existingMember() as IndividualDTO).NRN,
-          name: (this.existingMember() as IndividualDTO).first_name,
-          surname: (this.existingMember() as IndividualDTO).name,
-          email: (this.existingMember() as IndividualDTO).email,
-          phone: (this.existingMember() as IndividualDTO).phone_number,
-          socialRate: (this.existingMember() as IndividualDTO).social_rate,
-        });
-      }
-    } else if (this.typeClient() === MemberType.COMPANY) {
-      this.formData.addControl('vatNumber', new FormControl('', [Validators.required]));
-      if (this.existingMember()) {
-        this.formData.patchValue({
-          id: (this.existingMember() as CompanyDTO).vat_number,
-          name: (this.existingMember() as CompanyDTO).name,
-          vatNumber: (this.existingMember() as CompanyDTO).vat_number,
-        });
-      }
+  }
+
+  private storedVatNumber(): string | null | undefined {
+    const member = this.existingMember();
+    return member?.member_type === MemberType.COMPANY
+      ? (member as CompanyDTO).vat_number
+      : undefined;
+  }
+
+  private refreshEmptyFields(): void {
+    const type = this.typeClient();
+    if (type === -1) return;
+    this.emptyFields.set(
+      emptyExpectedFields({
+        type,
+        withManager: this.gestionnaire(),
+        informations: this.formData,
+        addresses: this.addressForm,
+        iban: this.ibanForm,
+        storedVatNumber: this.storedVatNumber(),
+      }),
+    );
+  }
+
+  buildFormGroup(): void {
+    const type = this.typeClient();
+    if (type === -1) return;
+    this.formData = buildInformationsForm(type);
+    const member = this.existingMember();
+    if (member && type === MemberType.INDIVIDUAL) {
+      const individual = member as IndividualDTO;
+      this.formData.patchValue({
+        id: individual.NRN,
+        name: individual.first_name,
+        surname: individual.name,
+        email: individual.email,
+        phone: individual.phone_number,
+        socialRate: individual.social_rate,
+      });
+    } else if (member) {
+      const company = member as CompanyDTO;
+      this.formData.patchValue({
+        id: company.vat_number,
+        name: company.name,
+        vatNumber: company.vat_number,
+      });
     }
-    this.updateGestionnaire(this.typeClient() === MemberType.COMPANY);
+    // The guardian an individual already has is shown from the start. Hidden, it could be neither
+    // seen nor removed, and an update could not tell "no guardian" from "not shown".
+    this.updateGestionnaire(type === MemberType.COMPANY || !!member?.manager);
   }
   onTypeClientChange(type: MemberType | -1): void {
     this.typeClient.set(type);
@@ -229,131 +291,61 @@ export class MemberCreationUpdate implements OnInit {
   submitForm3(activateCallback: (step: number) => void): void {
     if (this.addressForm.valid) {
       // nextCallback.emit();
+      this.refreshEmptyFields();
       activateCallback(3);
     }
+  }
+
+  /**
+   * The address typed in the form, or undefined when it was left empty: an address is whole or
+   * absent, so there is no such thing as a blank one to send.
+   */
+  private readAddress(prefix: AddressPrefix): AddressDTO | undefined {
+    if (!hasAddress(this.addressForm, prefix)) return undefined;
+    const [source, pick] =
+      prefix === 'home_address'
+        ? [this.homeAddressSource(), this.homePick]
+        : [this.billingAddressSource(), this.billingPick];
+    const fields = readAddressFields(source);
+    // `geoFor` yields null the moment the form no longer matches what was
+    // picked, so a stale rooftop coordinate cannot reach the payload.
+    return withPickedGeo(
+      {
+        id: -1,
+        street: fields.street,
+        number: fields.number,
+        postcode: fields.postcode,
+        supplement: fields.supplement,
+        city: fields.city,
+      },
+      pick.geoFor(fields),
+    );
+  }
+
+  /** Keeps the id of the stored address when the form still holds it as it is. */
+  private withStoredId(address: AddressDTO, stored: AddressDTO | null | undefined): AddressDTO {
+    const unchanged =
+      stored &&
+      stored.street === address.street &&
+      stored.number === address.number &&
+      stored.postcode === address.postcode &&
+      (stored.supplement ?? '') === (address.supplement ?? '') &&
+      stored.city === address.city;
+    return unchanged ? { ...address, id: stored.id } : address;
   }
 
   onSubmitEnd(): void {
     if (this.ibanForm.invalid) {
       return;
     }
-    const addressValue = this.addressForm.getRawValue() as AddressFormValue;
-    // `geoFor` yields null the moment the form no longer matches what was
-    // picked, so a stale rooftop coordinate cannot reach the payload.
-    const homeAddress: AddressDTO = withPickedGeo(
-      {
-        id: -1,
-        street: addressValue.home_address_street,
-        number: addressValue.home_address_number,
-        postcode: addressValue.home_address_postcode,
-        supplement: addressValue.home_address_supplement,
-        city: addressValue.home_address_city,
-      },
-      this.homePick.geoFor(readAddressFields(this.homeAddressSource())),
-    );
-    const existing = this.existingMember();
-    if (existing) {
-      if (
-        existing.home_address.street === homeAddress.street &&
-        existing.home_address.number === homeAddress.number &&
-        existing.home_address.postcode === homeAddress.postcode &&
-        existing.home_address.supplement === homeAddress.supplement &&
-        existing.home_address.city === homeAddress.city
-      ) {
-        homeAddress.id = existing.home_address.id;
-      }
-    }
-    let billingAddress: AddressDTO = homeAddress;
-    const sameAddressChecked = Array.isArray(addressValue.same_address)
-      ? addressValue.same_address.length > 0
-      : Boolean(addressValue.same_address);
-    if (!sameAddressChecked) {
-      billingAddress = withPickedGeo(
-        {
-          id: -1,
-          street: addressValue.billing_address_street ?? '',
-          number: addressValue.billing_address_number ?? '',
-          postcode: addressValue.billing_address_postcode ?? '',
-          supplement: addressValue.billing_address_supplement ?? '',
-          city: addressValue.billing_address_city ?? '',
-        },
-        this.billingPick.geoFor(readAddressFields(this.billingAddressSource())),
-      );
-    }
-    let status = 1;
-    if (existing) {
-      status = existing.status;
-      if (
-        existing.home_address.street == homeAddress.street &&
-        existing.home_address.number == homeAddress.number &&
-        existing.home_address.postcode == homeAddress.postcode &&
-        existing.home_address.supplement == homeAddress.supplement &&
-        existing.home_address.city == homeAddress.city
-      ) {
-        homeAddress.id = existing.home_address.id;
-      }
-      if (
-        existing.billing_address.street == billingAddress.street &&
-        existing.billing_address.number == billingAddress.number &&
-        existing.billing_address.postcode == billingAddress.postcode &&
-        existing.billing_address.supplement == billingAddress.supplement &&
-        existing.billing_address.city == billingAddress.city
-      ) {
-        billingAddress.id = existing.billing_address.id;
-      }
-    }
-    const formValue = this.formData.getRawValue() as MemberFormValue;
-    let manager: CreateManagerDTO | undefined = undefined;
-    if (this.gestionnaire()) {
-      manager = {
-        NRN: normalizeNumRegistreBe(formValue.NRN_manager ?? ''),
-        name: formValue.name_manager ?? '',
-        surname: formValue.surname_manager ?? '',
-        email: formValue.email_manager ?? '',
-        phone_number: formValue.phone_manager ?? '',
-      };
-    }
-    const ibanValue = (this.ibanForm.getRawValue() as IbanFormValue).iban;
-    const socialRateValue = Array.isArray(formValue.socialRate)
-      ? formValue.socialRate.length > 0
-      : Boolean(formValue.socialRate);
-    const typeClient = this.typeClient();
-
-    if (typeClient === -1) {
+    const type = this.typeClient();
+    const informations = this.formData.getRawValue() as MemberFormValue;
+    if (type === -1) {
       return;
     }
-
-    const isCompany = typeClient === MemberType.COMPANY;
-
-    const memberToAdd: CreateMemberDTO = {
-      // A company's `id` is its company number, not a national register number.
-      NRN: isCompany ? formValue.id : normalizeNumRegistreBe(formValue.id),
-      billing_address: billingAddress,
-      email: formValue.email ?? '',
-      first_name: isCompany ? '' : formValue.name,
-      home_address: homeAddress,
-      iban: ibanValue,
-      member_type: typeClient,
-      phone_number: formValue.phone ?? '',
-      social_rate: socialRateValue,
-      status: status,
-      vat_number: formValue.vatNumber ?? '',
-      name: isCompany ? formValue.name : (formValue.surname ?? ''),
-      manager: manager,
-    };
-    if (this.typeClient() === MemberType.COMPANY) {
-      // Individuals
-      if (manager === undefined) {
-        return;
-      }
-    }
-    const existingForUpdate = this.existingMember();
-    if (existingForUpdate) {
-      const memberToUpdate: UpdateMemberDTO = {
-        id: existingForUpdate.id,
-        ...memberToAdd,
-      };
-      this.membersService.updateMember(memberToUpdate).subscribe({
+    const existing = this.existingMember();
+    if (existing) {
+      this.membersService.updateMember(this.toUpdate(existing, type, informations)).subscribe({
         next: (response) => {
           // this.ref.close(response)
           if (response) {
@@ -367,7 +359,7 @@ export class MemberCreationUpdate implements OnInit {
         },
       });
     } else {
-      this.membersService.addMember(memberToAdd).subscribe({
+      this.membersService.addMember(this.toCreate(type, informations)).subscribe({
         next: (response) => {
           if (response) {
             this.ref.close(1);
@@ -382,39 +374,106 @@ export class MemberCreationUpdate implements OnInit {
     }
   }
 
+  private typedIban(): string {
+    return (this.ibanForm.getRawValue() as IbanFormValue).iban ?? '';
+  }
+
+  private typedManager(): CreateManagerDTO | undefined {
+    return this.gestionnaire() ? readManager(this.formData) : undefined;
+  }
+
+  private typedBillingAddress(home: AddressDTO | undefined): AddressDTO | undefined {
+    return isSameAddress(this.addressForm) ? home : this.readAddress('billing_address');
+  }
+
+  /** A field left empty is sent empty: there is nothing it could erase. */
+  private toCreate(type: MemberType, informations: MemberFormValue): CreateMemberDTO {
+    const isCompany = type === MemberType.COMPANY;
+    const id = informations.id ?? '';
+    const home = this.readAddress('home_address');
+    return {
+      // A company's `id` is its company number, not a national register number.
+      NRN: isCompany ? id : normalizeNumRegistreBe(id),
+      billing_address: this.typedBillingAddress(home),
+      email: informations.email ?? '',
+      first_name: isCompany ? '' : informations.name,
+      home_address: home,
+      iban: this.typedIban(),
+      member_type: type,
+      phone_number: informations.phone ?? '',
+      social_rate: isTicked(informations.socialRate),
+      status: MemberStatus.ACTIVE,
+      vat_number: isCompany ? companyNumber(this.formData) : '',
+      name: isCompany ? informations.name : (informations.surname ?? ''),
+      manager: this.typedManager(),
+    };
+  }
+
+  /**
+   * What the form changes on the record: a field emptied by the user goes as `null`, which clears
+   * it, and a field the record did not hold and nobody filled in does not go at all.
+   */
+  private toUpdate(
+    existing: IndividualDTO | CompanyDTO,
+    type: MemberType,
+    informations: MemberFormValue,
+  ): UpdateMemberDTO {
+    const home = this.readAddress('home_address');
+    const billing = this.typedBillingAddress(home);
+    const common: UpdateMemberDTO = {
+      id: existing.id,
+      status: existing.status,
+      name: type === MemberType.COMPANY ? informations.name : (informations.surname ?? ''),
+      iban: updatedValue(this.typedIban(), existing.iban),
+      home_address: updatedValue(
+        home && this.withStoredId(home, existing.home_address),
+        existing.home_address,
+      ),
+      billing_address: updatedValue(
+        billing && this.withStoredId(billing, existing.billing_address),
+        existing.billing_address,
+      ),
+      manager: updatedValue(this.typedManager(), existing.manager),
+    };
+    // The API keeps the record's type. After a switch, the fields on screen are not the record's:
+    // an absent one would pass for an emptied one, and a company number for an NRN.
+    if (type !== existing.member_type) {
+      return common;
+    }
+    if (type === MemberType.COMPANY) {
+      const stored = (existing as CompanyDTO).vat_number;
+      return {
+        ...common,
+        vat_number: updatedValue(companyNumber(this.formData, stored), stored),
+      };
+    }
+    const individual = existing as IndividualDTO;
+    return {
+      ...common,
+      first_name: informations.name,
+      NRN: updatedValue(normalizeNumRegistreBe(informations.id ?? ''), individual.NRN),
+      email: updatedValue(informations.email, individual.email),
+      phone_number: updatedValue(informations.phone, individual.phone_number),
+      social_rate: isTicked(informations.socialRate),
+    };
+  }
+
   updateGestionnaire(value: boolean): void {
     this.gestionnaire.set(value);
-    if (this.gestionnaire()) {
-      this.formData.addControl(
-        'NRN_manager',
-        new FormControl('', [Validators.required, numRegistreBeValidator()]),
-      );
-      this.formData.addControl('name_manager', new FormControl('', [Validators.required]));
-      this.formData.addControl('surname_manager', new FormControl('', [Validators.required]));
-      this.formData.addControl(
-        'email_manager',
-        new FormControl('', [Validators.required, Validators.email]),
-      );
-      this.formData.addControl('phone_manager', new FormControl('', [Validators.required]));
-      const memberForManager = this.existingMember();
-      if (memberForManager?.manager) {
-        this.formData.patchValue({
-          NRN_manager: memberForManager.manager.NRN,
-          name_manager: memberForManager.manager.name,
-          surname_manager: memberForManager.manager.surname,
-          email_manager: memberForManager.manager.email,
-          phone_manager: memberForManager.manager.phone_number,
-        });
-      }
-    } else {
-      // Check if formData has the fields
-      if (this.formData.contains('NRN_manager')) {
-        this.formData.removeControl('NRN_manager');
-        this.formData.removeControl('name_manager');
-        this.formData.removeControl('surname_manager');
-        this.formData.removeControl('email_manager');
-        this.formData.removeControl('phone_manager');
-      }
+    if (!value) {
+      removeManagerControls(this.formData);
+      return;
+    }
+    addManagerControls(this.formData);
+    const manager = this.existingMember()?.manager;
+    if (manager) {
+      this.formData.patchValue({
+        NRN_manager: manager.NRN,
+        name_manager: manager.name,
+        surname_manager: manager.surname,
+        email_manager: manager.email,
+        phone_manager: manager.phone_number,
+      });
     }
   }
 
@@ -425,36 +484,15 @@ export class MemberCreationUpdate implements OnInit {
   }
 
   toggleSameAddress(_event: CheckboxChangeEvent): void {
-    const addressValue = this.addressForm.getRawValue() as AddressFormValue;
-    const sameSelected = Array.isArray(addressValue.same_address)
-      ? Boolean(addressValue.same_address[0])
-      : Boolean(addressValue.same_address);
-    if (sameSelected) {
+    if (isSameAddress(this.addressForm)) {
       // Remove billing address from form
-      this.addressForm.removeControl('billing_address_street');
-      this.addressForm.removeControl('billing_address_number');
-      this.addressForm.removeControl('billing_address_postcode');
-      this.addressForm.removeControl('billing_address_supplement');
-      this.addressForm.removeControl('billing_address_city');
-    } else {
-      // Re-add WITH the validators the initial form definition gives them.
-      // Without them, tick-then-untick left the billing address optional and an
-      // empty one reached the API.
-      this.addressForm.addControl(
-        'billing_address_street',
-        new FormControl('', Validators.required),
-      );
-      this.addressForm.addControl(
-        'billing_address_number',
-        new FormControl('', Validators.required),
-      );
-      this.addressForm.addControl(
-        'billing_address_postcode',
-        new FormControl('', Validators.required),
-      );
-      this.addressForm.addControl('billing_address_supplement', new FormControl(''));
-      this.addressForm.addControl('billing_address_city', new FormControl('', Validators.required));
+      removeAddressControls(this.addressForm, 'billing_address');
+      return;
     }
+    // Back WITH the rules the initial form gives them: without them, tick-then-untick let half an
+    // address through. And with the stored address, if there is one.
+    addAddressControls(this.addressForm, 'billing_address');
+    this.patchStoredAddress('billing_address');
   }
 
   protected readonly MemberType = MemberType;

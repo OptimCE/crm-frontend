@@ -21,6 +21,7 @@
 # fails. This line has to come AFTER `* text=auto eol=lf` so it wins.
 public/tours/*.json -text
 
-# The one genuinely binary asset in the tree. `text=auto` would detect it, but
+# The genuinely binary assets in the tree. `text=auto` would detect them, but
 # saying so costs nothing and removes the guess.
 *.ico binary
+*.xlsx binary

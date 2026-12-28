@@ -1,0 +1,137 @@
+<div class="file-source">
+  <app-consumption-format-help />
+
+  <div>
+    <span class="field-label-text text-sm font-medium text-surface-800 block mb-1.5">
+      {{ 'CONSUMPTION_FILE.LABEL' | translate }}
+      <span class="text-danger-500" aria-hidden="true">*</span>
+    </span>
+
+    <label
+      class="dropzone"
+      [class.dropzone--filled]="!!read()"
+      [class.dropzone--error]="missing() || !!error()"
+      (dragover)="onDragOver($event)"
+      (drop)="onFileDropped($event)"
+      [attr.data-testid]="testId() + '__dropzone'"
+    >
+      <input
+        type="file"
+        multiple
+        [accept]="accept"
+        class="dropzone__input"
+        (change)="onFileSelected($event)"
+        [attr.data-testid]="testId() + '__input--file'"
+      />
+      <i class="pi pi-file-excel text-2xl text-primary-500 mb-1" aria-hidden="true"></i>
+      <span class="dropzone__title">
+        {{
+          (files().length ? 'CONSUMPTION_FILE.ADD_PROMPT' : 'CONSUMPTION_FILE.DROP_PROMPT')
+            | translate
+        }}
+      </span>
+      <span class="dropzone__hint">{{ 'CONSUMPTION_FILE.DROP_HINT' | translate }}</span>
+    </label>
+
+    @if (files().length) {
+      <ul class="files" [attr.data-testid]="testId() + '__files'">
+        @for (file of files(); track file.name; let i = $index) {
+          <li class="files__item">
+            <i class="pi pi-file text-primary-600" aria-hidden="true"></i>
+            <span class="files__name">{{ file.name }}</span>
+            <span class="files__size">{{ formatFileSize(file.size) }}</span>
+            <button
+              type="button"
+              class="files__remove"
+              (click)="removeFile(file)"
+              [attr.aria-label]="'CONSUMPTION_FILE.REMOVE' | translate: { name: file.name }"
+              [attr.data-testid]="testId() + '__btn--remove-file--' + i"
+            >
+              <i class="pi pi-times" aria-hidden="true"></i>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div aria-live="polite">
+    @if (error(); as message) {
+      <p class="outcome outcome--error" [attr.data-testid]="testId() + '__file-error'">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </p>
+    } @else if (reading()) {
+      <p class="outcome" [attr.data-testid]="testId() + '__file-reading'">
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <span>{{ 'CONSUMPTION_FILE.READING' | translate }}</span>
+      </p>
+    } @else if (missing()) {
+      <p class="outcome outcome--error" [attr.data-testid]="testId() + '__file-missing'">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ 'CONSUMPTION_FILE.ERRORS.REQUIRED' | translate }}</span>
+      </p>
+    }
+
+    @if (!reading() && read(); as result) {
+      <div class="outcome outcome--ok" [attr.data-testid]="testId() + '__file-summary'">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        <div>
+          <p class="outcome__headline">
+            {{ 'CONSUMPTION_FILE.FORMAT.' + result.content.format | translate }}
+            @if (period(); as covered) {
+              &middot; {{ 'CONSUMPTION_FILE.SUMMARY.PERIOD' | translate: covered }}
+            } @else {
+              &middot; {{ 'CONSUMPTION_FILE.SUMMARY.NO_PERIOD' | translate }}
+            }
+          </p>
+          <p>
+            @if (unknownCount(); as count) {
+              {{ 'CONSUMPTION_FILE.SUMMARY.SERIES_UNKNOWN' | translate: { count } }}
+              @if (consumptionCount() || injectionCount()) {
+                &middot;
+              }
+            }
+            @if (!unknownCount() || consumptionCount() || injectionCount()) {
+              {{
+                'CONSUMPTION_FILE.SUMMARY.SERIES'
+                  | translate: { consumption: consumptionCount(), injection: injectionCount() }
+              }}
+            }
+            &middot;
+            {{
+              'CONSUMPTION_FILE.SUMMARY.ROWS'
+                | translate: { count: (result.content.rowCount | localeNumber: '1.0-0') }
+            }}
+          </p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Outside the live region above: a message announces itself. -->
+  @if (!reading() && warnings().length) {
+    <p-message
+      severity="warn"
+      icon="pi pi-exclamation-triangle"
+      [attr.data-testid]="testId() + '__file-warnings'"
+    >
+      <div class="warnings">
+        @for (warning of warnings(); track warning.key) {
+          <p>{{ warning.key | translate: warning.params }}</p>
+        }
+      </div>
+    </p-message>
+  }
+
+  @if (read(); as result) {
+    <app-consumption-column-mapping
+      [class.file-source__stale]="reading()"
+      [attr.inert]="reading() ? '' : null"
+      [mode]="mode()"
+      [series]="result.content.series"
+      [participants]="participants()"
+      (mappingChange)="setMapping($event)"
+    />
+  }
+</div>

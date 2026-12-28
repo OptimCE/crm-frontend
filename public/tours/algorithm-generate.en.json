@@ -43,18 +43,9 @@
       "advance": {
         "on": "input"
       },
-      "id": "algorithm-hub__input--injection-name",
-      "target": "algorithm-hub__input--injection-name",
-      "text": "Enter the name of the column in your data file that holds the energy produced.",
-      "title": "Injection name"
-    },
-    {
-      "advance": {
-        "on": "input"
-      },
       "id": "algo-form__input--iterations",
       "target": "algo-form__input--iterations",
-      "text": "Enter \"3\" in the \"Iterations\" field. This parameter defines the number of independent solutions computed by the OLAGSA genetic algorithm.",
+      "text": "Enter \"3\" in the \"Iterations\" field: each generated key will share the energy in three iterations. The \"Standard keys only\" option, ticked by default, leaves out the keys whose feasibility the network operator would have to study.",
       "title": "Set the number of iterations"
     },
     {

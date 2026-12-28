@@ -34,7 +34,7 @@
       },
       "id": "meter-creation__input--street",
       "target": "meter-creation__input--street",
-      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Deze velden zijn onmisbaar om het toestel te identificeren.",
+      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Alleen de EAN is onmisbaar: het adres en het nummer kunnen later worden aangevuld.",
       "title": "Locatie beschrijven"
     },
     {
@@ -43,7 +43,7 @@
       },
       "id": "meter-creation__input--address-number",
       "target": "meter-creation__input--address-number",
-      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Deze velden zijn onmisbaar om het toestel te identificeren.",
+      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Alleen de EAN is onmisbaar: het adres en het nummer kunnen later worden aangevuld.",
       "title": "Locatie beschrijven"
     },
     {
@@ -52,7 +52,7 @@
       },
       "id": "meter-creation__input--box-number",
       "target": "meter-creation__input--box-number",
-      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Deze velden zijn onmisbaar om het toestel te identificeren.",
+      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Alleen de EAN is onmisbaar: het adres en het nummer kunnen later worden aangevuld.",
       "title": "Locatie beschrijven"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "meter-creation__input--postcode",
       "target": "meter-creation__input--postcode",
-      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Deze velden zijn onmisbaar om het toestel te identificeren.",
+      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Alleen de EAN is onmisbaar: het adres en het nummer kunnen later worden aangevuld.",
       "title": "Locatie beschrijven"
     },
     {
@@ -70,7 +70,7 @@
       },
       "id": "meter-creation__input--city",
       "target": "meter-creation__input--city",
-      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Deze velden zijn onmisbaar om het toestel te identificeren.",
+      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Alleen de EAN is onmisbaar: het adres en het nummer kunnen later worden aangevuld.",
       "title": "Locatie beschrijven"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "meter-creation__input--ean",
       "target": "meter-creation__input--ean",
-      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Deze velden zijn onmisbaar om het toestel te identificeren.",
+      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Alleen de EAN is onmisbaar: het adres en het nummer kunnen later worden aangevuld.",
       "title": "Locatie beschrijven"
     },
     {
@@ -88,7 +88,7 @@
       },
       "id": "meter-creation__input--meter-number",
       "target": "meter-creation__input--meter-number",
-      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Deze velden zijn onmisbaar om het toestel te identificeren.",
+      "text": "Vul het installatieadres, de unieke EAN van het meetpunt en het fysieke meternummer in. Alleen de EAN is onmisbaar: het adres en het nummer kunnen later worden aangevuld.",
       "title": "Locatie beschrijven"
     },
     {

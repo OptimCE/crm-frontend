@@ -1,9 +1,19 @@
 <form [formGroup]="form()" (submit)="submit()">
+  <p
+    class="text-sm text-surface-500 mt-0 mb-3"
+    data-testid="new-member-informations__hint--optional"
+  >
+    {{ optionalHint() | translate }}
+  </p>
   @if (typeClient() === MemberType.INDIVIDUAL) {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
       <div class="md:col-span-2 flex flex-col">
         <label for="nrn" class="field-label">
-          {{ 'MEMBER.ADD.INFORMATIONS.SOCIAL_SECURITY_NUMBER_LABEL' | translate }} *
+          {{ 'MEMBER.ADD.INFORMATIONS.SOCIAL_SECURITY_NUMBER_LABEL' | translate
+          }}{{ requiredMark('id') }}
+          @if (isToComplete('id')) {
+            <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+          }
         </label>
         <input
           pInputText
@@ -13,13 +23,17 @@
           placeholder="85.07.30-033.28"
           formControlName="id"
           class="w-full"
+          [class.missing-field]="isToComplete('id')"
           data-testid="new-member-informations__input--nrn"
         />
         <app-error-handler controlName="id" [errorsAdd]="idErrorAdded()" />
       </div>
       <div class="flex flex-col">
         <label for="surname" class="field-label">
-          {{ 'MEMBER.ADD.INFORMATIONS.SURNAME_LABEL' | translate }} *
+          {{ 'MEMBER.ADD.INFORMATIONS.SURNAME_LABEL' | translate }}{{ requiredMark('surname') }}
+          @if (isToComplete('surname')) {
+            <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+          }
         </label>
         <input
           pInputText
@@ -28,13 +42,17 @@
           id="surname"
           placeholder="Doe"
           formControlName="surname"
+          [class.missing-field]="isToComplete('surname')"
           data-testid="new-member-informations__input--surname"
         />
         <app-error-handler controlName="surname" />
       </div>
       <div class="flex flex-col">
         <label for="name" class="field-label">
-          {{ 'MEMBER.ADD.INFORMATIONS.FIRST_NAME_LABEL' | translate }} *
+          {{ 'MEMBER.ADD.INFORMATIONS.FIRST_NAME_LABEL' | translate }}{{ requiredMark('name') }}
+          @if (isToComplete('name')) {
+            <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+          }
         </label>
         <input
           pInputText
@@ -43,13 +61,17 @@
           id="name"
           placeholder="John"
           formControlName="name"
+          [class.missing-field]="isToComplete('name')"
           data-testid="new-member-informations__input--name"
         />
         <app-error-handler controlName="name" />
       </div>
       <div class="flex flex-col">
         <label for="email" class="field-label">
-          {{ 'MEMBER.ADD.INFORMATIONS.EMAIL_LABEL' | translate }} *
+          {{ 'MEMBER.ADD.INFORMATIONS.EMAIL_LABEL' | translate }}{{ requiredMark('email') }}
+          @if (isToComplete('email')) {
+            <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+          }
         </label>
         <input
           pInputText
@@ -58,13 +80,14 @@
           id="email"
           placeholder="john.doe@gmail.com"
           formControlName="email"
+          [class.missing-field]="isToComplete('email')"
           data-testid="new-member-informations__input--email"
         />
         <app-error-handler controlName="email" />
       </div>
       <div class="flex flex-col">
         <label for="phone" class="field-label">
-          {{ 'MEMBER.ADD.INFORMATIONS.PHONE_NUMBER_LABEL' | translate }} *
+          {{ 'MEMBER.ADD.INFORMATIONS.PHONE_NUMBER_LABEL' | translate }}
         </label>
         <input
           pInputText
@@ -81,7 +104,7 @@
         <p-checkbox
           id="social_rate"
           formControlName="socialRate"
-          value="true"
+          [binary]="true"
           inputId="socialRate"
           data-testid="new-member-informations__checkbox--social-rate"
         />
@@ -92,8 +115,10 @@
       <div class="flex items-center gap-2">
         <p-checkbox
           id="guardian_ship"
+          [binary]="true"
+          [ngModel]="gestionnaire()"
+          [ngModelOptions]="{ standalone: true }"
           (onChange)="gestionnaireChange($event)"
-          value="true"
           data-testid="new-member-informations__checkbox--guardian"
         />
         <label for="guardian_ship" class="text-sm">
@@ -105,7 +130,10 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
       <div class="md:col-span-2 flex flex-col">
         <label for="nrn_soc" class="field-label">
-          {{ 'MEMBER.ADD.INFORMATIONS.COMPANY_NUMBER_LABEL' | translate }} *
+          {{ 'MEMBER.ADD.INFORMATIONS.COMPANY_NUMBER_LABEL' | translate }}{{ requiredMark('id') }}
+          @if (isToComplete('id')) {
+            <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+          }
         </label>
         <input
           pInputText
@@ -115,13 +143,17 @@
           placeholder="123456789"
           formControlName="id"
           class="w-full"
+          [class.missing-field]="isToComplete('id')"
           data-testid="new-member-informations__input--company-number"
         />
         <app-error-handler controlName="id" />
       </div>
       <div class="flex flex-col">
         <label for="name_soc" class="field-label">
-          {{ 'MEMBER.ADD.INFORMATIONS.COMPANY_NAME_LABEL' | translate }} *
+          {{ 'MEMBER.ADD.INFORMATIONS.COMPANY_NAME_LABEL' | translate }}{{ requiredMark('name') }}
+          @if (isToComplete('name')) {
+            <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+          }
         </label>
         <input
           pInputText
@@ -130,13 +162,18 @@
           id="name_soc"
           placeholder="Locomotrice cie."
           formControlName="name"
+          [class.missing-field]="isToComplete('name')"
           data-testid="new-member-informations__input--company-name"
         />
         <app-error-handler controlName="name" />
       </div>
       <div class="flex flex-col">
         <label for="vatNumber" class="field-label">
-          {{ 'MEMBER.ADD.INFORMATIONS.VAT_NUMBER_LABEL' | translate }} *
+          {{ 'MEMBER.ADD.INFORMATIONS.VAT_NUMBER_LABEL' | translate
+          }}{{ requiredMark('vatNumber') }}
+          @if (isToComplete('vatNumber')) {
+            <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+          }
         </label>
         <input
           pInputText
@@ -145,6 +182,7 @@
           id="vatNumber"
           placeholder="BE0999991234"
           formControlName="vatNumber"
+          [class.missing-field]="isToComplete('vatNumber')"
           data-testid="new-member-informations__input--vat-number"
         />
         <app-error-handler controlName="vatNumber" />
@@ -157,10 +195,17 @@
       <h3 class="text-sm font-semibold text-surface-700 mb-3">
         {{ 'MEMBER.ADD.INFORMATIONS.GUARDIAN_TITLE' | translate }}
       </h3>
+      <p class="text-sm text-surface-500 mt-0 mb-3">
+        {{ 'MEMBER.ADD.INFORMATIONS.GUARDIAN_HINT' | translate }}
+      </p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
         <div class="md:col-span-2 flex flex-col">
           <label for="NRN_manager" class="field-label">
-            {{ 'MEMBER.ADD.INFORMATIONS.SOCIAL_SECURITY_NUMBER_LABEL' | translate }} *
+            {{ 'MEMBER.ADD.INFORMATIONS.SOCIAL_SECURITY_NUMBER_LABEL' | translate
+            }}{{ requiredMark('NRN_manager') }}
+            @if (isToComplete('NRN_manager')) {
+              <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -170,13 +215,18 @@
             placeholder="85.07.30-033.28"
             formControlName="NRN_manager"
             class="w-full"
+            [class.missing-field]="isToComplete('NRN_manager')"
             data-testid="new-member-informations__input--manager-nrn"
           />
           <app-error-handler controlName="NRN_manager" [errorsAdd]="idErrorAdded()" />
         </div>
         <div class="flex flex-col">
           <label for="surname_manager" class="field-label">
-            {{ 'MEMBER.ADD.INFORMATIONS.SURNAME_LABEL' | translate }} *
+            {{ 'MEMBER.ADD.INFORMATIONS.SURNAME_LABEL' | translate
+            }}{{ requiredMark('surname_manager') }}
+            @if (isToComplete('surname_manager')) {
+              <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -185,13 +235,18 @@
             id="surname_manager"
             placeholder="Doe"
             formControlName="surname_manager"
+            [class.missing-field]="isToComplete('surname_manager')"
             data-testid="new-member-informations__input--manager-surname"
           />
           <app-error-handler controlName="surname_manager" />
         </div>
         <div class="flex flex-col">
           <label for="name_manager" class="field-label">
-            {{ 'MEMBER.ADD.INFORMATIONS.FIRST_NAME_LABEL' | translate }} *
+            {{ 'MEMBER.ADD.INFORMATIONS.FIRST_NAME_LABEL' | translate
+            }}{{ requiredMark('name_manager') }}
+            @if (isToComplete('name_manager')) {
+              <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -200,13 +255,18 @@
             id="name_manager"
             placeholder="John"
             formControlName="name_manager"
+            [class.missing-field]="isToComplete('name_manager')"
             data-testid="new-member-informations__input--manager-name"
           />
           <app-error-handler controlName="name_manager" />
         </div>
         <div class="flex flex-col">
           <label for="email_manager" class="field-label">
-            {{ 'MEMBER.ADD.INFORMATIONS.EMAIL_LABEL' | translate }} *
+            {{ 'MEMBER.ADD.INFORMATIONS.EMAIL_LABEL' | translate
+            }}{{ requiredMark('email_manager') }}
+            @if (isToComplete('email_manager')) {
+              <span class="to-complete">{{ 'MEMBER.ADD.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -215,13 +275,14 @@
             id="email_manager"
             placeholder="john.doe@gmail.com"
             formControlName="email_manager"
+            [class.missing-field]="isToComplete('email_manager')"
             data-testid="new-member-informations__input--manager-email"
           />
           <app-error-handler controlName="email_manager" />
         </div>
         <div class="flex flex-col">
           <label for="phone_manager" class="field-label">
-            {{ 'MEMBER.ADD.INFORMATIONS.PHONE_NUMBER_LABEL' | translate }} *
+            {{ 'MEMBER.ADD.INFORMATIONS.PHONE_NUMBER_LABEL' | translate }}
           </label>
           <input
             pInputText

@@ -1,0 +1,24 @@
+<details class="run-mapping" data-testid="run-file-mapping">
+  <summary>{{ 'CONSUMPTION_FILE.RUN_MAPPING.TITLE' | translate }}</summary>
+  <p data-testid="run-file-mapping__injection">
+    {{ 'CONSUMPTION_FILE.RUN_MAPPING.PRODUCTION' | translate }} <strong>{{ injection() }}</strong>
+  </p>
+  <div class="run-mapping__scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'CONSUMPTION_FILE.RUN_MAPPING.PARTICIPANT' | translate }}</th>
+          <th scope="col">{{ 'CONSUMPTION_FILE.RUN_MAPPING.COLUMN' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (consumer of consumers(); track consumer.name) {
+          <tr data-testid="run-file-mapping__consumer">
+            <td>{{ consumer.name }}</td>
+            <td>{{ consumer.column }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

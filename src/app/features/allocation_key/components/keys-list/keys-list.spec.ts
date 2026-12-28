@@ -11,7 +11,7 @@ import { KeysList } from './keys-list';
 import { KeyService } from '../../../../shared/services/key.service';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
 import { ApiResponsePaginated, Pagination } from '../../../../core/dtos/api.response';
-import { KeyPartialDTO } from '../../../../shared/dtos/key.dtos';
+import { KeyConformityDTO, KeyPartialDTO } from '../../../../shared/dtos/key.dtos';
 import { DebouncedPInputComponent } from '../../../../shared/components/debounced-p-input/debounced-p-input.component';
 import { Toast } from 'primeng/toast';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -552,6 +552,41 @@ describe('KeysList', () => {
       await fixture.whenStable();
 
       expect(searchFieldAriaLabel()).toBe('Name');
+    });
+  });
+
+  // ── Conformity ────────────────────────────────────────────────────
+
+  describe('conformity', () => {
+    const evaluated = (status: KeyConformityDTO['status']): KeyConformityDTO => ({
+      status,
+      regulator: 'BE-WAL-CWAPE',
+      reasons: [],
+      iterations: [],
+    });
+
+    it('should show the status of each key, on both layouts', async () => {
+      const [a, b] = buildKeysList();
+      keyServiceSpy.getKeysList.mockReturnValue(
+        of(
+          buildPaginatedResponse([
+            { ...a, conformity: evaluated('STANDARD') },
+            { ...b, conformity: evaluated('NOT_EVALUATED') },
+          ]),
+        ),
+      );
+      await createComponent();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const statusOf = (testId: string) =>
+        (fixture.nativeElement as HTMLElement)
+          .querySelector(`[data-testid="${testId}"]`)
+          ?.getAttribute('data-status');
+      expect(statusOf('keys-list__badge--conformity--1')).toBe('STANDARD');
+      expect(statusOf('keys-list__badge--conformity-mobile--1')).toBe('STANDARD');
+      expect(statusOf('keys-list__badge--conformity--2')).toBe('NOT_EVALUATED');
     });
   });
 });

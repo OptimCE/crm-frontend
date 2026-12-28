@@ -513,6 +513,132 @@ describe('MemberView', () => {
     });
   });
 
+  // ── 6b. Incomplete record ──────────────────────────────────────────
+
+  describe('incomplete record', () => {
+    const el = (testId: string): HTMLElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
+
+    async function show(member: IndividualDTO | CompanyDTO): Promise<void> {
+      memberServiceSpy.getMember.mockReturnValue(
+        of(new ApiResponse<IndividualDTO | CompanyDTO>(member)),
+      );
+      await createComponent();
+      fixture.detectChanges();
+    }
+
+    /** What the API answers for a member created with the core alone. */
+    const bare = {
+      iban: null,
+      home_address: null,
+      billing_address: null,
+      manager: undefined,
+    };
+
+    it('shows no banner on a complete record', async () => {
+      await show(buildIndividual({ missing_fields: [] }));
+      expect(el('missing-fields-banner__message')).toBeNull();
+    });
+
+    it('shows no banner when the API did not evaluate the record', async () => {
+      await show(buildIndividual());
+      expect(el('missing-fields-banner__message')).toBeNull();
+    });
+
+    it('hands the missing fields to the banner, by their labels', async () => {
+      await show(buildIndividual({ missing_fields: ['iban', 'home_address'] }));
+      expect(el('missing-fields-banner__message')).not.toBeNull();
+      expect(
+        (component as unknown as { missingFieldLabels: () => string[] }).missingFieldLabels(),
+      ).toEqual(['MEMBER.FIELDS.IBAN', 'MEMBER.FIELDS.HOME_ADDRESS']);
+    });
+
+    it('opens the edit wizard on the missing fields', async () => {
+      const member = buildIndividual({ missing_fields: ['iban'] });
+      await show(member);
+
+      el('missing-fields-banner__btn--complete')?.querySelector('button')?.click();
+
+      expect(dialogServiceSpy.open).toHaveBeenCalledWith(
+        MemberCreationUpdate,
+        expect.objectContaining({ data: { member, missing_fields: ['iban'] }, focusOnShow: false }),
+      );
+    });
+
+    it('opens the wizard on nothing in particular from "Modify"', async () => {
+      await show(buildIndividual({ missing_fields: ['iban'] }));
+
+      component.toModify();
+
+      expect(dialogServiceSpy.open).toHaveBeenCalledWith(
+        MemberCreationUpdate,
+        expect.objectContaining({
+          data: expect.objectContaining({ missing_fields: [] }) as unknown,
+          focusOnShow: true,
+        }),
+      );
+    });
+
+    it('shows an individual that holds nothing but the core', async () => {
+      await show(buildIndividual({ ...bare, NRN: null, email: null, phone_number: null }));
+
+      expect(component.hasError()).toBe(false);
+      expect(el('member-view__btn--modify')).not.toBeNull();
+      // Any account linked to the member counts, since there is no email to look for.
+      for (const call of memberServiceSpy.getMemberLink.mock.calls) expect(call).toEqual([1, {}]);
+      expect(memberServiceSpy.getMemberLink).toHaveBeenCalled();
+    });
+
+    it('says why a company without a manager cannot be invited', async () => {
+      memberServiceSpy.getMemberLink.mockReturnValue(
+        of(new ApiResponse<MemberLinkDTO>({ status: MemberStatus.INACTIVE })),
+      );
+      await show(buildCompany({ ...bare, vat_number: null }));
+
+      expect(component.hasError()).toBe(false);
+      expect(el('member-view__btn--manager-invite')?.querySelector('button')?.disabled).toBe(true);
+      expect(el('member-view__hint--manager-invite-no-email')).not.toBeNull();
+      component.invite(true);
+      expect(memberServiceSpy.patchMemberLink).not.toHaveBeenCalled();
+    });
+
+    it('still shows the account of a company that encoded itself without a manager', async () => {
+      await show(buildCompany(bare));
+
+      for (const call of memberServiceSpy.getMemberLink.mock.calls) expect(call).toEqual([2, {}]);
+      expect(el('member-view__tag--manager-invite-accepted')).not.toBeNull();
+      expect(el('member-view__hint--manager-invite-no-email')).toBeNull();
+    });
+
+    it('offers to invite the manager of a company that has one', async () => {
+      memberServiceSpy.getMemberLink.mockReturnValue(
+        of(new ApiResponse<MemberLinkDTO>({ status: MemberStatus.INACTIVE })),
+      );
+      await show(buildCompany());
+
+      expect(el('member-view__btn--manager-invite')?.querySelector('button')?.disabled).toBe(false);
+      expect(el('member-view__hint--manager-invite-no-email')).toBeNull();
+    });
+
+    it('shows no guardian card for an individual without one', async () => {
+      await show(buildIndividual({ manager: undefined }));
+      expect(el('member-view__btn--manager-invite')).toBeNull();
+      expect(el('member-view__tag--manager-invite-accepted')).toBeNull();
+    });
+
+    it('does not offer an invitation it cannot send, and says why', async () => {
+      memberServiceSpy.getMemberLink.mockReturnValue(
+        of(new ApiResponse<MemberLinkDTO>({ status: MemberStatus.INACTIVE })),
+      );
+      await show(buildIndividual({ email: null, manager: undefined }));
+
+      expect(el('member-view__btn--invite')?.querySelector('button')?.disabled).toBe(true);
+      expect(el('member-view__hint--invite-no-email')).not.toBeNull();
+      component.invite();
+      expect(memberServiceSpy.patchMemberLink).not.toHaveBeenCalled();
+    });
+  });
+
   // ── 7. setStatus() ────────────────────────────────────────────────
 
   describe('setStatus', () => {

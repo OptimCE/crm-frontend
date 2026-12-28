@@ -4,20 +4,28 @@
     <h3 class="text-sm font-semibold text-surface-700 mb-3">
       {{ 'COMMON.ADDRESS' | translate }}
     </h3>
-    <app-address-autocomplete
-      class="block"
-      [source]="addressSource()"
-      testId="meter-update__autocomplete--address"
-      (addressPicked)="onAddressPicked($event)"
-      (geoChange)="addressPick.observe($event)"
-    />
+    @if (!addressLocked()) {
+      <app-address-autocomplete
+        class="block"
+        [source]="addressSource()"
+        testId="meter-update__autocomplete--address"
+        (addressPicked)="onAddressPicked($event)"
+        (geoChange)="addressPick.observe($event)"
+      />
+    }
 
     @if (addressDetailsOpen()) {
       <!-- Same twelve column layout as the creation dialog; see the note there. -->
       <div class="mt-4 grid grid-cols-12 gap-x-4 gap-y-3">
         <div class="col-span-12 md:col-span-6 flex flex-col">
           <label for="address_street" class="field-label">
-            {{ 'METER.ADDRESS.STREET_NAME_LABEL' | translate }} *
+            {{ 'METER.ADDRESS.STREET_NAME_LABEL' | translate }}
+            @if (required('address_street')) {
+              *
+            }
+            @if (missing('address_street')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -25,13 +33,20 @@
             id="address_street"
             placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.STREET_NAME_LABEL' | translate }}"
             class="w-full"
+            [class.missing-field]="missing('address_street')"
             data-testid="meter-update__input--street"
           />
           <app-error-handler controlName="address_street" />
         </div>
         <div class="col-span-6 md:col-span-3 flex flex-col">
           <label for="address_number" class="field-label">
-            {{ 'METER.ADDRESS.NUMBER_LABEL' | translate }} *
+            {{ 'METER.ADDRESS.NUMBER_LABEL' | translate }}
+            @if (required('address_number')) {
+              *
+            }
+            @if (missing('address_number')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -39,6 +54,7 @@
             id="address_number"
             placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.NUMBER_LABEL' | translate }}"
             class="w-full"
+            [class.missing-field]="missing('address_number')"
             data-testid="meter-update__input--address-number"
           />
           <app-error-handler controlName="address_number" />
@@ -59,7 +75,13 @@
         </div>
         <div class="col-span-4 md:col-span-3 flex flex-col">
           <label for="address_postcode" class="field-label">
-            {{ 'METER.ADDRESS.POSTAL_CODE_LABEL' | translate }} *
+            {{ 'METER.ADDRESS.POSTAL_CODE_LABEL' | translate }}
+            @if (required('address_postcode')) {
+              *
+            }
+            @if (missing('address_postcode')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -67,13 +89,20 @@
             id="address_postcode"
             placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.POSTAL_CODE_LABEL' | translate }}"
             class="w-full"
+            [class.missing-field]="missing('address_postcode')"
             data-testid="meter-update__input--postcode"
           />
           <app-error-handler controlName="address_postcode" />
         </div>
         <div class="col-span-8 md:col-span-9 flex flex-col">
           <label for="address_city" class="field-label">
-            {{ 'METER.ADDRESS.CITY_LABEL' | translate }} *
+            {{ 'METER.ADDRESS.CITY_LABEL' | translate }}
+            @if (required('address_city')) {
+              *
+            }
+            @if (missing('address_city')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
@@ -81,6 +110,7 @@
             id="address_city"
             placeholder="{{ 'METER.ADDRESS.PLACEHOLDER.CITY_LABEL' | translate }}"
             class="w-full"
+            [class.missing-field]="missing('address_city')"
             data-testid="meter-update__input--city"
           />
           <app-error-handler controlName="address_city" />
@@ -119,13 +149,17 @@
         </div>
         <div class="flex flex-col">
           <label for="meterNumber" class="field-label">
-            {{ 'METER.INFORMATIONS.METER_NUMBER_LABEL' | translate }} *
+            {{ 'METER.INFORMATIONS.METER_NUMBER_LABEL' | translate }}
+            @if (missing('meterNumber')) {
+              <span class="to-complete">{{ 'METER.FORM.TO_COMPLETE' | translate }}</span>
+            }
           </label>
           <input
             pInputText
             formControlName="meterNumber"
             id="meterNumber"
             placeholder="{{ 'METER.INFORMATIONS.PLACEHOLDER.METER_NUMBER_LABEL' | translate }}"
+            [class.missing-field]="missing('meterNumber')"
             data-testid="meter-update__input--meter-number"
           />
           <app-error-handler controlName="meterNumber" />
@@ -139,7 +173,7 @@
           <app-field-label-helper
             label="{{ 'METER.INFORMATIONS.PHASE_NUMBER_LABEL' | translate }}"
             tooltip="{{ 'METER.INFORMATIONS.PHASE_NUMBER_TOOLTIP' | translate }}"
-            [required]="true"
+            [required]="false"
             class="mb-2"
           />
           <div class="flex flex-col gap-2">
@@ -151,7 +185,7 @@
                 [class.border-primary-500]="metersForm.get('phasesNumber')?.value?.id === phase.id"
                 [class.bg-primary-50]="metersForm.get('phasesNumber')?.value?.id === phase.id"
                 [class.border-surface-200]="metersForm.get('phasesNumber')?.value?.id !== phase.id"
-                (click)="metersForm.get('phasesNumber')?.setValue(phase)"
+                (click)="pick('phasesNumber', phase)"
                 [attr.data-testid]="'meter-update__radio-card--phase--' + phase.id"
               >
                 <div class="flex items-center gap-3">
@@ -194,7 +228,7 @@
                 [class.border-surface-200]="
                   metersForm.get('readingFrequency')?.value?.id !== readingFreq.id
                 "
-                (click)="metersForm.get('readingFrequency')?.setValue(readingFreq)"
+                (click)="pick('readingFrequency', readingFreq)"
                 [attr.data-testid]="'meter-update__radio-card--reading-freq--' + readingFreq.id"
               >
                 <div class="flex items-center gap-3">
@@ -238,7 +272,7 @@
                 [class.border-surface-200]="
                   metersForm.get('tarifGroup')?.value?.id !== tarifGroup.id
                 "
-                (click)="metersForm.get('tarifGroup')?.setValue(tarifGroup)"
+                (click)="pick('tarifGroup', tarifGroup)"
                 [attr.data-testid]="'meter-update__radio-card--tarif-group--' + tarifGroup.id"
               >
                 <div class="flex items-center gap-3">
@@ -265,6 +299,18 @@
 
     <!-- Footer: Error summary + Submit -->
     <div class="border-t border-surface-200 mt-5 pt-4">
+      <!-- A reminder, never a refusal: the meter's page then says what is left to complete. -->
+      @if (!completing && emptyExpectedLabels().length > 0) {
+        <p-message
+          severity="info"
+          styleClass="mb-3"
+          data-testid="meter-update__message--empty-fields"
+        >
+          {{
+            'METER.FORM.EMPTY_REMINDER' | translate: { fields: emptyExpectedLabels().join(', ') }
+          }}
+        </p-message>
+      }
       <app-summary-error
         [controlLabels]="{
           address_street: 'METER.UPDATE.FORM_ERROR.ADDRESS_STREET',
@@ -281,8 +327,15 @@
       ></app-summary-error>
       <div class="flex justify-end mt-4">
         <p-button
-          icon="pi pi-check"
-          label="{{ 'METER.UPDATE.VALIDATE_BUTTON_LABEL' | translate }}"
+          [icon]="completing && !completionFilled() ? 'pi pi-forward' : 'pi pi-check'"
+          [label]="
+            (completing
+              ? completionFilled()
+                ? 'COMMON.MISSING_FIELDS.COMPLETE'
+                : 'METER.FORM.SKIP'
+              : 'METER.UPDATE.VALIDATE_BUTTON_LABEL'
+            ) | translate
+          "
           type="submit"
           data-testid="meter-update__btn--submit"
         ></p-button>

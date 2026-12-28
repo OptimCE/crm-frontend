@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import de from '../../../../assets/i18n/de.json';
+import en from '../../../../assets/i18n/en.json';
+import fr from '../../../../assets/i18n/fr.json';
+import nl from '../../../../assets/i18n/nl.json';
 import { RegulatoryStatus, RegulatorySubjectType } from '../../dtos/regulatory-status.dtos';
 import { regulatoryBadge } from './regulatory-badge.format';
 
@@ -62,6 +66,48 @@ describe('regulatoryBadge', () => {
       date,
       severity,
     });
+  });
+
+  it.each([RegulatoryStatus.PENDING_GRD, RegulatoryStatus.PENDING_REGULATOR])(
+    'says a meter is pending, without a date, when the annexe wrote the days it asks for (%s)',
+    (status) => {
+      // The annexe dates a pending episode when the meter has another tracked one: the days are
+      // requested, not authorised, so the badge does not show them.
+      const badge = regulatoryBadge(
+        { regulatory_status: status, valid_from: '2027-01-15', valid_to: '2027-06-30' },
+        METER,
+      );
+      expect(badge).toEqual({
+        labelKey: `REGULATORY.BADGE.METER.${RegulatoryStatus[status]}`,
+        date: '',
+        severity: 'info',
+      });
+    },
+  );
+
+  it('gives both days of a meter authorised with its exit planned', () => {
+    const row = {
+      regulatory_status: RegulatoryStatus.AUTHORIZED,
+      valid_from: '2027-01-15',
+      valid_to: '2027-06-30',
+    };
+    expect(regulatoryBadge(row, METER)).toEqual({
+      labelKey: 'REGULATORY.BADGE.METER.AUTHORIZED_FROM_UNTIL',
+      date: '15/01/2027',
+      until: '30/06/2027',
+      severity: 'info',
+    });
+    // A key has no exit of its own.
+    expect(regulatoryBadge(row, KEY)).toEqual({
+      labelKey: 'REGULATORY.BADGE.KEY.AUTHORIZED_FROM',
+      date: '15/01/2027',
+      severity: 'info',
+    });
+    for (const locale of [fr, en, nl, de]) {
+      const label = locale.REGULATORY.BADGE.METER.AUTHORIZED_FROM_UNTIL;
+      expect(label).toContain('{{date}}');
+      expect(label).toContain('{{until}}');
+    }
   });
 
   it('shows nothing for a subject the annexe does not track', () => {

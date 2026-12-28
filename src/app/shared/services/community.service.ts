@@ -147,6 +147,8 @@ export class CommunityService extends ServiceBase {
         // Not covered by the prefix above: without it the page that just saved
         // re-reads the old detail for the whole cache lifetime.
         this.cache.invalidate('community-detail');
+        // The regulator may have changed, and the keys' status follows from it.
+        this.cache.invalidate('keys');
       }),
     );
   }

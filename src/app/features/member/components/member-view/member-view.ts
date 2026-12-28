@@ -3,14 +3,22 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Dialog } from 'primeng/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Button } from 'primeng/button';
-import { CompanyDTO, IndividualDTO, MemberLinkDTO } from '../../../../shared/dtos/member.dtos';
+import {
+  CompanyDTO,
+  IndividualDTO,
+  MemberLinkDTO,
+  MemberMissingField,
+} from '../../../../shared/dtos/member.dtos';
 import { PartialMeterDTO } from '../../../../shared/dtos/meter.dtos';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommunityServicesStore } from '../../../../core/services/community-services.store';
 import { MemberService } from '../../../../shared/services/member.service';
 import { SnackbarNotification } from '../../../../shared/services-ui/snackbar.notifcation.service';
-import { MemberCreationUpdate } from '../member-creation-update/member-creation-update';
+import {
+  MemberCreationUpdate,
+  MemberCreationUpdateData,
+} from '../member-creation-update/member-creation-update';
 import { VALIDATION_TYPE } from '../../../../core/dtos/notification';
 import { InvitationService } from '../../../../shared/services/invitation.service';
 import { MemberStatus, MemberType } from '../../../../shared/types/member.types';
@@ -23,6 +31,9 @@ import { AddressPipe } from '../../../../shared/pipes/address/address-pipe';
 import { MemberViewTabs } from './member-view-tabs/member-view-tabs';
 import { BackArrow } from '../../../../layout/back-arrow/back-arrow';
 import { ErrorMessageHandler } from '../../../../shared/services-ui/error.message.handler';
+import { extractApiErrorMessage } from '../../../../shared/utils/api-error.utils';
+import { MissingFieldsBanner } from '../../../../shared/components/missing-fields-banner/missing-fields-banner';
+import { translationChanges } from '../../../../shared/utils/translated-options.utils';
 
 /** Backend LocalError code for MEMBER_HAS_ACTIVE_METERS (see crm-backend member.errors.ts). */
 const MEMBER_HAS_ACTIVE_METERS_CODE = 50013;
@@ -48,6 +59,7 @@ enum InvitationStatus {
     AddressPipe,
     MemberViewTabs,
     BackArrow,
+    MissingFieldsBanner,
   ],
   templateUrl: './member-view.html',
   styleUrl: './member-view.css',
@@ -95,6 +107,18 @@ export class MemberView implements OnInit {
     () => this.individual()?.manager ?? this.legalEntity()?.manager,
   );
 
+  /** What the record still lacks. Empty when it is complete, or when the API did not say. */
+  protected readonly missingFields = computed<readonly MemberMissingField[]>(
+    () => this.member()?.missing_fields ?? [],
+  );
+  private readonly translationChanged = translationChanges();
+  protected readonly missingFieldLabels = computed(() => {
+    this.translationChanged();
+    return this.missingFields().map(
+      (field) => this.translate.instant(`MEMBER.FIELDS.${field.toUpperCase()}`) as string,
+    );
+  });
+
   constructor() {
     this.destroyRef.onDestroy(() => this.ref?.destroy());
   }
@@ -131,7 +155,7 @@ export class MemberView implements OnInit {
             const le = memberData as CompanyDTO;
             this.legalEntity.set(le);
             this.individual.set(undefined);
-            this.loadInvitationStatusManager(le.id, le.manager.email);
+            this.loadInvitationStatusManager(le.id, le.manager?.email ?? null);
           }
         }
         this.isLoading.set(false);
@@ -143,9 +167,11 @@ export class MemberView implements OnInit {
     });
   }
 
-  loadInvitationStatusIndividual(id: number, email: string): void {
+  /** Without an email on the record, any account linked or invited to the member counts, the
+   *  guardian's aside: theirs has its own line. */
+  loadInvitationStatusIndividual(id: number, email: string | null): void {
     this.individualInvitationStatus.set(InvitationStatus.LOADING);
-    this.memberService.getMemberLink(id, { email: email }).subscribe(
+    this.memberService.getMemberLink(id, email ? { email } : {}).subscribe(
       (response) => {
         if (response) {
           const link = response.data as MemberLinkDTO;
@@ -169,9 +195,10 @@ export class MemberView implements OnInit {
     );
   }
 
-  loadInvitationStatusManager(id: number, email: string): void {
+  /** Without a manager on a company's record, any account linked or invited to it counts. */
+  loadInvitationStatusManager(id: number, email: string | null): void {
     this.managerInvitationStatus.set(InvitationStatus.LOADING);
-    this.memberService.getMemberLink(id, { email }).subscribe(
+    this.memberService.getMemberLink(id, email ? { email } : {}).subscribe(
       (response) => {
         if (response) {
           const link = response.data as MemberLinkDTO;
@@ -195,7 +222,15 @@ export class MemberView implements OnInit {
     );
   }
 
-  toModify(): void {
+  /** The banner's button: the same edit wizard, opened on what is missing. */
+  protected completeRecord(): void {
+    this.toModify(this.missingFields());
+  }
+
+  toModify(missing: readonly MemberMissingField[] = []): void {
+    const member = this.member();
+    if (!member) return;
+    const data: MemberCreationUpdateData = { member, missing_fields: missing };
     this.ref = this.dialogService.open(MemberCreationUpdate, {
       modal: true,
       closable: true,
@@ -204,9 +239,9 @@ export class MemberView implements OnInit {
       breakpoints: { '1024px': '90vw', '640px': '100vw' },
       styleClass: 'responsive-dialog',
       header: this.translate.instant('MEMBER.VIEW.UPDATE_A_MEMBER_HEADER') as string,
-      data: {
-        member: this.individual() || this.legalEntity(),
-      },
+      // The wizard puts the focus on the first missing field itself.
+      focusOnShow: missing.length === 0,
+      data,
     });
     if (this.ref) {
       this.ref.onClose.subscribe((response) => {
@@ -263,75 +298,48 @@ export class MemberView implements OnInit {
     });
   }
 
-  invite(manager = false): void {
-    let email: string | undefined;
+  /** The address an invitation goes to: the manager's, or the individual's own. */
+  private invitationEmail(manager: boolean): string | null {
+    return (manager ? this.manager()?.email : this.individual()?.email) || null;
+  }
+
+  private reloadInvitationStatus(id: number, manager: boolean): void {
+    const email = this.invitationEmail(manager);
     if (manager) {
-      email = this.individual()
-        ? this.individual()?.manager?.email
-        : this.legalEntity()?.manager.email;
+      this.loadInvitationStatusManager(id, email);
     } else {
-      email = this.individual()?.email;
-    }
-    const id = this.individual()?.id ?? this.legalEntity()?.id;
-    if (id && email) {
-      this.memberService
-        .patchMemberLink({ id_member: id, user_email: email })
-        .subscribe((response) => {
-          if (response) {
-            if (manager) {
-              this.loadInvitationStatusManager(id, email);
-            } else {
-              this.loadInvitationStatusIndividual(id, email);
-            }
-          }
-        });
+      this.loadInvitationStatusIndividual(id, email);
     }
   }
 
-  cancel(memberLink: MemberLinkDTO, manager = false): void {
-    let email;
-    if (manager) {
-      email = this.individual()
-        ? this.individual()?.manager?.email
-        : this.legalEntity()?.manager.email;
-    } else {
-      email = this.individual()?.email;
-    }
-    const id = this.individual()?.id ?? this.legalEntity()?.id;
-    if (memberLink.id) {
-      this.invitationService.cancelMemberInvitation(memberLink.id).subscribe((response) => {
-        if (response) {
-          if (manager) {
-            this.loadInvitationStatusManager(id as number, email as string);
-          } else {
-            this.loadInvitationStatusIndividual(id as number, email as string);
-          }
-        }
-      });
-    }
+  invite(manager = false): void {
+    const email = this.invitationEmail(manager);
+    const id = this.member()?.id;
+    if (!id || !email) return;
+    this.memberService.patchMemberLink({ id_member: id, user_email: email }).subscribe({
+      next: (response) => {
+        if (response) this.reloadInvitationStatus(id, manager);
+      },
+      error: (error: unknown) => {
+        this.errorHandler.handleError(extractApiErrorMessage(error));
+      },
+    });
   }
+
+  cancel(memberLink: MemberLinkDTO, manager = false): void {
+    const id = this.member()?.id;
+    if (!id || !memberLink.id) return;
+    this.invitationService.cancelMemberInvitation(memberLink.id).subscribe((response) => {
+      if (response) this.reloadInvitationStatus(id, manager);
+    });
+  }
+
   delete(memberLink: MemberLinkDTO, manager = false): void {
-    let email: string | undefined;
-    if (manager) {
-      email = this.individual()
-        ? this.individual()?.manager?.email
-        : this.legalEntity()?.manager.email;
-    } else {
-      email = this.individual()?.email;
-    }
-    const id = this.individual()?.id ?? this.legalEntity()?.id;
-    const memberLinkId = memberLink.id;
-    if (id && email && memberLinkId) {
-      this.memberService.deleteMemberLink(id).subscribe((response) => {
-        if (response) {
-          if (manager) {
-            this.loadInvitationStatusManager(id, email);
-          } else {
-            this.loadInvitationStatusIndividual(id, email);
-          }
-        }
-      });
-    }
+    const id = this.member()?.id;
+    if (!id || !memberLink.id) return;
+    this.memberService.deleteMemberLink(id).subscribe((response) => {
+      if (response) this.reloadInvitationStatus(id, manager);
+    });
   }
 
   protected readonly MemberType = MemberType;

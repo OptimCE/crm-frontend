@@ -1,0 +1,11 @@
+/* A field the meter's page reported missing, while it is still empty. */
+:host ::ng-deep .missing-field {
+  border-color: var(--p-amber-500);
+  box-shadow: 0 0 0 1px var(--p-amber-500);
+}
+
+:host ::ng-deep .to-complete {
+  margin-left: 0.25rem;
+  color: var(--p-amber-700);
+  text-transform: none;
+}

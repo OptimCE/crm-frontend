@@ -97,7 +97,7 @@
       },
       "id": "meter-data-update__select--grd",
       "target": "meter-data-update__select--grd",
-      "text": "Dans le champ « Gestionnaire de réseau », sélectionnez le gestionnaire du réseau de distribution auquel le compteur est raccordé. Ce champ est obligatoire pour valider la nouvelle configuration.",
+      "text": "Dans le champ « Gestionnaire de réseau », sélectionnez le gestionnaire du réseau de distribution auquel le compteur est raccordé. Laissé vide, il est signalé comme à compléter sur la fiche du compteur.",
       "title": "Choisir le gestionnaire de réseau"
     },
     {

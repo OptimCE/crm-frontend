@@ -689,4 +689,57 @@ describe('MetersList', () => {
       expect(ariaLabelOf('meters-list__select--status-filter')).toBe('Active');
     });
   });
+
+  // ── Completeness ──
+  describe('incomplete meters', () => {
+    it('opens filtered on them from ?incomplete=true, the dashboard row', async () => {
+      routeParams.next(convertToParamMap({ incomplete: 'true' }));
+      await createComponent();
+
+      expect(component.incompleteFilter()).toBe(true);
+      expect(meterServiceSpy.getMetersList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ incomplete: true, page: 1 }),
+      );
+    });
+
+    it('lists the complete ones too, and clears the filter', async () => {
+      await createComponent();
+
+      component.onIncompleteFilterChange(false);
+      expect(meterServiceSpy.getMetersList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ incomplete: false }),
+      );
+
+      component.clear();
+      expect(component.incompleteFilter()).toBeNull();
+      expect(component.filter()).toEqual({ page: 1, limit: 10 });
+    });
+
+    it('keeps a filter chosen in the select when the view switches to the map', async () => {
+      await createComponent();
+      component.onIncompleteFilterChange(true);
+
+      routeParams.next(convertToParamMap({ view: 'map' }));
+
+      expect(component.incompleteFilter()).toBe(true);
+      expect(component.filter().incomplete).toBe(true);
+    });
+
+    it('tags a meter that lacks a field, and only that one', async () => {
+      const lacking = buildMeter({ EAN: '541448000000000001', missing_fields: ['grd'] });
+      const complete = buildMeter({ EAN: '541448000000000002', missing_fields: [] });
+      meterServiceSpy.getMetersList.mockReturnValue(
+        of(buildPaginatedResponse([lacking, complete])),
+      );
+      await createComponent();
+      fixture.detectChanges();
+
+      const tag = (ean: string): Element | null =>
+        (fixture.nativeElement as HTMLElement).querySelector(
+          `[data-testid="meters-list__tag--incomplete-desktop--${ean}"]`,
+        );
+      expect(tag(lacking.EAN)).not.toBeNull();
+      expect(tag(complete.EAN)).toBeNull();
+    });
+  });
 });

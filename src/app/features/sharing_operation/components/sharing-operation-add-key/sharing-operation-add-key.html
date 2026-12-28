@@ -66,6 +66,7 @@
           data-testid="op-add-key__filter--description"
         ></p-columnFilter>
       </th>
+      <th>{{ 'KEY.LIST.CONFORMITY_LABEL' | translate }}</th>
     </tr>
   </ng-template>
   <ng-template pTemplate="body" let-key>
@@ -79,6 +80,12 @@
       </td>
       <td class="text-sm">{{ key.name }}</td>
       <td class="text-sm">{{ key.description }}</td>
+      <td class="text-sm">
+        <app-key-conformity-badge
+          [conformity]="key.conformity"
+          [testId]="'op-add-key__badge--conformity--' + key.id"
+        />
+      </td>
     </tr>
   </ng-template>
   <ng-template #emptyMessage pTemplate="emptymessage">
@@ -89,6 +96,9 @@
     </tr>
   </ng-template>
 </p-table>
+@if (selectedKey()?.conformity; as conformity) {
+  <app-key-conformity class="my-3" [conformity]="conformity" />
+}
 <div class="flex flex-wrap -mx-2 text-center">
   <p-button
     label="{{ 'SHARING_OPERATION.ADD_KEY.ADD_BUTTON_LABEL' | translate }}"

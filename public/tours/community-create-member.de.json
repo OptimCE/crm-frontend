@@ -43,7 +43,7 @@
       },
       "id": "new-member-informations__input--nrn",
       "target": "new-member-informations__input--nrn",
-      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Alle diese Felder müssen ausgefüllt sein, um den Schritt abzuschließen.",
+      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Nur Nachname und Vorname sind Pflichtfelder: Der Rest kann später auf der Seite des Mitglieds ergänzt werden.",
       "title": "Persönliche Informationen eingeben"
     },
     {
@@ -52,7 +52,7 @@
       },
       "id": "new-member-informations__input--surname",
       "target": "new-member-informations__input--surname",
-      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Alle diese Felder müssen ausgefüllt sein, um den Schritt abzuschließen.",
+      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Nur Nachname und Vorname sind Pflichtfelder: Der Rest kann später auf der Seite des Mitglieds ergänzt werden.",
       "title": "Persönliche Informationen eingeben"
     },
     {
@@ -61,7 +61,7 @@
       },
       "id": "new-member-informations__input--name",
       "target": "new-member-informations__input--name",
-      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Alle diese Felder müssen ausgefüllt sein, um den Schritt abzuschließen.",
+      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Nur Nachname und Vorname sind Pflichtfelder: Der Rest kann später auf der Seite des Mitglieds ergänzt werden.",
       "title": "Persönliche Informationen eingeben"
     },
     {
@@ -70,7 +70,7 @@
       },
       "id": "new-member-informations__input--email",
       "target": "new-member-informations__input--email",
-      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Alle diese Felder müssen ausgefüllt sein, um den Schritt abzuschließen.",
+      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Nur Nachname und Vorname sind Pflichtfelder: Der Rest kann später auf der Seite des Mitglieds ergänzt werden.",
       "title": "Persönliche Informationen eingeben"
     },
     {
@@ -79,7 +79,7 @@
       },
       "id": "new-member-informations__input--phone",
       "target": "new-member-informations__input--phone",
-      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Alle diese Felder müssen ausgefüllt sein, um den Schritt abzuschließen.",
+      "text": "Geben Sie die Nationalregisternummer, den Nachnamen, den Vornamen, die E-Mail-Adresse und die Telefonnummer des neuen Mitglieds ein. Nur Nachname und Vorname sind Pflichtfelder: Der Rest kann später auf der Seite des Mitglieds ergänzt werden.",
       "title": "Persönliche Informationen eingeben"
     },
     {
