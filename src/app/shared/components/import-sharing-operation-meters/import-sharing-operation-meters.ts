@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, Subscription, take } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { Button } from 'primeng/button';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -92,8 +93,20 @@ export class ImportSharingOperationMeters implements OnInit {
   readonly pagination = signal<Pagination>(new Pagination(1, 10, 0, 0));
   readonly filter = signal<Omit<SharingOperationMetersQuery, 'type'>>({ page: 1, limit: 10 });
 
+  /** The pending list load, dropped by the next one: the latest load is the one shown. */
+  private loadRequest: Subscription | null = null;
+
   /** Currently ticked EANs. Replaced (never mutated) so the signal actually notifies. */
   readonly selectedEans = signal<ReadonlySet<string>>(new Set<string>());
+
+  /**
+   * True while "select all" waits for the server. Confirming meanwhile would return the
+   * selection as it was before the click, so "Import" waits for the answer.
+   */
+  readonly selectingAll = signal<boolean>(false);
+
+  /** The pending "select all" request, dropped when the snapshot changes. */
+  private selectAllRequest: Subscription | null = null;
 
   /**
    * EANs already shown to the user at least once.
@@ -130,6 +143,9 @@ export class ImportSharingOperationMeters implements OnInit {
 
   /** The snapshot changed — everything selected so far refers to a different set of meters. */
   private resetSelection(): void {
+    // A "select all" still pending was asked of the previous snapshot: its answer would tick
+    // meters that are not part of the new one.
+    this.dropPendingSelectAll();
     this.selectedEans.set(new Set<string>());
     this.seenEans = new Set<string>();
     this.filter.set({ ...this.filter(), page: 1 });
@@ -152,8 +168,11 @@ export class ImportSharingOperationMeters implements OnInit {
     const idSharing = this.selectedOperationId();
     if (idSharing === null) return;
 
+    // The latest load wins. An older one still pending, answering late, would put back the rows
+    // of a previous date, operation, page or filter, pre-tick them, and end `loading` too early.
+    this.loadRequest?.unsubscribe();
     this.loading.set(true);
-    this.sharingOperationService
+    this.loadRequest = this.sharingOperationService
       .getSharingOperationMetersList(idSharing, SharingOperationMetersQueryType.AT_DATE, {
         ...this.filter(),
         at: toLocalDateString(this.date()),
@@ -231,19 +250,29 @@ export class ImportSharingOperationMeters implements OnInit {
     this.selectedEans.set(next);
   }
 
-  /** Ticks every meter matching the current snapshot, not just the visible page. */
+  /**
+   * Ticks every meter matching the current snapshot, not just the visible page.
+   *
+   * One request at a time: a click while the answer is pending sends nothing.
+   */
   selectAll(): void {
     const idSharing = this.selectedOperationId();
-    if (idSharing === null) return;
+    if (idSharing === null || this.selectingAll()) return;
 
-    this.sharingOperationService
+    this.selectingAll.set(true);
+    this.selectAllRequest = this.sharingOperationService
       .getSharingOperationMetersList(idSharing, SharingOperationMetersQueryType.AT_DATE, {
         ...this.filter(),
         at: toLocalDateString(this.date()),
         page: 1,
         limit: FETCH_ALL_LIMIT,
       })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        take(1),
+        takeUntilDestroyed(this.destroyRef),
+        // Answer, error, snapshot changed or dialog destroyed: the wait is over in every case.
+        finalize(() => this.selectingAll.set(false)),
+      )
       .subscribe({
         next: (response) => {
           const next = new Set(this.selectedEans());
@@ -255,6 +284,12 @@ export class ImportSharingOperationMeters implements OnInit {
         },
         error: (error: unknown) => this.errorHandler.handleError(extractApiErrorMessage(error)),
       });
+  }
+
+  /** Forgets a pending "select all", so that its answer never reaches the selection. */
+  private dropPendingSelectAll(): void {
+    this.selectAllRequest?.unsubscribe();
+    this.selectAllRequest = null;
   }
 
   clearAll(): void {
@@ -290,6 +325,9 @@ export class ImportSharingOperationMeters implements OnInit {
   protected readonly isConsumerMeter = isConsumerMeter;
 
   confirm(): void {
+    // The button is disabled meanwhile; this also holds for a click that reaches us before
+    // the view has caught up.
+    if (this.selectingAll()) return;
     this.ref.close([...this.selectedEans()]);
   }
 

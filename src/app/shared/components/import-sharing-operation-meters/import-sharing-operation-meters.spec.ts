@@ -3,7 +3,8 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { of, throwError } from 'rxjs';
+import { Button } from 'primeng/button';
+import { Observable, of, shareReplay, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { ImportSharingOperationMeters } from './import-sharing-operation-meters';
@@ -76,13 +77,19 @@ describe('ImportSharingOperationMeters', () => {
   let serviceSpy: ServiceSpy;
   let errorHandlerSpy: { handleError: ReturnType<typeof vi.fn> };
 
-  async function setup(data: unknown = { idSharing: 1 }): Promise<void> {
+  /** `metersAnswer` answers every meters call a test does not queue another answer for. */
+  async function setup(
+    data: unknown = { idSharing: 1 },
+    metersAnswer: Observable<ApiResponsePaginated<PartialMeterDTO[] | string>> = of(
+      paginated(defaultMeters),
+    ),
+  ): Promise<void> {
     // A test may call setup() again to swap the dialog payload; TestBed refuses to be
     // reconfigured once a component exists, so start from a clean module every time.
     TestBed.resetTestingModule();
     dialogRefSpy = { close: vi.fn() };
     serviceSpy = {
-      getSharingOperationMetersList: vi.fn().mockReturnValue(of(paginated(defaultMeters))),
+      getSharingOperationMetersList: vi.fn().mockReturnValue(metersAnswer),
       getSharingOperationList: vi
         .fn()
         .mockReturnValue(of(new ApiResponsePaginated(operations, new Pagination(1, 10, 2, 1)))),
@@ -100,7 +107,8 @@ describe('ImportSharingOperationMeters', () => {
     })
       .overrideComponent(ImportSharingOperationMeters, {
         set: {
-          imports: [TranslatePipe, AddressPipe],
+          // The real Button, so that a spec can read the state of the inner <button>.
+          imports: [TranslatePipe, AddressPipe, Button],
           schemas: [NO_ERRORS_SCHEMA],
           providers: [{ provide: ErrorMessageHandler, useValue: errorHandlerSpy }],
         },
@@ -453,6 +461,314 @@ describe('ImportSharingOperationMeters', () => {
     it('cancel closes with null', () => {
       component.cancel();
       expect(dialogRefSpy.close).toHaveBeenCalledWith(null);
+    });
+  });
+
+  // ── 10. "Select all" waiting for the server ──────────────────────
+
+  describe('while select-all waits for the server', () => {
+    /** The select-all answer, sent when the test says so, as a slow server would. */
+    let answer: Subject<ApiResponsePaginated<PartialMeterDTO[] | string>>;
+    const ALL = [buildMeter('EAN-ALL-1'), buildMeter('EAN-ALL-2', InjectionStatus.INJECTION_OWNER)];
+
+    /** The inner <button> of "Import", which the manager actually clicks. */
+    function confirmButton(): HTMLButtonElement {
+      const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+        '[data-testid="import-so-meters__btn--confirm"] button',
+      );
+      if (!button) throw new Error('"Import" is not rendered');
+      return button;
+    }
+
+    /** Queues a pending answer for the next meters call, which must be the select-all. */
+    function holdNextAnswer(): void {
+      answer = new Subject();
+      serviceSpy.getSharingOperationMetersList.mockReturnValueOnce(answer);
+    }
+
+    beforeEach(async () => {
+      await setup({ idSharing: 1 });
+      holdNextAnswer();
+    });
+
+    it('keeps "Import" inactive until the answer, then returns every meter', () => {
+      expect(confirmButton().disabled).toBe(false); // consumers are pre-ticked
+
+      component.selectAll();
+      fixture.detectChanges();
+
+      expect(component.selectingAll()).toBe(true);
+      expect(confirmButton().disabled).toBe(true);
+      // PrimeNG's spinner tells the manager why the button waits.
+      expect(confirmButton().querySelector('.p-button-loading-icon')).not.toBeNull();
+      component.confirm();
+      expect(dialogRefSpy.close).not.toHaveBeenCalled();
+
+      answer.next(paginated(ALL));
+      fixture.detectChanges();
+
+      expect(component.selectingAll()).toBe(false);
+      expect(confirmButton().disabled).toBe(false);
+      component.confirm();
+      expect(dialogRefSpy.close).toHaveBeenCalledWith([
+        CONSUMER_A.EAN,
+        CONSUMER_B.EAN,
+        ...ALL.map((m) => m.EAN),
+      ]);
+    });
+
+    it('ends the wait on an error, keeps the selection and lets "Import" work again', () => {
+      const message = 'An unexpected error occurred while retrieving the meters';
+      component.selectAll();
+
+      answer.error(
+        new HttpErrorResponse({ status: 500, error: { data: message, error_code: 3061 } }),
+      );
+      fixture.detectChanges();
+
+      expect(component.selectingAll()).toBe(false);
+      expect(errorHandlerSpy.handleError).toHaveBeenCalledWith(message);
+      expect(component.selectedEans()).toEqual(new Set([CONSUMER_A.EAN, CONSUMER_B.EAN]));
+      expect(confirmButton().disabled).toBe(false);
+      component.confirm();
+      expect(dialogRefSpy.close).toHaveBeenCalledWith([CONSUMER_A.EAN, CONSUMER_B.EAN]);
+    });
+
+    it('sends no second request for a click during the wait', () => {
+      const before = serviceSpy.getSharingOperationMetersList.mock.calls.length;
+
+      component.selectAll();
+      component.selectAll();
+
+      expect(serviceSpy.getSharingOperationMetersList).toHaveBeenCalledTimes(before + 1);
+
+      // Once answered, the button works again.
+      answer.next(paginated(ALL));
+      component.selectAll();
+      expect(serviceSpy.getSharingOperationMetersList).toHaveBeenCalledTimes(before + 2);
+    });
+
+    it('ends the wait when a cached answer arrives during the subscription itself', () => {
+      // cachedGet answers a cache hit with of(cached): the flag must already be up by then,
+      // or the answer's own teardown would run before it is raised and leave it up for good.
+      serviceSpy.getSharingOperationMetersList.mockReset();
+      serviceSpy.getSharingOperationMetersList.mockReturnValue(of(paginated(ALL)));
+
+      component.selectAll();
+      fixture.detectChanges();
+
+      expect(component.selectingAll()).toBe(false);
+      expect(confirmButton().disabled).toBe(false);
+      component.confirm();
+      expect(dialogRefSpy.close).toHaveBeenCalledWith([
+        CONSUMER_A.EAN,
+        CONSUMER_B.EAN,
+        ...ALL.map((m) => m.EAN),
+      ]);
+
+      component.selectAll();
+      expect(serviceSpy.getSharingOperationMetersList).toHaveBeenCalledTimes(2);
+    });
+
+    it('drops the pending answer when the date changes', () => {
+      component.selectAll();
+      const newDateMeter = buildMeter('EAN-NEW-DATE');
+      serviceSpy.getSharingOperationMetersList.mockReturnValueOnce(of(paginated([newDateMeter])));
+
+      component.onDateChange(new Date(2025, 0, 1));
+
+      expect(component.selectingAll()).toBe(false);
+      expect(answer.observed).toBe(false); // the request itself is dropped
+
+      answer.next(paginated(ALL)); // too late: it describes the previous date
+      ALL.forEach((m) => expect(component.isSelected(m.EAN)).toBe(false));
+      expect(component.selectedEans()).toEqual(new Set([newDateMeter.EAN]));
+    });
+
+    it('drops the pending answer when another operation is picked', async () => {
+      await setup({});
+      component.onOperationChange(7);
+      holdNextAnswer();
+      component.selectAll();
+      expect(component.selectingAll()).toBe(true);
+      const opEightMeter = buildMeter('EAN-OP-EIGHT');
+      serviceSpy.getSharingOperationMetersList.mockReturnValueOnce(of(paginated([opEightMeter])));
+
+      component.onOperationChange(8);
+
+      expect(component.selectingAll()).toBe(false);
+      expect(answer.observed).toBe(false);
+
+      answer.next(paginated(ALL)); // too late: it describes operation 7
+      ALL.forEach((m) => expect(component.isSelected(m.EAN)).toBe(false));
+      expect(component.selectedEans()).toEqual(new Set([opEightMeter.EAN]));
+    });
+
+    it('ends the wait when the dialog is destroyed', () => {
+      component.selectAll();
+
+      fixture.destroy();
+
+      expect(component.selectingAll()).toBe(false);
+      expect(answer.observed).toBe(false);
+    });
+  });
+
+  // ── 11. List loads answering out of order ────────────────────────
+
+  describe('when list loads answer out of order', () => {
+    type Answer = Subject<ApiResponsePaginated<PartialMeterDTO[] | string>>;
+
+    /** What an earlier load answers: three rows, two of them consumers. */
+    const OLD_ROWS = [
+      buildMeter('EAN-OLD-1'),
+      buildMeter('EAN-OLD-2'),
+      buildMeter('EAN-OLD-INJ', InjectionStatus.INJECTION_OWNER),
+    ];
+    /** What the latest load answers: one consumer. */
+    const NEW_ROWS = [buildMeter('EAN-NEW-1')];
+
+    /** Queues one held answer per coming meters call, in the order of the calls. */
+    function holdAnswers(count: number): Answer[] {
+      return Array.from({ length: count }, () => {
+        const answer: Answer = new Subject();
+        serviceSpy.getSharingOperationMetersList.mockReturnValueOnce(answer);
+        return answer;
+      });
+    }
+
+    /** After a new snapshot: only the latest load's rows, pagination and consumers. */
+    function expectOnlyNewRows(): void {
+      expect(component.meters()).toEqual(NEW_ROWS);
+      expect(component.pagination().total).toBe(NEW_ROWS.length);
+      expect(component.selectedEans()).toEqual(new Set(['EAN-NEW-1']));
+      expect(component.loading()).toBe(false);
+    }
+
+    it('shows only the new date when the first load answers late', async () => {
+      const opening: Answer = new Subject();
+      await setup({ idSharing: 1 }, opening);
+      const [newDate] = holdAnswers(1);
+
+      component.onDateChange(new Date(2025, 0, 1));
+      opening.next(paginated(OLD_ROWS)); // today's list, asked for at opening
+
+      expect(component.meters()).toEqual([]);
+      expect(component.selectedEans().size).toBe(0);
+      expect(component.loading()).toBe(true);
+
+      newDate.next(paginated(NEW_ROWS));
+      expectOnlyNewRows();
+    });
+
+    it('keeps the new date when the first load answers after it', async () => {
+      const opening: Answer = new Subject();
+      await setup({ idSharing: 1 }, opening);
+      const [newDate] = holdAnswers(1);
+
+      component.onDateChange(new Date(2025, 0, 1));
+      newDate.next(paginated(NEW_ROWS));
+      opening.next(paginated(OLD_ROWS)); // today's list, after the new date's
+
+      expectOnlyNewRows();
+    });
+
+    it('keeps the operation picked last when the previous one answers after it', async () => {
+      await setup({});
+      const [opSeven, opEight] = holdAnswers(2);
+
+      component.onOperationChange(7);
+      component.onOperationChange(8);
+      opEight.next(paginated(NEW_ROWS));
+      opSeven.next(paginated(OLD_ROWS));
+
+      expectOnlyNewRows();
+    });
+
+    it('ignores a previous page answering late, and stays loading until the newest', async () => {
+      await setup({ idSharing: 1 });
+      const [pageTwo, pageThree] = holdAnswers(2);
+
+      component.lazyLoad({ first: 10, rows: 10 });
+      component.lazyLoad({ first: 20, rows: 10 });
+      pageTwo.next(new ApiResponsePaginated(OLD_ROWS, new Pagination(2, 10, 30, 3)));
+
+      expect(component.meters()).toEqual(defaultMeters);
+      expect(component.loading()).toBe(true);
+
+      pageThree.next(new ApiResponsePaginated(NEW_ROWS, new Pagination(3, 10, 30, 3)));
+
+      expect(component.meters()).toEqual(NEW_ROWS);
+      expect(component.pagination().page).toBe(3);
+      expect(component.loading()).toBe(false);
+      OLD_ROWS.forEach((m) => expect(component.isSelected(m.EAN)).toBe(false));
+    });
+
+    it('ignores an earlier EAN filter answering after a later one', async () => {
+      await setup({ idSharing: 1 });
+      const [earlier, later] = holdAnswers(2);
+
+      component.lazyLoad({
+        first: 0,
+        rows: 10,
+        filters: { EAN: { value: 'EAN-O', matchMode: 'contains' } },
+      });
+      component.lazyLoad({
+        first: 0,
+        rows: 10,
+        filters: { EAN: { value: 'EAN-NEW', matchMode: 'contains' } },
+      });
+      later.next(paginated(NEW_ROWS));
+      earlier.next(paginated(OLD_ROWS));
+
+      expect(component.meters()).toEqual(NEW_ROWS);
+      expect(component.loading()).toBe(false);
+      OLD_ROWS.forEach((m) => expect(component.isSelected(m.EAN)).toBe(false));
+    });
+
+    it('shows no message for a late error of a dropped load, and leaves the list alone', async () => {
+      await setup({ idSharing: 1 });
+      const [first, second] = holdAnswers(2);
+
+      component.onDateChange(new Date(2025, 0, 1));
+      component.onDateChange(new Date(2025, 0, 2));
+      first.error(
+        new HttpErrorResponse({ status: 500, error: { data: 'Too late', error_code: 3061 } }),
+      );
+
+      expect(errorHandlerSpy.handleError).not.toHaveBeenCalled();
+      expect(component.loading()).toBe(true);
+
+      second.next(paginated(NEW_ROWS));
+      expectOnlyNewRows();
+    });
+
+    it('ends with the second of two loads answered from cache', async () => {
+      await setup({ idSharing: 1 });
+      serviceSpy.getSharingOperationMetersList
+        .mockReturnValueOnce(of(paginated(OLD_ROWS)))
+        .mockReturnValueOnce(of(paginated(NEW_ROWS)));
+
+      component.lazyLoad({ first: 10, rows: 10 });
+      component.lazyLoad({ first: 20, rows: 10 });
+
+      expect(component.meters()).toEqual(NEW_ROWS);
+      expect(component.loading()).toBe(false);
+    });
+
+    it('shows the list at opening, when the table asks again for the request in flight', async () => {
+      // The table's first lazy load repeats ngOnInit's query, and cachedGet hands both calls the
+      // same request in flight (shareReplay): dropping the first subscription loses nothing.
+      const inFlight: Answer = new Subject();
+      await setup({ idSharing: 1 }, inFlight.pipe(shareReplay(1)));
+
+      component.lazyLoad({ first: 0, rows: 10 });
+      inFlight.next(paginated(defaultMeters));
+
+      expect(serviceSpy.getSharingOperationMetersList).toHaveBeenCalledTimes(2);
+      expect(component.meters()).toEqual(defaultMeters);
+      expect(component.selectedEans()).toEqual(new Set([CONSUMER_A.EAN, CONSUMER_B.EAN]));
+      expect(component.loading()).toBe(false);
     });
   });
 });

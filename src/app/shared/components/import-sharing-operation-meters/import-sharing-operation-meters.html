@@ -67,6 +67,7 @@
             [outlined]="true"
             icon="pi pi-check-square"
             label="{{ 'IMPORT_SHARING_OPERATION_METERS.SELECT_ALL' | translate }}"
+            [loading]="selectingAll()"
             (onClick)="selectAll()"
             data-testid="import-so-meters__btn--select-all"
           />
@@ -199,7 +200,8 @@
       label="{{
         'IMPORT_SHARING_OPERATION_METERS.CONFIRM' | translate: { count: selectedEans().size }
       }}"
-      [disabled]="!selectedEans().size"
+      [disabled]="!selectedEans().size || selectingAll()"
+      [loading]="selectingAll()"
       (onClick)="confirm()"
       data-testid="import-so-meters__btn--confirm"
     />
